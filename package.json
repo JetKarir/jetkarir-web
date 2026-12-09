@@ -12,6 +12,7 @@
     "build:test": "node src/env/set-env.js testing && ng build --configuration testing",
     "watch": "node src/env/set-env.js development && ng build --watch --configuration development",
     "test": "powershell -NoProfile -Command \"$env:CHROME_BIN='C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'; npx ng test --watch=false --browsers=ChromeHeadless\"",
+    "test:ci": "ng test --watch=false --browsers=ChromeHeadlessNoSandbox",
     "test:watch": "ng test",
     "serve:ssr:jetkarir-web": "node dist/jetkarir-web/server/server.mjs"
   },
