@@ -2,9 +2,9 @@ name: Web CI
 
 on:
   pull_request:
-    branches: [kpd]
+    branches: [dev, prod]
   push:
-    branches: [kpd]
+    branches: [dev, prod]
 
 permissions:
   contents: read
@@ -45,7 +45,7 @@ jobs:
         with:
           config: p/default
       - name: Scan dependencies and repository filesystem
-        uses: aquasecurity/trivy-action@0.33.1
+        uses: aquasecurity/trivy-action@0.36.0
         with:
           scan-type: fs
           scan-ref: .
