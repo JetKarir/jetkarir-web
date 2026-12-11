@@ -1,0 +1,14 @@
+<div class="lang" role="group" aria-label="Language">
+  @for (l of languages; track l.code) {
+    <button
+      type="button"
+      class="lang__opt"
+      [class.lang__opt--active]="l.code === i18n.lang()"
+      [attr.aria-pressed]="l.code === i18n.lang()"
+      [attr.title]="l.name"
+      (click)="select(l.code)"
+    >
+      {{ l.label }}
+    </button>
+  }
+</div>

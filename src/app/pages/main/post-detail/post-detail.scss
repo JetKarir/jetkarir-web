@@ -1,0 +1,134 @@
+.pd {
+  display: flex;
+  min-height: 100%;
+
+  &__feed {
+    flex: 1;
+    min-width: 0;
+    padding: 1.25rem;
+
+    @media (max-width: 1023px) {
+      padding: 0 0.75rem 1rem;
+    }
+  }
+
+  &__column {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  &__comments {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid rgba(197, 198, 208, 0.5);
+    border-radius: 16px;
+    background: #fff;
+
+    h2 {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: #021541;
+    }
+  }
+
+  &__comment {
+    display: flex;
+    gap: 0.625rem;
+  }
+
+  &__avatar {
+    width: 2rem;
+    height: 2rem;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-decoration: none;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+
+    a {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #021541;
+      text-decoration: none;
+    }
+
+    p {
+      margin: 0.125rem 0;
+      font-size: 0.8125rem;
+      color: #26324a;
+      white-space: pre-wrap;
+    }
+
+    small {
+      font-size: 0.6875rem;
+      color: #697086;
+    }
+
+    button {
+      padding: 0;
+      border: 0;
+      background: none;
+      color: #ba1a1a;
+      font: inherit;
+      cursor: pointer;
+    }
+  }
+
+  &__note {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #697086;
+  }
+
+  &__form {
+    display: flex;
+    gap: 0.5rem;
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 0.625rem 0.875rem;
+      border: 1px solid #d8dde8;
+      border-radius: 999px;
+      background: #f8f9ff;
+      font-size: 0.8125rem;
+      outline: none;
+    }
+
+    button {
+      padding: 0 1rem;
+      border: 0;
+      border-radius: 999px;
+      background: #021541;
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+    }
+  }
+}

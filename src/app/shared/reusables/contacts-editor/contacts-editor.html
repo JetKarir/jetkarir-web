@@ -1,0 +1,33 @@
+<h2 class="contacts__title">{{ 'Contact' | t }}</h2>
+<div>
+  @for (type of types; track type.key) {
+    <div class="contacts__head">
+      <span class="pf-label pf-label--caps">{{ type.label | t }}</span>
+      <button type="button" class="contacts__add" (click)="add(type.key)">
+        <ng-icon name="matAddOutline" size="16px" /> {{ 'Add' | t }}
+      </button>
+    </div>
+    @for (group of contacts().controls; track group; let i = $index) {
+      @if (group.value.type === type.key) {
+        <div class="contacts__row" [formGroup]="group">
+          <div class="contacts__field">
+            <ng-icon [name]="type.icon" size="16px" />
+            <input
+              class="pf-input"
+              formControlName="value"
+              [placeholder]="type.placeholder"
+              [class.pf-input--invalid]="group.invalid && submitted()"
+              [attr.aria-label]="'Nilai kontak' | t"
+            />
+          </div>
+          <button type="button" class="contacts__remove" [attr.aria-label]="'Hapus kontak' | t" (click)="remove(i)">
+            <ng-icon name="matDeleteOutline" size="16px" />
+          </button>
+          @if (group.invalid && submitted()) {
+            <p class="pf-error contacts__error">{{ errorOf(group) }}</p>
+          }
+        </div>
+      }
+    }
+  }
+</div>

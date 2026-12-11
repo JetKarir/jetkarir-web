@@ -1,0 +1,40 @@
+<app-modal
+  title="Edit About Me"
+  icon="matPersonOutline"
+  [subtitle]="'Tulis ringkasan latar belakang profesional, minat, dan kekuatanmu.'"
+  (closed)="closed.emit()"
+>
+  <div class="pf-banner">
+    <ng-icon name="matStarsOutline" size="18px" />
+    <span>{{ 'Butuh inspirasi?' | t }}</span>
+    <button type="button" class="pf-btn pf-btn--dark pf-btn--sm" [disabled]="aiBusy()" (click)="generate()" [class.is-loading]="aiBusy()">
+      {{ aiBusy() ? ('Membuat saran…' | t) : ('Buat dengan AI' | t) }}
+    </button>
+  </div>
+
+  <div class="pf-field">
+    <div class="pf-label-row">
+      <label class="pf-label pf-label--caps" for="about-text">{{ 'Tentang saya / ringkasan' | t }}</label>
+      <span class="pf-hint">{{ text().length }} / {{ max }}</span>
+    </div>
+    <textarea
+      id="about-text"
+      class="pf-textarea"
+      rows="7"
+      [maxLength]="max"
+      [placeholder]="'Ceritakan pengalaman, keahlian, dan tujuan karier kamu' | t"
+      [value]="text()"
+      (input)="text.set($any($event.target).value)"
+    ></textarea>
+  </div>
+  @if (error()) {
+    <p class="pf-error">{{ error() }}</p>
+  }
+  <div modal-footer style="display: contents">
+    <button type="button" class="pf-btn pf-btn--ghost" (click)="closed.emit()">{{ 'Batal' | t }}</button>
+    <button type="button" class="pf-btn pf-btn--yellow" [disabled]="saving()" (click)="save()" [class.is-loading]="saving()">
+      @if (!saving()) { <ng-icon name="matCheckOutline" size="16px" /> }
+      {{ saving() ? ('Menyimpan…' | t) : ('Simpan Tentang Saya' | t) }}
+    </button>
+  </div>
+</app-modal>

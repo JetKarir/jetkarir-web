@@ -10,7 +10,7 @@
   z-index: 100;
   background: var(--jk-color-gray-light);
 
-  @media (min-width: 900px) {
+  @media (min-width: 1024px) {
     display: none;
   }
 
@@ -35,6 +35,7 @@
   }
 
   &__icon-btn {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -57,4 +58,29 @@
       border-color: rgba(2, 21, 65, 0.15);
     }
   }
+}
+
+
+.top-bar__post,
+.top-bar__avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  text-decoration: none;
+}
+
+.top-bar__post {
+  border-radius: 12px;
+  background: #fdc003;
+  color: #6c5000;
+  font-size: 1.35rem;
+}
+
+.top-bar__avatar {
+  border-radius: 50%;
+  background: #021541;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
 }

@@ -1,18 +1,11 @@
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { DatePipe } from '@angular/common';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import {
-  fluentCheckmarkCircle,
-  fluentAlertOff,
-  fluentTaskListSquareLtr,
-  fluentChat,
-  fluentStar,
-  fluentDismissCircle,
-  fluentInfo,
-  fluentAlert,
-  fluentSettings,
-} from '@ng-icons/fluent-ui';
-import { CandidateService } from '../../../core/services/main/candidate/candidate.service';
+import { matCheckCircleOutline, matNotificationsOffOutline, matChecklistOutline, matChatOutline, matStarOutline, matCancelOutline, matInfoOutline, matNotificationsOutline, matSettingsOutline, matPersonAddOutline, matFavoriteOutline } from '@ng-icons/material-symbols/outline';
+import { NotificationService } from '../../../core/services/main/notification/notification.service';
+import { TPipe } from '../../../core/i18n/t.pipe';
+import { tr } from '../../../core/i18n/i18n.service';
 import { NotificationItem } from '../../../core/models/interface/application.interface';
 import { ButtonModule } from 'primeng/button';
 import { SkeletonModule } from 'primeng/skeleton';
@@ -20,71 +13,122 @@ import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
 
 @Component({
   selector: 'app-notifications',
-  imports: [DatePipe, ButtonModule, SkeletonModule, NgIcon, MainWidget],
+  imports: [TPipe, RouterLink, DatePipe, ButtonModule, SkeletonModule, NgIcon, MainWidget],
   providers: [
-    provideIcons({
-      fluentCheckmarkCircle,
-      fluentAlertOff,
-      fluentTaskListSquareLtr,
-      fluentChat,
-      fluentStar,
-      fluentDismissCircle,
-      fluentInfo,
-      fluentAlert,
-      fluentSettings,
-    }),
+    provideIcons({ matCheckCircleOutline, matNotificationsOffOutline, matChecklistOutline, matChatOutline, matStarOutline, matCancelOutline, matInfoOutline, matNotificationsOutline, matSettingsOutline, matPersonAddOutline, matFavoriteOutline }),
   ],
   templateUrl: './notif.html',
   styleUrl: './notif.scss',
 })
 export class NotificationsPage implements OnInit {
-  candidateService = inject(CandidateService);
+  private service = inject(NotificationService);
+  private router = inject(Router);
 
   notifications = signal<NotificationItem[]>([]);
   loading = signal(true);
+  loadingMore = signal(false);
+  failed = signal(false);
+  total = signal(0);
+  private page = 1;
 
   unreadCount = computed(() => this.notifications().filter((n) => !n.isRead).length);
 
   ngOnInit() {
-    this.candidateService.getNotifications().subscribe({
+    this.service.list(1).subscribe({
       next: (res) => {
         this.notifications.set(res.data ?? []);
+        this.total.set(res.meta?.total ?? 0);
         this.loading.set(false);
       },
-      error: () => this.loading.set(false),
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },
+    });
+    this.service.refreshUnread();
+  }
+
+  loadMore() {
+    if (this.loadingMore()) return;
+    this.loadingMore.set(true);
+    this.service.list(this.page + 1).subscribe({
+      next: (res) => {
+        this.page += 1;
+        this.notifications.update((list) => [...list, ...(res.data ?? [])]);
+        this.loadingMore.set(false);
+      },
+      error: () => this.loadingMore.set(false),
     });
   }
 
-  markRead(id: string) {
-    this.candidateService.markNotificationRead(id).subscribe({
-      next: () => {
-        this.notifications.update((list) =>
-          list.map((n) => (n.id === id ? { ...n, isRead: true } : n)),
-        );
-      },
-    });
+  /** Mark as read and open what the notification is about. */
+  open(n: NotificationItem) {
+    if (!n.isRead) {
+      this.service.markRead(n.id).subscribe({
+        next: () =>
+          this.notifications.update((list) => list.map((x) => (x.id === n.id ? { ...x, isRead: true } : x))),
+      });
+    }
+    const jobId = n.data?.['jobId'] ?? n.referenceId;
+    if (n.type === 'NEW_FOLLOWER') {
+      if (n.data?.['username']) this.router.navigate(['/@' + n.data['username']]);
+    } else if (n.referenceType === 'POST') {
+      if (n.referenceId) this.router.navigate(['/posts', n.referenceId]);
+    } else if (n.type === 'NEW_APPLICANT' || n.type === 'APPLICATION_WITHDRAWN') {
+      if (jobId) this.router.navigate(['/jobs', jobId, 'applicants']);
+    } else if (n.referenceType === 'JOB_APPLICATION') {
+      this.router.navigate(['/applications']);
+    }
   }
 
   markAllRead() {
-    this.candidateService.markAllRead().subscribe({
-      next: () => {
-        this.notifications.update((list) => list.map((n) => ({ ...n, isRead: true })));
-      },
+    this.service.markAllRead().subscribe({
+      next: () => this.notifications.update((list) => list.map((n) => ({ ...n, isRead: true }))),
     });
   }
 
-  markAllReadIcon = 'fluentCheckmarkCircle';
-  emptyBellIcon = 'fluentAlertOff';
+  /** The notification text in the reader's language, built from the values the server sent. */
+  title(n: NotificationItem): string {
+    return tr(n.title);
+  }
+
+  message(n: NotificationItem): string {
+    const d = n.data ?? {};
+    if (n.type === 'NEW_FOLLOWER' && d['name']) {
+      return tr('{name} started following you', { name: d['name'] });
+    }
+    if (n.type === 'POST_LIKE' && d['name']) {
+      return tr('{name} liked your post "{title}"', { name: d['name'], title: d['title'] ?? '' });
+    }
+    if (n.type === 'POST_COMMENT' && d['name']) {
+      return tr('{name} commented on your post "{title}"', { name: d['name'], title: d['title'] ?? '' });
+    }
+    if (n.type === 'NEW_APPLICANT' && d['applicant'] && d['jobTitle']) {
+      return tr('{name} applied to {job}', { name: d['applicant'], job: d['jobTitle'] });
+    }
+    if (n.type === 'APPLICATION_WITHDRAWN' && d['applicant'] && d['jobTitle']) {
+      return tr('{name} withdrew their application for {job}', { name: d['applicant'], job: d['jobTitle'] });
+    }
+    return n.message;
+  }
+
+  markAllReadIcon = 'matCheckCircleOutline';
+  emptyBellIcon = 'matNotificationsOffOutline';
 
   typeIcon(type: string): string {
     const map: Record<string, string> = {
-      APPLICATION_UPDATE: 'fluentTaskListSquareLtr',
-      INTERVIEW_INVITATION: 'fluentChat',
-      OFFER: 'fluentStar',
-      REJECTION: 'fluentDismissCircle',
-      SYSTEM: 'fluentInfo',
+      APPLICATION_UPDATE: 'matChecklistOutline',
+      INTERVIEW_INVITATION: 'matChatOutline',
+      OFFER: 'matStarOutline',
+      REJECTION: 'matCancelOutline',
+      SYSTEM: 'matInfoOutline',
+      NEW_APPLICANT: 'matPersonAddOutline',
+      NEW_FOLLOWER: 'matPersonAddOutline',
+      POST_LIKE: 'matFavoriteOutline',
+      POST_COMMENT: 'matChatOutline',
+      APPLICATION_WITHDRAWN: 'matCancelOutline',
     };
-    return map[type] ?? 'fluentAlert';
+    return map[type] ?? 'matNotificationsOutline';
   }
 
   skeletons = Array(5).fill(0);

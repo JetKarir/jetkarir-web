@@ -5,17 +5,13 @@
         <img src="images/logo_text_jetkarir.png" alt="JetKarir" height="24" />
       </a>
       <div class="top-bar__actions">
-        <a
-          routerLink="/notifications"
-          routerLinkActive="active"
-          class="top-bar__icon-btn"
-          title="Notifications"
-        >
-          <ng-icon name="fluentAlert" />
+        <a routerLink="/applications" routerLinkActive="active" class="top-bar__icon-btn" [title]="'My applications' | t">
+          <ng-icon name="matWorkOutline" />
         </a>
-        <a routerLink="/applications" class="top-bar__icon-btn" title="Applications">
-          <ng-icon name="fluentBriefcase" />
-        </a>
+        <button type="button" class="top-bar__post" (click)="createPost()" [title]="'Create' | t" [attr.aria-label]="'Create' | t">
+          <ng-icon name="matAddCircleOutline" />
+        </button>
+        <a [routerLink]="'/@' + username()" class="top-bar__avatar" [title]="'View Profile' | t">{{ initials() }}</a>
       </div>
     </div>
   </header>

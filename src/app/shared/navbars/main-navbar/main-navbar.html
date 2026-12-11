@@ -10,19 +10,25 @@
       <a
         [routerLink]="item.route"
         routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
+        [routerLinkActiveOptions]="{ exact: item.route === '/' }"
         class="main-navbar__link"
       >
-        <ng-icon [name]="item.icon" size="22px" />
-        {{ item.label }}
+        <ng-icon [name]="item.icon" size="18px" />
+        {{ item.label | t }}
+        @if (item.route === '/chat' && unreadChats() > 0) {
+          <span class="main-navbar__badge">{{ unreadChats() > 99 ? '99+' : unreadChats() }}</span>
+        }
+        @if (item.route === '/notif' && unread() > 0) {
+          <span class="main-navbar__badge">{{ unread() > 99 ? '99+' : unread() }}</span>
+        }
       </a>
     }
   </nav>
 
   <div class="main-navbar__footer">
-    <button class="main-navbar__post-btn">
-      <ng-icon name="fluentAddCircle" size="20px" />
-      Post a Job
+    <button type="button" class="main-navbar__post-btn" (click)="createPost()">
+      <ng-icon name="matAddCircleOutline" size="20px" />
+      {{ 'Post' | t }}
     </button>
 
     @if (loadingUser()) {
@@ -36,31 +42,33 @@
     } @else if (user()) {
       <div class="main-navbar__user" routerLinkActive="main-navbar__user--active">
         <a [routerLink]="'/@' + user()?.username" class="main-navbar__user-link">
-          <p-avatar [label]="userInitials()" shape="circle" class="main-navbar__avatar" />
+          <p-avatar [label]="avatarUrl() ? undefined : userInitials()" [image]="avatarUrl() ?? undefined" shape="circle" class="main-navbar__avatar" />
           <div class="main-navbar__user-info">
             <span class="main-navbar__user-name">{{ user()?.fullName }}</span>
             <span class="main-navbar__user-handle">{{ userHandle() }}</span>
           </div>
         </a>
         <button #moreBtn class="main-navbar__more-btn" (click)="op.toggle($event)" title="More options">
-          <ng-icon name="fluentMoreCircle" size="24px" />
+          <ng-icon name="matMoreHorizOutline" size="24px" />
         </button>
       </div>
 
       <p-popover #op styleClass="navbar-popover" (onShow)="onPopoverShow()">
         <div class="navbar-menu">
           <button class="navbar-menu__item" (click)="goToProfile(op)">
-            <ng-icon name="fluentPerson" size="18px" />
-            <span>View Profile</span>
-          </button>
-          <button class="navbar-menu__item" (click)="op.hide()">
-            <ng-icon name="fluentPersonSwap" size="18px" />
-            <span>Switch Account</span>
+            <ng-icon name="matPersonOutline" size="18px" />
+            <span>{{ 'View Profile' | t }}</span>
           </button>
           <div class="navbar-menu__divider"></div>
+          <div class="navbar-menu__lang">
+            <ng-icon name="matPublicOutline" size="18px" />
+            <span>{{ 'Bahasa' | t }}</span>
+            <app-language-switcher />
+          </div>
+          <div class="navbar-menu__divider"></div>
           <button class="navbar-menu__item navbar-menu__item--danger" (click)="logout(); op.hide()">
-            <ng-icon name="fluentArrowExit" size="18px" />
-            <span>Logout from {{ userHandle() }}</span>
+            <ng-icon name="matLogoutOutline" size="18px" />
+            <span>{{ 'Keluar' | t }}</span>
           </button>
         </div>
       </p-popover>

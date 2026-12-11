@@ -1,0 +1,48 @@
+<p-toast position="top-center" />
+
+<div class="jp">
+  <section class="jp__feed">
+    <div class="jp__head">
+      <h1>{{ 'Saved' | t }}</h1>
+      @if (tab() === 'jobs') {
+        <span class="jp__count">{{ '{n} saved' | t: { n: saved().length } }}</span>
+      }
+    </div>
+
+    <div class="saved__tabs" role="tablist">
+      <button type="button" role="tab" [class.is-on]="tab() === 'jobs'" [attr.aria-selected]="tab() === 'jobs'" (click)="tab.set('jobs')">{{ 'Jobs' | t }}</button>
+      <button type="button" role="tab" [class.is-on]="tab() === 'posts'" [attr.aria-selected]="tab() === 'posts'" (click)="tab.set('posts')">{{ 'Posts' | t }}</button>
+    </div>
+
+    @if (tab() === 'posts') {
+      <app-post-list />
+    } @else if (loading()) {
+      <div class="jp__list" aria-busy="true">
+        @for (_ of [1, 2, 3]; track $index) {
+          <div class="jp__skeleton">
+            <p-skeleton shape="circle" size="3rem" />
+            <div>
+              <p-skeleton height="1rem" width="60%" />
+              <p-skeleton height="0.8rem" width="40%" />
+              <p-skeleton height="0.8rem" width="75%" />
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (failed()) {
+      <p class="jp__state">{{ 'Could not load your saved jobs, try again later.' | t }}</p>
+    } @else {
+      <div class="jp__list">
+        @for (item of saved(); track item.jobId) {
+          <app-job-card [job]="item.job" [busy]="busyId() === item.jobId" (toggleSave)="remove($event)" />
+        } @empty {
+          <p class="jp__state">
+            {{ 'You have not saved any job yet.' | t }}<br />
+            <a routerLink="/jobs">{{ 'Browse jobs' | t }}</a>
+          </p>
+        }
+      </div>
+    }
+  </section>
+  <app-main-widget />
+</div>

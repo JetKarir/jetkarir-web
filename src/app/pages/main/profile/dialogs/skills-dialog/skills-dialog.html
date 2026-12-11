@@ -1,0 +1,66 @@
+<app-modal
+  title="Edit Skills"
+  icon="matPsychologyOutline"
+  [subtitle]="'Tambahkan keahlian dan kompetensi profesionalmu agar menonjol di mata rekruter.'"
+  (closed)="closed.emit()"
+>
+  <button type="button" class="pf-banner" [disabled]="aiBusy()" (click)="suggest()">
+    <ng-icon name="matStarsOutline" size="18px" />
+    <span>{{ aiBusy() ? ('Membuat saran…' | t) : ('Buat skill dengan AI' | t) }}</span>
+  </button>
+
+  <div class="pf-field">
+    <label class="pf-label pf-label--caps" for="skill-search">{{ 'Daftar skill / tambah skill' | t }}</label>
+    <input
+      id="skill-search"
+      class="pf-input"
+      type="search"
+      autocomplete="off"
+      [placeholder]="'Ketik skill lalu tekan Enter' | t"
+      [value]="query()"
+      (input)="search($any($event.target).value)"
+      (keydown.enter)="addFirst($event)"
+    />
+    @if (results().length) {
+      <ul class="skills__results">
+        @for (r of results(); track r.id) {
+          <li><button type="button" (click)="add(r)">{{ r.name }}</button></li>
+        }
+      </ul>
+    } @else if (query().trim()) {
+      <p class="pf-hint">{{ 'Tidak ada hasil untuk "{query}".' | t: { query: query().trim() } }}</p>
+    }
+  </div>
+
+  <div class="skills__chips" [attr.aria-label]="'Skill terpilih' | t">
+    @for (skill of selected(); track skill.skillId) {
+      <span class="skills__chip">
+        {{ skill.customName || skill.name }}
+        <button type="button" [attr.aria-label]="('Hapus' | t) + ' ' + skill.name" (click)="remove(skill)">
+          <ng-icon name="matCloseOutline" size="14px" />
+        </button>
+      </span>
+    } @empty {
+      <p class="pf-hint">{{ 'Belum ada skill.' | t }}</p>
+    }
+  </div>
+
+  @if (suggestions().length) {
+    <div class="skills__suggestions">
+      @for (s of suggestions(); track s.id) {
+        <button type="button" class="skills__suggestion" (click)="add(s)">+ {{ s.name }}</button>
+      }
+    </div>
+  }
+
+  @if (error()) {
+    <p class="pf-error">{{ error() }}</p>
+  }
+  <div modal-footer style="display: contents">
+    <button type="button" class="pf-btn pf-btn--ghost" (click)="closed.emit()">{{ 'Batal' | t }}</button>
+    <button type="button" class="pf-btn pf-btn--yellow" [disabled]="saving()" (click)="save()" [class.is-loading]="saving()">
+      @if (!saving()) { <ng-icon name="matCheckOutline" size="16px" /> }
+      {{ saving() ? ('Menyimpan…' | t) : ('Simpan Skill' | t) }}
+    </button>
+  </div>
+</app-modal>

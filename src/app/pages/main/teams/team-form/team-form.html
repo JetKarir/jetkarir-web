@@ -1,0 +1,158 @@
+<p-toast position="top-center" />
+
+<div class="edit-page">
+  <section class="edit-page__feed">
+    <div class="edit-page__panel">
+      @if (loading()) {
+        <p class="edit-page__state">{{ 'Loading…' | t }}</p>
+      } @else if (editing && !team()) {
+        <p class="edit-page__state">{{ 'Team not found.' | t }}</p>
+      } @else {
+        <!-- Cover -->
+        <div class="edit-page__cover">
+          @if (coverUrl()) {
+            <img [src]="coverUrl()" alt="" />
+          }
+          <div class="edit-page__cover-actions">
+            @if (coverUrl()) {
+              <button type="button" class="edit-page__round edit-page__round--light" [attr.aria-label]="'Remove cover' | t" (click)="removeImage('cover')">
+                <ng-icon name="matDeleteOutline" size="16px" />
+              </button>
+            }
+            <label class="edit-page__round" [attr.title]="'Change cover' | t">
+              <ng-icon name="matUploadOutline" size="16px" />
+              <input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="pickImage('cover', $event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Logo + actions -->
+        <div class="edit-page__top-row">
+          <div class="edit-page__avatar-wrap">
+            <app-team-avatar class="edit-page__avatar edit-page__avatar--team" [url]="avatarUrl()" [size]="96" />
+            <label class="edit-page__round edit-page__avatar-badge" [attr.title]="'Change logo' | t">
+              <ng-icon name="matUploadOutline" size="14px" />
+              <input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="pickImage('avatar', $event)" />
+            </label>
+            @if (avatarUrl()) {
+              <button type="button" class="edit-page__round edit-page__round--light edit-page__avatar-remove" [attr.aria-label]="'Remove' | t" (click)="removeImage('avatar')">
+                <ng-icon name="matDeleteOutline" size="14px" />
+              </button>
+            }
+          </div>
+          <div class="edit-page__actions">
+            <a class="edit-page__round edit-page__round--outline" [routerLink]="editing ? ['/teams', editing] : '/teams'" [attr.aria-label]="'Back' | t">
+              <ng-icon name="matArrowBackOutline" size="18px" />
+            </a>
+            <button type="button" class="edit-page__save" [disabled]="saving()" (click)="save()" [class.is-loading]="saving()">
+              {{ saving() ? ('Saving…' | t) : editing ? ('Save Profile' | t) : ('Create Team' | t) }}
+            </button>
+          </div>
+        </div>
+
+        <form class="edit-page__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="tm-username">{{ 'Username' | t }}</label>
+            <input id="tm-username" class="pf-input" formControlName="username" autocomplete="off" placeholder="nextech" [class.pf-input--invalid]="usernameError() && (submitted() || form.controls.username.dirty)" />
+            @if (usernameError(); as message) {
+              @if (submitted() || form.controls.username.dirty) {
+                <p class="pf-error">{{ message }}</p>
+              }
+            } @else if (usernameStatus() === 'checking') {
+              <p class="pf-hint">{{ 'Checking…' | t }}</p>
+            } @else if (usernameStatus() === 'free') {
+              <p class="pf-hint">{{ 'Username is available.' | t }}</p>
+            }
+          </div>
+
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="tm-name">{{ 'Team Name' | t }}</label>
+            <input id="tm-name" class="pf-input" formControlName="name" [placeholder]="'Enter team name' | t" [class.pf-input--invalid]="form.controls.name.invalid && submitted()" />
+            @if (form.controls.name.invalid && submitted()) {
+              <p class="pf-error">{{ 'Team name is required (at least 2 characters).' | t }}</p>
+            }
+          </div>
+
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="tm-tagline">{{ 'Tagline' | t }}</label>
+            <input id="tm-tagline" class="pf-input" formControlName="tagline" [placeholder]="'e.g. Technology team' | t" />
+          </div>
+
+          <div class="pf-row">
+            <div class="pf-field">
+              <label class="pf-label pf-label--caps" for="tm-country">{{ 'Country' | t }}</label>
+              <app-select inputId="tm-country" formControlName="countryCode" [options]="countryOptions()" placeholder="Select country" [clearable]="true" />
+            </div>
+            <div class="pf-field">
+              <label class="pf-label pf-label--caps" for="tm-city">{{ 'City' | t }}</label>
+              <input id="tm-city" class="pf-input" formControlName="city" [placeholder]="'e.g. Jakarta' | t" />
+            </div>
+          </div>
+
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="tm-website">{{ 'Website' | t }}</label>
+            <input id="tm-website" class="pf-input" formControlName="website" placeholder="nextechsolutions.com" />
+          </div>
+
+          <app-contacts-editor [contacts]="contacts" [submitted]="submitted()" />
+
+          <!-- Member settings -->
+          <h2 class="edit-page__subtitle">{{ 'Member Settings' | t }}</h2>
+          <p class="edit-page__hint">{{ 'Choose how people can become members of this team.' | t }}</p>
+          @for (policy of policies; track policy.key) {
+            <button
+              type="button"
+              class="policy"
+              [class.policy--on]="form.controls.joinPolicy.value === policy.key"
+              [attr.aria-pressed]="form.controls.joinPolicy.value === policy.key"
+              (click)="form.controls.joinPolicy.setValue(policy.key)"
+            >
+              <span class="policy__radio">
+                @if (form.controls.joinPolicy.value === policy.key) {
+                  <ng-icon name="matCheckOutline" size="12px" />
+                }
+              </span>
+              <span class="policy__text">
+                <strong>{{ policy.title | t }}</strong>
+                <span>{{ policy.description | t }}</span>
+              </span>
+            </button>
+          }
+
+          <!-- Profile sections -->
+          <h2 class="edit-page__subtitle">{{ 'Profile Sections' | t }}</h2>
+          <p class="edit-page__hint">{{ 'Drag and drop to set the order shown in the About tab.' | t }}</p>
+          <app-sections-order [(sections)]="sections" [labels]="labels" (edit)="openSection($event)" />
+          <button type="button" class="edit-page__add-section" (click)="addSectionOpen.set(true)">+ {{ 'Add Section' | t }}</button>
+        </form>
+      }
+    </div>
+  </section>
+  <app-main-widget />
+</div>
+
+@if (addSectionOpen()) {
+  <app-add-section-dialog
+    [sections]="sections()"
+    [persist]="false"
+    [labels]="labels"
+    [meta]="meta"
+    subtitle="Add more information to the team profile."
+    (chosen)="sections.set($event); addSectionOpen.set(false)"
+    (closed)="addSectionOpen.set(false)"
+  />
+}
+
+@if (textDialog(); as key) {
+  <app-text-dialog
+    [title]="dialogs[key].title"
+    [subtitle]="dialogs[key].subtitle"
+    [icon]="meta[key].icon"
+    [label]="dialogs[key].label"
+    [placeholder]="dialogs[key].placeholder"
+    [saveLabel]="dialogs[key].saveLabel"
+    [value]="textOf(key)"
+    (saved)="setText(key, $event)"
+    (closed)="textDialog.set(null)"
+  />
+}

@@ -1,0 +1,70 @@
+<p-toast position="top-center" />
+
+<div class="jp">
+  <section class="jp__feed">
+    <div class="jp__head">
+      <h1>{{ 'My applications' | t }}</h1>
+      <span class="jp__count">{{ '{n} sent' | t: { n: applications().length } }}</span>
+    </div>
+
+    @if (loading()) {
+      <div class="jp__list" aria-busy="true">
+        @for (_ of [1, 2, 3]; track $index) {
+          <div class="jp__skeleton">
+            <p-skeleton shape="circle" size="3rem" />
+            <div>
+              <p-skeleton height="1rem" width="60%" />
+              <p-skeleton height="0.8rem" width="40%" />
+            </div>
+          </div>
+        }
+      </div>
+    } @else if (failed()) {
+      <p class="jp__state">{{ 'Could not load your applications, try again later.' | t }}</p>
+    } @else {
+      <div class="jp__list">
+        @for (app of applications(); track app.id) {
+          <div class="app-wrap">
+          <a class="app" [routerLink]="['/jobs', app.jobId]">
+            <div class="app__logo">
+              @if (app.companyLogoUrl) {
+                <img [src]="app.companyLogoUrl" [alt]="app.companyName" />
+              } @else {
+                <span>{{ (app.companyName ?? '?').charAt(0) }}</span>
+              }
+            </div>
+            <div class="app__text">
+              <strong>{{ app.jobTitle }}</strong>
+              <span>{{ app.companyName }}@if (app.city) { · {{ app.city }} }</span>
+              <span class="app__date">{{ 'Applied on' | t }} {{ app.appliedAt | date: 'dd MMM yyyy' }}</span>
+            </div>
+            <span class="app__status" [attr.data-tone]="tone(app.status)">{{ label(app.status) | t }}</span>
+          </a>
+          @if (app.status !== 'WITHDRAWN') {
+            <button type="button" class="app__withdraw" (click)="message(app.id)">{{ 'Message' | t }}</button>
+          }
+          @if (canWithdraw(app.status)) {
+            <button type="button" class="app__withdraw" (click)="withdrawing.set(app)">{{ 'Withdraw' | t }}</button>
+          }
+          </div>
+        } @empty {
+          <p class="jp__state">
+            {{ 'You have not applied to any job yet.' | t }}<br />
+            <a routerLink="/jobs">{{ 'Browse jobs' | t }}</a>
+          </p>
+        }
+      </div>
+    }
+  </section>
+  <app-main-widget />
+</div>
+
+@if (withdrawing(); as app) {
+  <app-modal [title]="'Withdraw application?' | t" width="420px" (closed)="withdrawing.set(null)">
+    <p>{{ 'Your application to {title} will be withdrawn. You can apply again later while the job is open.' | t: { title: app.jobTitle } }}</p>
+    <div modal-footer>
+      <button type="button" class="app__withdraw" (click)="withdrawing.set(null)">{{ 'Cancel' | t }}</button>
+      <button type="button" class="app__withdraw app__withdraw--on" [class.is-loading]="busy()" [disabled]="busy()" (click)="withdraw()">{{ 'Withdraw' | t }}</button>
+    </div>
+  </app-modal>
+}

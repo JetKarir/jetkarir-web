@@ -3,7 +3,7 @@
   display: flex;
   min-height: 100vh;
 
-  @media (max-width: 899px) {
+  @media (max-width: 1023px) {
     min-height: 0;
     height: calc(100dvh - var(--jk-nav-height) - 0.75rem - 7rem);
     overflow: hidden;
@@ -20,18 +20,18 @@
   padding: 2rem 1.5rem;
   border-right: 1px solid rgba(197, 198, 208, 0.3);
 
-  @media (max-width: 899px) {
+  @media (max-width: 1023px) {
     display: flex;
     flex-direction: column;
     overflow: hidden;
     padding: 0rem 1.25rem;
   }
 
-  @media (max-width: 1199px) {
+  @media (max-width: 1279px) {
     border-right: none;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 1024px) {
     flex: 0 0 500px;
     height: 100vh;
     overflow-y: auto;
@@ -43,7 +43,7 @@
     }
   }
 
-  @media (min-width: 1200px) {
+  @media (min-width: 1280px) {
     margin-left: 0;
     margin-right: 0;
   }
@@ -260,4 +260,40 @@
 .notifs__empty-icon {
   font-size: 3rem;
   color: #c5c6d0;
+}
+
+.notifs__more {
+  align-self: center;
+  margin: 0.75rem auto 1rem;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid #021541;
+  border-radius: 999px;
+  background: #fff;
+  color: #021541;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #eff4ff;
+  }
+
+  &:disabled {
+    cursor: progress;
+  }
+}
+
+.notifs__mark-all {
+  white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+  .notifs__mark-all {
+    font-size: 0.6875rem;
+    padding-inline: 0.625rem;
+  }
+}
+
+.notifs__panel-header {
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }

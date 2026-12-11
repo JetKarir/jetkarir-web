@@ -1,12 +1,12 @@
 .main-widget {
   display: none;
 
-  @media (min-width: 1200px) {
+  @media (min-width: 1280px) {
     display: flex;
     flex-direction: column;
-    width: 350px;
+    width: 327px;
     flex-shrink: 0;
-    padding: 2rem 1.25rem 1.5rem 1.25rem;
+    padding: 21px 1.25rem 1.5rem 19px;
     gap: 0.75rem;
     position: sticky;
     top: 0;
@@ -271,4 +271,52 @@
       border-color: var(--jk-color-primary);
     }
   }
+}
+
+.widget__empty {
+  margin: 0;
+  font-size: 0.75rem;
+  color: #697086;
+}
+
+a.recommend-item__logo {
+  overflow: hidden;
+  text-decoration: none;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.recommend-item__info {
+  min-width: 0;
+}
+
+a.recommend-item__name,
+.recommend-item__sector {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+a.recommend-item__name {
+  color: inherit;
+  text-decoration: none;
+}
+
+.recommend-item__follow {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+// the column scrolls; its cards must not be squeezed to fit it
+.main-widget > * {
+  flex-shrink: 0;
+}
+
+// one row per person, so the card follows its content
+.widget.widget--people {
+  height: auto;
 }

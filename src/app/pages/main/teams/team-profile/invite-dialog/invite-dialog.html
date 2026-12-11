@@ -1,0 +1,28 @@
+<app-modal title="Invite Members" [subtitle]="'Invite someone to join {name} and assign their team role.' | t: { name: teamName() }" width="480px" (closed)="closed.emit()">
+  <div class="pf-field">
+    <label class="pf-label" for="invite-email">{{ 'Email address' | t }}</label>
+    <input id="invite-email" class="pf-input" type="email" [formControl]="email" placeholder="name@example.com" autocomplete="off" [class.pf-input--invalid]="email.invalid && email.touched" (keydown.enter)="send()" />
+    @if (email.invalid && email.touched) {
+      <p class="pf-error">{{ 'Enter a valid email address.' | t }}</p>
+    }
+  </div>
+
+  <div class="pf-field">
+    <label class="pf-label" for="invite-role">{{ 'Role' | t }}</label>
+    <app-select inputId="invite-role" [options]="roles" [value]="role()" (changed)="role.set($any($event))" />
+  </div>
+
+  <button type="button" class="invite__send" [disabled]="sending()" (click)="send()">
+    <ng-icon name="matSendOutline" size="16px" /> {{ sending() ? ('Sending…' | t) : ('Send Invite' | t) }}
+  </button>
+
+  @if (message(); as m) {
+    <p class="invite__message" [class.invite__message--error]="!m.ok" role="status">{{ m.text }}</p>
+  }
+
+  <p class="invite__or"><span>{{ 'Or share invite link' | t }}</span></p>
+  <div class="invite__share">
+    <button type="button" class="pf-btn pf-btn--ghost" (click)="copyLink()"><ng-icon name="matContentCopyOutline" size="16px" /> {{ 'Copy Link' | t }}</button>
+    <button type="button" class="pf-btn pf-btn--yellow" (click)="share()"><ng-icon name="matShareOutline" size="16px" /> {{ 'Share' | t }}</button>
+  </div>
+</app-modal>

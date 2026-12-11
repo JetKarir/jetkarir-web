@@ -1,0 +1,68 @@
+<p-toast position="top-center" />
+
+<div class="pd">
+  <section class="pd__feed">
+    <div class="pd__column">
+      @if (loading()) {
+        <p-skeleton height="14rem" />
+        <p-skeleton height="3rem" />
+      } @else if (post(); as p) {
+        <app-post-card [post]="p" (changed)="post.set($event)" (removed)="gone()" />
+
+        <section class="pd__comments" aria-live="polite">
+          <h2>{{ 'Comments' | t }} ({{ p.comments }})</h2>
+
+          @if (commentsLoading()) {
+            <p-skeleton height="2.5rem" />
+          } @else if (commentsFailed()) {
+            <p class="pd__note">
+              {{ 'Could not load comments.' | t }}
+              <button type="button" (click)="loadComments(p.id)">{{ 'Try again' | t }}</button>
+            </p>
+          } @else {
+            @for (c of comments(); track c.id) {
+              <div class="pd__comment">
+                <a class="pd__avatar" [routerLink]="['/@' + c.author.username]" [style.background]="tint(c.author.name).background" [style.color]="tint(c.author.name).color" tabindex="-1" aria-hidden="true">
+                  @if (c.author.avatarUrl) {
+                    <img [src]="c.author.avatarUrl" alt="" />
+                  } @else {
+                    {{ initials(c.author.name) }}
+                  }
+                </a>
+                <div class="pd__text">
+                  <a [routerLink]="['/@' + c.author.username]">{{ c.author.name }}</a>
+                  <p>{{ c.body }}</p>
+                  <small>
+                    {{ when(c.createdAt) }}
+                    @if (c.canDelete) {
+                      · <button type="button" (click)="remove(c)">{{ 'Delete' | t }}</button>
+                    }
+                  </small>
+                </div>
+              </div>
+            } @empty {
+              <p class="pd__note">{{ 'No comments yet.' | t }}</p>
+            }
+          }
+
+          @if (p.status !== 'PUBLISHED') {
+            <p class="pd__note">{{ 'Publish the post to receive comments.' | t }}</p>
+          } @else if (p.commentsOff) {
+            <p class="pd__note">{{ 'Comments are turned off for this post.' | t }}</p>
+          } @else {
+            <form class="pd__form" (ngSubmit)="send()">
+              <input type="text" name="comment" maxlength="1000" autocomplete="off" [(ngModel)]="draft" [placeholder]="'Write a comment…' | t" [attr.aria-label]="'Write a comment…' | t" />
+              <button type="submit" [disabled]="sending() || !draft.trim()">{{ (sending() ? 'Sending…' : 'Send') | t }}</button>
+            </form>
+          }
+        </section>
+      } @else {
+        <p class="pd__note">
+          {{ 'Post not found.' | t }}
+          <a routerLink="/">{{ 'Back to Home' | t }}</a>
+        </p>
+      }
+    </div>
+  </section>
+  <app-main-widget />
+</div>

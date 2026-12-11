@@ -1,5 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap');
+@import './app/shared/styles/auth-modern.scss';
+@import './app/shared/styles/profile-forms.scss';
+@import './app/shared/styles/workspace.scss';
 
 :root {
   --jk-nav-height: 78px;
@@ -238,4 +242,134 @@ md-icon {
   line-height: 1;
   user-select: none;
   font-style: normal;
+}
+
+.navbar-menu__lang {
+  padding: 0.35rem 0.5rem;
+}
+
+/* ── User preferences (Setting page) ── */
+html.jk-dark {
+  color-scheme: dark;
+  background: #fff;
+  filter: invert(1) hue-rotate(180deg);
+
+  img,
+  video,
+  picture,
+  canvas,
+  .p-avatar-image,
+  iframe {
+    filter: invert(1) hue-rotate(180deg);
+  }
+}
+
+html.jk-high-contrast {
+  --jk-color-black: #000000;
+  --jk-color-primary: #000a24;
+
+  body {
+    color: #000;
+  }
+
+  p,
+  span,
+  label {
+    color: inherit;
+  }
+
+  button,
+  input,
+  select,
+  textarea,
+  a {
+    &:focus-visible {
+      outline: 3px solid #000;
+      outline-offset: 2px;
+    }
+  }
+
+  .st-row,
+  .st-radio,
+  .st-seg,
+  .pf-input,
+  .pf-textarea {
+    border: 2px solid #000 !important;
+  }
+}
+
+html.jk-keyboard-nav :focus-visible {
+  outline: 3px solid var(--jk-color-yellow) !important;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--jk-color-primary);
+}
+
+html.jk-reduce-motion {
+  scroll-behavior: auto;
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 10000;
+  padding: 0.6rem 1rem;
+  border-radius: 10px;
+  background: var(--jk-color-primary);
+  color: #fff;
+  font-weight: 700;
+  transition: top 0.15s ease;
+
+  &:focus {
+    top: 0.75rem;
+  }
+}
+
+html:not(.jk-screen-reader) .skip-link:not(:focus) {
+  display: none;
+}
+
+/* Spacing between stacked skeleton placeholders (no utility CSS framework loaded) */
+.p-skeleton + .p-skeleton {
+  margin-top: 0.5rem;
+}
+
+/* Busy button: add [class.is-loading]="signal()" next to [disabled]; shows an inline spinner. */
+button.is-loading {
+  position: relative;
+  cursor: progress;
+
+  &::after {
+    content: '';
+    display: inline-block;
+    width: 0.9em;
+    height: 0.9em;
+    margin-left: 0.5rem;
+    vertical-align: -0.1em;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: btn-spin 0.7s linear infinite;
+  }
+}
+
+@keyframes btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.is-loading::after {
+    animation-duration: 2s;
+  }
 }

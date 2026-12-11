@@ -6,6 +6,7 @@ import { environment } from '../../../../../env/environment';
 import { ApiResponse } from '../../../models/interface/api-response.interface';
 import {
   LoginRequest,
+  TwoFactorLoginRequest,
   LoginResponse,
   GoogleLoginRequest,
   AuthUser,
@@ -133,6 +134,18 @@ export class LoginService {
   login(body: LoginRequest) {
     return this.http
       .post<ApiResponse<LoginResponse>>(`${BASE}/auth/login`, body)
+      .pipe(
+        // A two-step account only gets a challenge here; the tokens come with the code.
+        tap((res) => {
+          if (!res.data.twoFactorRequired) this.authService.storeAuthData(res);
+        }),
+        catchError((err) => throwError(() => err)),
+      );
+  }
+
+  loginTwoFactor(body: TwoFactorLoginRequest) {
+    return this.http
+      .post<ApiResponse<LoginResponse>>(`${BASE}/auth/login/two-factor`, body)
       .pipe(
         tap((res) => this.authService.storeAuthData(res)),
         catchError((err) => throwError(() => err)),

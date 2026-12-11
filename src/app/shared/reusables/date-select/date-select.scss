@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+.date-select {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr 1.2fr;
+  gap: 0.4rem;
+}

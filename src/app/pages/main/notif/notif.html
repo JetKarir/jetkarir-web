@@ -5,7 +5,7 @@
       <!-- Panel Header -->
       <div class="notifs__panel-header">
         <div class="notifs__title-row">
-          <h3 class="notifs__title">Notifications</h3>
+          <h3 class="notifs__title">{{ 'Notifications' | t }}</h3>
           @if (unreadCount() > 0) {
             <span class="notifs__badge">{{ unreadCount() }}</span>
           }
@@ -14,11 +14,11 @@
           @if (unreadCount() > 0) {
             <button type="button" class="notifs__mark-all" (click)="markAllRead()">
               <ng-icon [name]="markAllReadIcon" />
-              Mark all as read
+              {{ 'Mark all as read' | t }}
             </button>
           }
-          <button type="button" class="notifs__setting-btn" title="Settings">
-            <ng-icon name="fluentSettings" />
+          <button type="button" class="notifs__setting-btn" routerLink="/setting" title="Settings">
+            <ng-icon name="matSettingsOutline" />
           </button>
         </div>
       </div>
@@ -37,11 +37,16 @@
             </div>
           }
         </div>
+      } @else if (failed()) {
+        <div class="notifs__empty">
+          <ng-icon [name]="emptyBellIcon" class="notifs__empty-icon" />
+          <h3>{{ 'Could not load notifications, try again later.' | t }}</h3>
+        </div>
       } @else if (notifications().length === 0) {
         <div class="notifs__empty">
           <ng-icon [name]="emptyBellIcon" class="notifs__empty-icon" />
-          <h3>No notifications</h3>
-          <p>You will receive notifications here.</p>
+          <h3>{{ 'No notifications' | t }}</h3>
+          <p>{{ 'You will receive notifications here.' | t }}</p>
         </div>
       } @else {
         <div class="notifs__list">
@@ -49,14 +54,14 @@
             <div
               class="notif-item"
               [class.notif-item--unread]="!notif.isRead"
-              (click)="markRead(notif.id)"
+              (click)="open(notif)"
             >
               <div class="notif-item__icon" [class.notif-item__icon--unread]="!notif.isRead">
                 <ng-icon [name]="typeIcon(notif.type)" />
               </div>
               <div class="notif-item__body">
-                <span class="notif-item__title">{{ notif.title }}</span>
-                <p class="notif-item__message">{{ notif.message }}</p>
+                <span class="notif-item__title">{{ title(notif) }}</span>
+                <p class="notif-item__message">{{ message(notif) }}</p>
                 <span class="notif-item__time">
                   {{ notif.sentAt | date: 'dd MMM yyyy, HH:mm' }}
                 </span>
@@ -67,6 +72,11 @@
             </div>
           }
         </div>
+        @if (notifications().length < total()) {
+          <button type="button" class="notifs__more" [class.is-loading]="loadingMore()" [disabled]="loadingMore()" (click)="loadMore()">
+            {{ 'Show more' | t }}
+          </button>
+        }
       }
     </div>
   </section>

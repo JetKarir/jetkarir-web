@@ -1,8 +1,9 @@
+import { TPipe } from '../../../core/i18n/t.pipe';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { fluentLockClosed, fluentEye, fluentEyeOff, fluentArrowLeft } from '@ng-icons/fluent-ui';
+import { fluentArrowRight, fluentEye, fluentEyeOff } from '@ng-icons/fluent-ui';
 
 function passwordMatchValidator(control: AbstractControl) {
   const pw = control.get('password');
@@ -13,8 +14,8 @@ function passwordMatchValidator(control: AbstractControl) {
 
 @Component({
   selector: 'app-reset-password',
-  imports: [ReactiveFormsModule, RouterLink, NgIcon],
-  providers: [provideIcons({ fluentLockClosed, fluentEye, fluentEyeOff, fluentArrowLeft })],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, NgIcon],
+  providers: [provideIcons({ fluentArrowRight, fluentEye, fluentEyeOff })],
   templateUrl: './reset-password.html',
   styleUrl: './reset-password.scss',
 })

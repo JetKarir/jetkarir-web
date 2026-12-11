@@ -4,25 +4,104 @@
     <div class="contacts-card__header">
       <h3 class="contacts-card__title">Chat</h3>
       <div class="contacts-card__header-actions">
-        <button class="contacts-card__icon-btn" title="Messages">
-          <ng-icon name="fluentChatLock" size="18px" />
+        <button type="button" class="contacts-card__icon-btn" (click)="toggle('safety')" [attr.aria-expanded]="panel() === 'safety'" [title]="'Chat safety' | t" [attr.aria-label]="'Chat safety' | t">
+          <ng-icon name="matMailLockOutline" size="18px" />
         </button>
-        <button class="contacts-card__icon-btn" title="New message">
-          <ng-icon name="fluentEdit" size="18px" />
+        <button type="button" class="contacts-card__icon-btn" (click)="toggle('new')" [attr.aria-expanded]="panel() === 'new'" [title]="'New chat' | t" [attr.aria-label]="'New chat' | t">
+          <ng-icon name="matChatAddOnOutline" size="18px" />
         </button>
-        <button class="contacts-card__icon-btn" title="More options">
-          <ng-icon name="fluentMoreVertical" size="18px" />
+        <button type="button" class="contacts-card__icon-btn" (click)="toggle('menu')" [attr.aria-expanded]="panel() === 'menu'" [title]="'Chat menu' | t" [attr.aria-label]="'Chat menu' | t">
+          <ng-icon name="matMoreVertOutline" size="18px" />
         </button>
+        @if (panel() === 'menu') {
+          <div class="contacts-card__menu" role="menu">
+            <button type="button" role="menuitem" (click)="markAllRead()">{{ 'Mark all as read' | t }}</button>
+            <button type="button" role="menuitem" (click)="refresh()">{{ 'Refresh chats' | t }}</button>
+          </div>
+        }
       </div>
     </div>
 
+    @if (panel() === 'safety') {
+      <p class="contacts-card__note">
+        {{ 'Only you and the people in a chat can read it. Files are checked before sending. Chats are not end-to-end encrypted, so never share passwords or one-time codes.' | t }}
+      </p>
+    }
+
+    @if (panel() === 'new') {
+      <div class="contacts-card__new-head">
+        <strong>{{ 'New chat' | t }}</strong>
+        <button type="button" class="contacts-card__icon-btn" (click)="panel.set(null)" [attr.aria-label]="'Close' | t">
+          <ng-icon name="matCloseOutline" size="16px" />
+        </button>
+      </div>
+      <div class="contacts-card__search">
+        <ng-icon name="matSearchOutline" class="contacts-card__search-icon" size="16px" />
+        <input type="text" class="contacts-card__search-input" [placeholder]="'Search name or username…' | t" [attr.aria-label]="'Search name or username…' | t" [value]="peopleQuery()" (input)="searchPeople($any($event.target).value)" />
+      </div>
+      <div class="contacts-card__list contacts-card__list--new">
+        @if (peopleState() === 'loading') {
+          @for (row of [1, 2, 3]; track row) {
+            <p-skeleton height="3rem" />
+          }
+        } @else if (peopleState() === 'failed') {
+          <p class="contacts-card__empty">
+            {{ 'Could not load chats.' | t }}
+            <button type="button" class="contacts-card__filter-btn" (click)="loadPeople()">{{ 'Try again' | t }}</button>
+          </p>
+        } @else {
+          @for (person of shownPeople(); track person.applicationId) {
+            <button type="button" class="contact-item" (click)="startChat(person)" [disabled]="!!opening()">
+              <div class="contact-item__avatar">
+                @if (person.avatarUrl) {
+                  <img [src]="person.avatarUrl" [alt]="person.name" class="contact-item__avatar-img" />
+                } @else {
+                  <div class="contact-item__avatar-placeholder" [style.background]="tint(person.name).background" [style.color]="tint(person.name).color">{{ initials(person.name) }}</div>
+                }
+              </div>
+              <div class="contact-item__info">
+                <span class="contact-item__name">{{ person.name }}</span>
+                <p class="contact-item__preview">{{ opening() === person.applicationId ? ('Loading…' | t) : person.jobTitle }}</p>
+              </div>
+            </button>
+          }
+
+          @for (person of found(); track person.userId) {
+            <button type="button" class="contact-item" (click)="startDirect(person)" [disabled]="!!opening()">
+              <div class="contact-item__avatar">
+                @if (person.avatarUrl) {
+                  <img [src]="person.avatarUrl" [alt]="person.name" class="contact-item__avatar-img" />
+                } @else {
+                  <div class="contact-item__avatar-placeholder" [style.background]="tint(person.name).background" [style.color]="tint(person.name).color">{{ initials(person.name) }}</div>
+                }
+              </div>
+              <div class="contact-item__info">
+                <span class="contact-item__name">{{ person.name }}</span>
+                <p class="contact-item__preview">{{ opening() === person.userId ? ('Loading…' | t) : '@' + person.username }}</p>
+              </div>
+            </button>
+          }
+
+          @if (searching()) {
+            <p-skeleton height="3rem" />
+          } @else if (searchFailed()) {
+            <p class="contacts-card__empty">{{ 'Search failed, try again.' | t }}</p>
+          } @else if (!found().length && !shownPeople().length) {
+            <p class="contacts-card__empty">
+              {{ (peopleQuery().trim().length >= 2 ? 'No one found.' : 'Type a name or username to start a chat.') | t }}
+            </p>
+          }
+        }
+      </div>
+    } @else {
+
     <!-- Search -->
     <div class="contacts-card__search">
-      <ng-icon name="fluentSearch" class="contacts-card__search-icon" size="16px" />
+      <ng-icon name="matSearchOutline" class="contacts-card__search-icon" size="16px" />
       <input
         type="text"
         class="contacts-card__search-input"
-        placeholder="Search messages..."
+        [placeholder]="'Search messages...' | t"
         [value]="searchQuery()"
         (input)="searchQuery.set($any($event.target).value)"
       />
@@ -34,22 +113,42 @@
         class="contacts-card__filter-btn"
         [class.contacts-card__filter-btn--active]="activeFilter() === 'all'"
         (click)="activeFilter.set('all')"
-      >All</button>
+      >{{ 'All' | t }}</button>
       <button
         class="contacts-card__filter-btn"
         [class.contacts-card__filter-btn--active]="activeFilter() === 'unread'"
         (click)="activeFilter.set('unread')"
-      >Unread</button>
+      >{{ 'Unread' | t }}</button>
       <button
         class="contacts-card__filter-btn"
         [class.contacts-card__filter-btn--active]="activeFilter() === 'groups'"
         (click)="activeFilter.set('groups')"
-      >Groups</button>
-      <button class="contacts-card__filter-add" title="Add">+</button>
+      >{{ 'Groups' | t }}</button>
+      <button
+        class="contacts-card__filter-btn"
+        [class.contacts-card__filter-btn--active]="activeFilter() === 'requests'"
+        (click)="activeFilter.set('requests')"
+      >{{ 'Requests' | t }}@if (requestCount()) { ({{ requestCount() }})}</button>
     </div>
 
     <!-- Contact List -->
     <div class="contacts-card__list">
+      @if (loading()) {
+        @for (row of [1, 2, 3, 4]; track row) {
+          <div class="contact-item">
+            <p-skeleton shape="circle" size="2.25rem" />
+            <div class="contact-item__info">
+              <p-skeleton width="60%" height="0.75rem" styleClass="mb-2" />
+              <p-skeleton width="85%" height="0.625rem" />
+            </div>
+          </div>
+        }
+      } @else if (failed() && !contacts().length) {
+        <p class="contacts-card__empty">
+          {{ 'Could not load chats.' | t }}
+          <button type="button" class="contacts-card__filter-btn" (click)="retry.emit()">{{ 'Try again' | t }}</button>
+        </p>
+      } @else {
       @for (contact of filteredContacts(); track contact.id) {
         <button
           class="contact-item"
@@ -59,20 +158,18 @@
           <div class="contact-item__avatar">
             @if (contact.isGroup) {
               <div class="contact-item__avatar-group">
-                <ng-icon name="fluentPeople" size="18px" />
+                <ng-icon name="matGroupOutline" size="18px" />
               </div>
             } @else if (contact.avatar) {
               <img [src]="contact.avatar" [alt]="contact.name" class="contact-item__avatar-img" />
-              <span
-                class="contact-item__dot"
-                [class.contact-item__dot--online]="contact.isOnline"
-              ></span>
+              @if (contact.isOnline) {
+                <span class="contact-item__dot"></span>
+              }
             } @else {
-              <div class="contact-item__avatar-placeholder">{{ contact.name[0] }}</div>
-              <span
-                class="contact-item__dot"
-                [class.contact-item__dot--online]="contact.isOnline"
-              ></span>
+              <div class="contact-item__avatar-placeholder" [style.background]="tint(contact.name).background" [style.color]="tint(contact.name).color">{{ initials(contact.name) }}</div>
+              @if (contact.isOnline) {
+                <span class="contact-item__dot"></span>
+              }
             }
           </div>
 
@@ -88,7 +185,11 @@
             <span class="contact-item__badge">{{ contact.unread }}</span>
           }
         </button>
+      } @empty {
+        <p class="contacts-card__empty">{{ (searchQuery() ? 'No chats match your search.' : activeFilter() === 'requests' ? 'No message requests.' : 'No conversations yet.') | t }}</p>
+      }
       }
     </div>
+    }
   </div>
 </aside>

@@ -1,0 +1,42 @@
+<app-modal
+  title="Add Section"
+  icon="matLibraryAddOutline"
+  [subtitle]="subtitle()"
+  width="640px"
+  (closed)="closed.emit()"
+>
+  <div class="pf-label-row sections__head">
+    <span class="pf-label pf-label--caps">{{ 'Section' | t }}</span>
+    <span class="sections__count">{{ 'Aktif: {n}' | t: { n: activeCount() } }}</span>
+  </div>
+
+  @for (section of draft(); track section.key) {
+    <button
+      type="button"
+      class="section-card"
+      [class.section-card--on]="section.visible"
+      [attr.aria-pressed]="section.visible"
+      (click)="toggle(section)"
+    >
+      <span class="section-card__icon"><ng-icon [name]="meta()[section.key].icon" size="20px" /></span>
+      <span class="section-card__text">
+        <strong>{{ labels()[section.key] | t }}</strong>
+        <span>{{ meta()[section.key].description | t }}</span>
+      </span>
+      <span class="section-card__check">
+        @if (section.visible) { <ng-icon name="matCheckOutline" size="14px" /> }
+      </span>
+    </button>
+  }
+
+  @if (error()) {
+    <p class="pf-error">{{ error() }}</p>
+  }
+  <div modal-footer style="display: contents">
+    <button type="button" class="pf-btn pf-btn--ghost" (click)="closed.emit()">{{ 'Batal' | t }}</button>
+    <button type="button" class="pf-btn pf-btn--yellow" [disabled]="saving()" (click)="save()" [class.is-loading]="saving()">
+      @if (!saving()) { <ng-icon name="matCheckOutline" size="16px" /> }
+      {{ saving() ? ('Menyimpan…' | t) : ('Simpan Section' | t) }}
+    </button>
+  </div>
+</app-modal>

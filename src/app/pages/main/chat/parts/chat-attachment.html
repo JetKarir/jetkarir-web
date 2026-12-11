@@ -1,0 +1,55 @@
+@if (message().attachment; as file) {
+  @switch (file.kind) {
+    @case ('IMAGE') {
+      @if (url(); as src) {
+        <button type="button" class="att-image" (click)="zoomed.set(true)" [attr.aria-label]="'Open image' | t">
+          <img [src]="src" [alt]="file.name" (load)="resized.emit()" />
+        </button>
+        @if (zoomed()) {
+          <div class="att-viewer" role="dialog" (click)="zoomed.set(false)">
+            <img [src]="src" [alt]="file.name" (click)="$event.stopPropagation()" />
+            <div class="att-viewer__bar">
+              <button type="button" (click)="$event.stopPropagation(); save()" [attr.aria-label]="'Download' | t">
+                <ng-icon name="matDownloadOutline" size="20px" />
+              </button>
+              <button type="button" (click)="zoomed.set(false)" [attr.aria-label]="'Close' | t">
+                <ng-icon name="matCloseOutline" size="20px" />
+              </button>
+            </div>
+          </div>
+        }
+      } @else if (failed()) {
+        <button type="button" class="att-file" (click)="load()">{{ 'Could not load. Tap to retry' | t }}</button>
+      } @else {
+        <p-skeleton width="12rem" height="9rem" />
+      }
+    }
+    @case ('VOICE') {
+      <div class="att-voice">
+        <button type="button" class="att-round" (click)="toggle()" [disabled]="loading()" [attr.aria-label]="(playing() ? 'Pause' : 'Play') | t">
+          @if (loading()) {
+            <span class="att-spinner"></span>
+          } @else {
+            <ng-icon [name]="playing() ? 'matPauseOutline' : 'matPlayArrowOutline'" size="16px" />
+          }
+        </button>
+        <input type="range" min="0" [max]="file.duration || 1" step="0.1" [value]="elapsed()" (input)="seek($event)" [attr.aria-label]="'Voice message' | t" />
+        <span class="att-voice__time">{{ failed() ? ('Failed' | t) : clock(elapsed() || file.duration || 0) }}</span>
+      </div>
+    }
+    @default {
+      <button type="button" class="att-file" (click)="save()" [disabled]="loading()" [title]="'Download' | t">
+        <ng-icon name="matDescriptionOutline" size="22px" />
+        <span class="att-file__info">
+          <strong>{{ file.name }}</strong>
+          <small>{{ failed() ? ('Could not load. Tap to retry' | t) : size(file.size) }}</small>
+        </span>
+        @if (loading()) {
+          <span class="att-spinner"></span>
+        } @else {
+          <ng-icon name="matDownloadOutline" size="18px" />
+        }
+      </button>
+    }
+  }
+}

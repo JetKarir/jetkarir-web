@@ -1,14 +1,16 @@
+<p-toast position="top-center" />
+
 <div class="home">
   <!-- Feed Column -->
   <section class="home__feed">
     <!-- Search Bar -->
     <div class="home__search">
       <button class="home__filter-btn">
-        <ng-icon name="fluentFilter" />
+        <ng-icon name="matFilterListOutline" />
         Filter
       </button>
       <div class="home__search-wrap">
-        <ng-icon name="fluentSearch" class="home__search-icon" />
+        <ng-icon name="matSearchOutline" class="home__search-icon" />
         <input
           type="text"
           class="home__search-input"
@@ -33,6 +35,12 @@
             <p-skeleton height="1rem" width="75%" class="mt-4" />
             <p-skeleton height="1rem" width="60%" class="mt-2" />
           </div>
+        </div>
+      } @else if (currentPost()) {
+        <div class="job-card job-card--post">
+          @for (post of [currentPost()!]; track post.id) {
+            <app-post-card [post]="post" [actions]="false" (removed)="dropPost($event)" />
+          }
         </div>
       } @else if (currentJob()) {
         <div class="job-card">
@@ -62,19 +70,19 @@
             <div class="job-card__tags">
               @if (currentJob()!.city) {
                 <span class="job-card__tag">
-                  <ng-icon name="fluentLocation" size="13px" />
+                  <ng-icon name="matLocationOnOutline" size="13px" />
                   {{ currentJob()!.city }}{{ currentJob()!.province ? ', ' + currentJob()!.province : '' }}
                 </span>
               }
               @if (currentJob()!.isSalaryVisible && (currentJob()!.salaryMin || currentJob()!.salaryMax)) {
                 <span class="job-card__tag">
-                  <ng-icon name="fluentMoney" size="13px" />
+                  <ng-icon name="matPaymentsOutline" size="13px" />
                   Rp {{ currentJob()!.salaryMin | number }} – {{ currentJob()!.salaryMax | number }}
                 </span>
               }
               @if (currentJob()!.employmentType) {
                 <span class="job-card__tag">
-                  <ng-icon name="fluentBriefcase" size="13px" />
+                  <ng-icon name="matWorkOutline" size="13px" />
                   {{ currentJob()!.employmentType }}
                 </span>
               }
@@ -99,39 +107,53 @@
         </div>
       } @else {
         <div class="job-card job-card--empty">
-          <ng-icon name="fluentBriefcase" class="job-card__empty-icon" />
-          <p class="job-card__empty-text">No more jobs to discover!</p>
+          <ng-icon name="matWorkOutline" class="job-card__empty-icon" />
+          <p class="job-card__empty-text">{{ 'Nothing new to discover.' | t }}</p>
           <a routerLink="/jobs" class="home__cta-btn">Browse All Jobs</a>
         </div>
       }
     </div>
 
     <!-- Action Buttons -->
-    <div class="home__actions">
+    <div class="home__actions" [class.home__actions--post]="currentPost()">
       <button
         class="home__action-btn home__action-btn--reject"
         (click)="discardJob()"
-        [disabled]="!currentJob()"
-        title="Skip"
+        [disabled]="!current() || acting() !== null"
+        [title]="'Skip' | t"
       >
-        <ng-icon name="fluentDismiss" />
+        <ng-icon name="matCloseOutline" />
       </button>
       <button
         class="home__action-btn home__action-btn--save"
+        [class.is-loading]="acting() === 'save'"
         (click)="saveJob()"
-        [disabled]="!currentJob()"
-        title="Save"
+        [disabled]="!current() || acting() !== null"
+        [title]="'Save' | t"
       >
-        <ng-icon name="fluentBookmark" />
+        <ng-icon name="matBookmarkOutline" />
       </button>
+      @if (currentPost()) {
+        <button class="home__action-btn home__action-btn--minor" (click)="shareCurrent()" [title]="'Share' | t" [attr.aria-label]="'Share' | t">
+          <ng-icon name="matShareOutline" />
+        </button>
+        <button class="home__action-btn home__action-btn--minor" (click)="commentPost()" [title]="'Comments' | t" [attr.aria-label]="'Comments' | t">
+          <ng-icon name="matChatBubbleOutline" />
+        </button>
+        <button class="home__action-btn home__action-btn--apply" (click)="likePost()" [disabled]="acting() !== null" [title]="'Like' | t" [attr.aria-label]="'Like' | t">
+          <ng-icon name="matFavoriteOutline" />
+        </button>
+      } @else {
       <button
         class="home__action-btn home__action-btn--apply"
+        [class.is-loading]="acting() === 'apply'"
         (click)="applyJob()"
-        [disabled]="!currentJob()"
-        title="Apply"
+        [disabled]="!currentJob() || acting() !== null"
+        [title]="'Apply' | t"
       >
-        <ng-icon name="fluentCheckmark" />
+        <ng-icon name="matCheckOutline" />
       </button>
+      }
     </div>
   </section>
 

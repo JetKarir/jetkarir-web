@@ -1,0 +1,112 @@
+/* Shared layout for the job pages: one feed column next to the right widgets (mirrors notifications). */
+.jp {
+  display: flex;
+  min-height: 100vh;
+}
+
+.jp__feed {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  max-width: 500px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 2rem 1.5rem;
+  border-right: 1px solid rgba(197, 198, 208, 0.3);
+
+  @media (max-width: 1279px) {
+    border-right: none;
+  }
+
+  @media (min-width: 1024px) {
+    flex: 0 0 500px;
+    height: 100vh;
+    overflow-y: auto;
+    padding-bottom: 1.5rem;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+.jp__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #021541;
+  }
+}
+
+.jp__count {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #eff4ff;
+  color: #345bba;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.jp__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.jp__state {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: #45464f;
+  font-size: 0.9rem;
+
+  a {
+    color: #2f4ccf;
+    font-weight: 700;
+  }
+}
+
+.jp__skeleton {
+  display: flex;
+  gap: 0.85rem;
+  padding: 1rem;
+  background: #fff;
+  border: 1px solid rgba(197, 198, 208, 0.5);
+  border-radius: 14px;
+
+  > div {
+    flex: 1;
+  }
+}
+
+.jp__more {
+  align-self: center;
+  margin-top: 0.5rem;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid #021541;
+  border-radius: 999px;
+  background: #fff;
+  color: #021541;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: #eff4ff;
+  }
+
+  &:disabled {
+    cursor: progress;
+  }
+}

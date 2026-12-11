@@ -1,0 +1,24 @@
+@use '../jobs/page';
+
+.saved__tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  button {
+    padding: 0.4rem 1rem;
+    border: 1px solid #d8dde8;
+    border-radius: 999px;
+    background: #fff;
+    color: #596171;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    &.is-on {
+      border-color: #021541;
+      background: #021541;
+      color: #fff;
+    }
+  }
+}

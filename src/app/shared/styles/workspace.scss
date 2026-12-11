@@ -1,0 +1,34 @@
+/*
+ * Signed-in workspace shell, as in the Figma prototype (Figma/src/App.tsx):
+ *   < 1024px    one column, top bar and scrollable bottom nav
+ *   >= 1024px   sidebar 300 + column 436, centred
+ *   >= 1280px   sidebar 300 | column (flexible) | rail 300, at most 1.5 x screen height wide
+ * The selectors are deliberately specific so they win over each page's own layout.
+ */
+@media (min-width: 1024px) {
+  html .main-layout.main-layout {
+    max-width: 736px;
+  }
+
+  .main-layout .main-layout__content :is(.home__feed, .chat__feed, .jp__feed, .notifs__feed, .profile-page__feed, .edit-page__feed) {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+    padding: 1.25rem 0.75rem 0.75rem;
+    border-right: 1px solid rgba(197, 198, 208, 0.3);
+  }
+}
+
+@media (min-width: 1280px) {
+  html .main-layout.main-layout {
+    width: calc(100% - 4rem);
+    max-width: max(1100px, 150dvh);
+  }
+
+  .main-layout .main-layout__content :is(.main-widget, .main-contacts) {
+    width: 300px;
+    flex-shrink: 0;
+    padding: 1.25rem 0 0.75rem 0.75rem;
+  }
+}

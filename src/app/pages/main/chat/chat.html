@@ -1,92 +1,241 @@
-<div class="chat">
+<p-toast position="top-center" />
+
+<div class="chat" [class.chat--open]="activeId()">
   <!-- Center: Conversation Feed -->
   <section class="chat__feed">
-    <div class="chat__panel">
-      @if (activeContact(); as contact) {
+    <div
+      class="chat__panel"
+      [class.chat__panel--drop]="dragging()"
+      (dragover)="onDragOver($event)"
+      (dragleave)="dragging.set(false)"
+      (drop)="onDrop($event)"
+    >
+      @if (active(); as contact) {
         <!-- Conversation Header -->
         <div class="chat__conv-header">
           <div class="chat__conv-user">
+            <button type="button" class="chat__icon-btn chat__back" (click)="back()" [attr.aria-label]="'Back to chats' | t">
+              <ng-icon name="matArrowBackOutline" size="20px" />
+            </button>
             <div class="chat__conv-avatar-wrap">
-              @if (contact.avatar) {
-                <img [src]="contact.avatar" [alt]="contact.name" class="chat__avatar-img" />
+              @if (contact.avatarUrl) {
+                <img [src]="contact.avatarUrl" [alt]="contact.name" class="chat__avatar-img" />
               } @else {
-                <div class="chat__avatar-placeholder">{{ contact.name[0] }}</div>
+                <div class="chat__avatar-placeholder" [style.background]="tint(contact.name).background" [style.color]="tint(contact.name).color">{{ initials(contact.name) }}</div>
               }
-              @if (!contact.isGroup) {
-                <span
-                  class="chat__status-dot"
-                  [class.chat__status-dot--online]="contact.isOnline"
-                ></span>
+              @if (contact.online) {
+                <span class="chat__status-dot"></span>
               }
             </div>
             <div>
               <h3 class="chat__conv-name">{{ contact.name }}</h3>
               <p class="chat__conv-status">
-                {{ contact.isGroup ? 'Group' : (contact.isOnline ? 'Online now' : 'Offline') }}
+                @if (typing()) {
+                  {{ 'Typing…' | t }}
+                } @else {
+                  @if (contact.direct) {
+                    @if (!contact.request && !contact.pending) {
+                      {{ (contact.online ? 'Online now' : 'Offline') | t }} ·
+                    }
+                    <a [routerLink]="['/@' + contact.username]">&#64;{{ contact.username }}</a>
+                  } @else {
+                    {{ (contact.online ? 'Online now' : 'Offline') | t }} ·
+                    <a [routerLink]="['/jobs', contact.jobId]">{{ contact.jobTitle }}</a>
+                  }
+                }
               </p>
             </div>
           </div>
           <div class="chat__conv-actions">
-            <button class="chat__icon-btn" title="Video call">
-              <ng-icon name="fluentVideo" size="20px" />
+            <button type="button" class="chat__icon-btn" [title]="'Coming soon' | t" disabled>
+              <ng-icon name="matVideocamOutline" size="20px" />
             </button>
-            <button class="chat__icon-btn" title="Voice call">
-              <ng-icon name="fluentCall" size="20px" />
+            <button type="button" class="chat__icon-btn" [title]="'Coming soon' | t" disabled>
+              <ng-icon name="matCallOutline" size="20px" />
             </button>
-            <button class="chat__icon-btn" title="More options">
-              <ng-icon name="fluentMoreCircle" size="20px" />
+            <button type="button" class="chat__icon-btn" (click)="searchOpen.set(!searchOpen())" [title]="'Search in this chat…' | t" [attr.aria-label]="'Search in this chat…' | t">
+              <ng-icon name="matSearchOutline" size="20px" />
             </button>
           </div>
         </div>
 
+        @if (searchOpen()) {
+          <app-message-search [conversationId]="contact.id" (picked)="jumpFromSearch($event)" (closed)="searchOpen.set(false)" />
+        }
+
         <!-- Messages -->
-        <div class="chat__messages" #msgList>
-          @for (msg of activeMessages(); track msg.id) {
-            <div class="chat__msg-group" [class.chat__msg-group--mine]="msg.isMine">
-              @if (msg.image) {
-                <div class="chat__bubble chat__bubble--image" [class.chat__bubble--mine]="msg.isMine">
-                  <img [src]="msg.image" alt="Shared image" class="chat__msg-image" />
+        <div class="chat__messages" #msgList aria-live="polite" (scroll)="onScroll()">
+          @if (loadingMessages()) {
+            <p-skeleton height="2.5rem" width="60%" />
+            <p-skeleton height="2.5rem" width="45%" class="chat__skeleton-mine" />
+            <p-skeleton height="2.5rem" width="55%" />
+          } @else if (loadFailed()) {
+            <p class="chat__note">{{ 'Could not load messages, try again later.' | t }}</p>
+          } @else {
+            @if (hasMore()) {
+              <button type="button" class="chat__older" [class.is-loading]="loadingOlder()" [disabled]="loadingOlder()" (click)="loadOlder()">
+                {{ 'Load earlier messages' | t }}
+              </button>
+            }
+            @for (msg of messages(); track msg.clientId) {
+              <div
+                class="chat__msg-group"
+                [class.chat__msg-group--mine]="onMySide(msg)"
+                [class.chat__msg-group--flash]="flashId() === msg.id"
+                [attr.data-id]="msg.id"
+              >
+                @if (onMySide(msg) && !isMine(msg)) {
+                  <span class="chat__msg-sender">{{ msg.senderName }}</span>
+                }
+                <div
+                  class="chat__msg-row"
+                  [style.transform]="swipe()?.id === msg.id ? 'translateX(' + swipe()!.dx + 'px)' : null"
+                  (touchstart)="onTouchStart($event)"
+                  (touchmove)="onTouchMove($event, msg)"
+                  (touchend)="onTouchEnd(msg)"
+                  (touchcancel)="swipe.set(null)"
+                >
+                  <div class="chat__bubble" [class.chat__bubble--mine]="onMySide(msg)" (dblclick)="reply(msg)">
+                    @if (msg.replyTo; as quote) {
+                      <button type="button" class="chat__quote" (click)="jumpTo(quote.id)">
+                        <strong>{{ quoteName(quote) }}</strong>
+                        <span>{{ quote.content }}</span>
+                      </button>
+                    }@if (msg.attachment) {<app-chat-attachment [message]="msg" (resized)="onMediaLoaded()" />}@if (msg.content) {<span>{{ msg.content }}</span>}</div>
+                  @if (!contact.closed && !contact.request) {
+                    <button type="button" class="chat__icon-btn chat__reply-btn" (click)="reply(msg)" [title]="'Reply' | t" [attr.aria-label]="'Reply' | t">
+                      <ng-icon name="matReplyOutline" size="16px" />
+                    </button>
+                  }
                 </div>
-              } @else if (msg.text) {
-                <div class="chat__bubble" [class.chat__bubble--mine]="msg.isMine">
-                  {{ msg.text }}
-                </div>
-              }
-              <span class="chat__msg-time">{{ msg.time }}</span>
-            </div>
+                <span class="chat__msg-time">
+                  {{ messageTime(msg.sentAt) }}
+                  @if (msg.id === seenId()) {
+                    · {{ 'Seen' | t }}
+                  }
+                </span>
+              </div>
+            }
+            @for (p of activePending(); track p.clientId) {
+              <div class="chat__msg-group chat__msg-group--mine chat__msg-group--pending">
+                <div class="chat__bubble chat__bubble--mine">
+                  @if (p.replyTo; as quote) {
+                    <span class="chat__quote"><strong>{{ quoteName(quote) }}</strong><span>{{ quote.content }}</span></span>
+                  }@if (p.upload; as up) {
+                  <span class="chat__upload">
+                    <ng-icon name="matDescriptionOutline" size="20px" />
+                    <span>{{ up.voiceSeconds ? ('Voice message' | t) : up.file.name }}</span>
+                    @if (!p.failed) {
+                      <progress max="100" [value]="p.progress"></progress>
+                    }
+                  </span>
+                }@if (p.content) {<span>{{ p.content }}</span>}</div>
+                <span class="chat__msg-time">
+                  @if (p.failed) {
+                    <button type="button" class="chat__retry" (click)="retry(p)">{{ 'Failed. Tap to retry' | t }}</button>
+                    · <button type="button" class="chat__retry" (click)="discard(p)">{{ 'Remove' | t }}</button>
+                  } @else {
+                    {{ 'Sending…' | t }}
+                    @if (p.upload) {
+                      {{ p.progress }}%
+                    }
+                  }
+                </span>
+              </div>
+            }
+            @if (!messages().length && !activePending().length) {
+              <p class="chat__note">{{ 'No messages yet. Say hello!' | t }}</p>
+            }
           }
         </div>
 
         <!-- Input Bar -->
-        <div class="chat__input-bar">
-          <div class="chat__input-pill">
-            <button class="chat__icon-btn" title="Voice message">
-              <ng-icon name="fluentMic" size="20px" />
-            </button>
-            <input
-              type="text"
-              class="chat__input"
-              placeholder="Type a message..."
-              [(ngModel)]="messageInputValue"
-              (keydown)="onKeydown($event)"
-            />
-            <button class="chat__icon-btn" title="Emoji">
-              <ng-icon name="fluentEmoji" size="20px" />
-            </button>
-            <button class="chat__icon-btn" title="Attach file">
-              <ng-icon name="fluentAttach" size="20px" />
+        @if (contact.closed) {
+          <p class="chat__note chat__note--closed">{{ 'This application was withdrawn.' | t }}</p>
+        } @else if (contact.request) {
+          <div class="chat__request">
+            <p>{{ 'Message request from someone you don’t follow. They won’t know you saw it until you accept.' | t }}</p>
+            <div class="chat__request-actions">
+              <button type="button" class="chat__older" [disabled]="answering()" (click)="blockSender(contact)">{{ 'Block' | t }}</button>
+              <button type="button" class="chat__older" [disabled]="answering()" (click)="deleteRequest(contact)">{{ 'Delete' | t }}</button>
+              <button type="button" class="chat__accept" [disabled]="answering()" (click)="acceptRequest(contact)">{{ 'Accept' | t }}</button>
+            </div>
+          </div>
+        } @else {
+          @if (contact.pending) {
+            <p class="chat__note chat__note--pending">{{ 'This is a message request until they accept: up to 3 text messages, no files.' | t }}</p>
+          }
+          @if (emojiOpen()) {
+            <app-emoji-picker (picked)="insertEmoji($event)" />
+          }
+          @if (draft(); as d) {
+            <div class="chat__draft">
+              @if (d.preview) {
+                <img [src]="d.preview" [alt]="d.file.name" />
+              } @else {
+                <ng-icon name="matDescriptionOutline" size="28px" />
+              }
+              <span class="chat__draft-info"><strong>{{ d.file.name }}</strong><small>{{ fileSize(d.file.size) }}</small></span>
+              <button type="button" class="chat__icon-btn" (click)="setDraft(null)" [attr.aria-label]="'Remove file' | t" [title]="'Remove file' | t">
+                <ng-icon name="matCloseOutline" size="16px" />
+              </button>
+            </div>
+          }
+          @if (replyingTo(); as quote) {
+            <div class="chat__replying">
+              <span class="chat__quote"><strong>{{ quoteName(quote) }}</strong><span>{{ quote.content }}</span></span>
+              <button type="button" class="chat__icon-btn" (click)="replyingTo.set(null)" [title]="'Cancel reply' | t" [attr.aria-label]="'Cancel reply' | t">
+                <ng-icon name="matCloseOutline" size="16px" />
+              </button>
+            </div>
+          }
+          @if (recording()) {
+            <app-voice-recorder (recorded)="sendVoice($event)" (cancelled)="recording.set(false)" (problem)="voiceProblem($event)" />
+          } @else {
+          <div class="chat__input-bar">
+            <div class="chat__input-pill">
+              <button type="button" class="chat__icon-btn" [hidden]="contact.pending" (click)="emojiOpen.set(false); recording.set(true)" [title]="'Record a voice message' | t" [attr.aria-label]="'Record a voice message' | t">
+                <ng-icon name="matMicOutline" size="20px" />
+              </button>
+              <input
+                #input
+                type="text"
+                class="chat__input"
+                maxlength="4000"
+                [placeholder]="'Type a message...' | t"
+                [attr.aria-label]="'Type a message...' | t"
+                [(ngModel)]="messageInputValue"
+                (input)="onInput()"
+                (keydown)="onKeydown($event)"
+                (paste)="onPaste($event)"
+              />
+              <button type="button" class="chat__icon-btn" (click)="emojiOpen.set(!emojiOpen())" [attr.aria-expanded]="emojiOpen()" [title]="'Emoji' | t" [attr.aria-label]="'Emoji' | t">
+                <ng-icon name="matSentimentSatisfiedOutline" size="20px" />
+              </button>
+              <input #fileInput type="file" hidden [accept]="fileAccept" (change)="onFileInput($event)" />
+              <button type="button" class="chat__icon-btn" [hidden]="contact.pending" (click)="fileInput.click()" [title]="'Attach a file (max 10 MB)' | t" [attr.aria-label]="'Attach a file (max 10 MB)' | t">
+                <ng-icon name="matAttachFileOutline" size="20px" />
+              </button>
+            </div>
+            <button type="button" class="chat__send-btn" (click)="sendMessage()" [title]="'Send' | t">
+              <ng-icon name="matSendOutline" size="18px" />
             </button>
           </div>
-          <button class="chat__send-btn" (click)="sendMessage()" title="Send">
-            <ng-icon name="fluentSend" size="18px" />
-          </button>
-        </div>
+          }
+        }
       } @else {
         <!-- Empty State -->
         <div class="chat__empty">
-          <ng-icon name="fluentChat" class="chat__empty-icon" />
-          <h3>Select a conversation</h3>
-          <p>Choose a contact from the list to start chatting.</p>
+          <ng-icon name="matChatOutline" class="chat__empty-icon" />
+          @if (activeId() && (loadingMessages() || loadingList())) {
+            <p>{{ 'Loading…' | t }}</p>
+          } @else if (activeId()) {
+            <h3>{{ 'Conversation not found.' | t }}</h3>
+            <button type="button" class="chat__older" (click)="back()">{{ 'Back to chats' | t }}</button>
+          } @else {
+            <h3>{{ 'Select a conversation' | t }}</h3>
+            <p>{{ 'Pick a chat, or start a new one with the new chat button.' | t }}</p>
+          }
         </div>
       }
     </div>
@@ -95,7 +244,10 @@
   <!-- Right: Contacts Widget -->
   <app-main-contacts
     [contacts]="contacts()"
-    [activeId]="activeContact()?.id ?? null"
+    [activeId]="activeId()"
+    [loading]="loadingContacts()"
+    [failed]="contactsFailed()"
+    (retry)="reloadContacts()"
     (contactSelected)="onContactSelected($event)"
   />
 </div>

@@ -27,3 +27,79 @@
     background: var(--jk-color-primary);
   }
 }
+
+// ── Modern full-page auth (login) ───────────────────────────────────────────
+.auth-modern {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 45%, #eef1fb 0%, rgba(238, 241, 251, 0) 70%),
+    var(--jk-color-gray-light);
+  font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
+
+  &__header {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__brand img {
+    height: 32px;
+    width: auto;
+    display: block;
+  }
+
+  &__home {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: var(--jk-color-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(2, 21, 65, 0.1);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(2, 21, 65, 0.14);
+    }
+  }
+
+  &__main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem 1rem 4rem;
+  }
+}
+
+// The routed page component sits next to <main>'s outlet; give it the Figma card width (420px).
+.auth-modern__main router-outlet {
+  display: none;
+}
+
+.auth-modern__main ::ng-deep > :not(router-outlet) {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-modern__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.auth-layout__lang {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.75rem 1rem 0;
+}

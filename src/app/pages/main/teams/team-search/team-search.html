@@ -1,0 +1,56 @@
+<p-toast position="top-center" />
+
+<div class="edit-page">
+  <section class="edit-page__feed">
+    <div class="edit-page__panel">
+      <header class="search__head">
+        <a class="search__back" routerLink="/teams" [attr.aria-label]="'Back' | t"><ng-icon name="matArrowBackOutline" size="18px" /></a>
+        <div>
+          <h1 class="teams__title search__title">{{ 'Search Team' | t }}</h1>
+          <p class="search__lead">{{ 'Discover companies on JetKarir.' | t }}</p>
+        </div>
+      </header>
+
+      <div class="search__box">
+        <ng-icon name="matSearchOutline" size="16px" />
+        <input [formControl]="query" [placeholder]="'Search companies…' | t" [attr.aria-label]="'Search companies…' | t" autocomplete="off" />
+      </div>
+
+      <section class="teams__body">
+        @if (loading()) {
+          @for (_ of [1, 2, 3]; track $index) {
+            <article class="team-card" aria-busy="true">
+              <p-skeleton shape="circle" size="3rem" />
+              <div class="team-card__text">
+                <p-skeleton height="1rem" width="50%" />
+                <p-skeleton height="0.8rem" width="70%" styleClass="mt-2" />
+              </div>
+              <p-skeleton height="2rem" width="5rem" borderRadius="999px" />
+            </article>
+          }
+        } @else {
+          @for (team of teams(); track team.id) {
+            <article class="team-card">
+              <app-team-avatar [url]="team.avatarUrl" />
+              <div class="team-card__text">
+                <strong>{{ team.name }}</strong>
+                <span>{{ subtitle(team) }}</span>
+                <span>&#64;{{ team.username }}</span>
+              </div>
+              @if (team.myStatus === 'ACTIVE') {
+                <button type="button" class="team-card__btn team-card__btn--joined" (click)="open(team)">{{ 'Joined' | t }}</button>
+              } @else if (team.myStatus === 'PENDING') {
+                <button type="button" class="team-card__btn" disabled>{{ 'Requested' | t }}</button>
+              } @else {
+                <button type="button" class="team-card__btn" [disabled]="busy() === team.username" (click)="join(team)">{{ 'Join' | t }}</button>
+              }
+            </article>
+          } @empty {
+            <p class="teams__state">{{ 'No team matches your search.' | t }}</p>
+          }
+        }
+      </section>
+    </div>
+  </section>
+  <app-main-widget />
+</div>

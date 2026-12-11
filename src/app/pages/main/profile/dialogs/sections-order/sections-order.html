@@ -1,0 +1,18 @@
+<div cdkDropList (cdkDropListDropped)="drop($event)">
+  @for (section of shown(); track section.key) {
+    <div class="sec-row" cdkDrag>
+      <span class="sec-row__handle" cdkDragHandle [attr.aria-label]="'Seret untuk mengurutkan' | t">
+        <ng-icon name="matDragIndicatorOutline" size="18px" />
+      </span>
+      <strong class="sec-row__title">{{ labels()[section.key] | t }}</strong>
+      @if (section.key !== 'recommendations') {
+        <button type="button" class="sec-row__btn" [attr.aria-label]="('Edit {name}' | t: { name: (labels()[section.key] | t) })" (click)="edit.emit(section.key)">
+          <ng-icon name="matEditOutline" size="16px" />
+        </button>
+      }
+      <button type="button" class="sec-row__btn sec-row__btn--danger" [attr.aria-label]="('Sembunyikan' | t) + ' ' + (labels()[section.key] | t)" (click)="setVisible(section, false)">
+        <ng-icon name="matDeleteOutline" size="16px" />
+      </button>
+    </div>
+  }
+</div>

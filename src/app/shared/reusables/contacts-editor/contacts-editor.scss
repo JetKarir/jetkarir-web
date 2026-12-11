@@ -1,0 +1,79 @@
+:host {
+  display: block;
+}
+
+.contacts__title {
+  margin: 1.25rem 0 0.4rem;
+  font-family: 'Hanken Grotesk', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--jk-color-primary);
+}
+
+.contacts__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0.9rem 0 0.4rem;
+}
+
+.contacts__add {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.4rem 0.85rem 0.4rem 0.65rem;
+  border: 1.5px solid #c9d6ff;
+  border-radius: 999px;
+  background: #eef3ff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #2f4ccf;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+
+  &:hover {
+    border-color: #2f4ccf;
+    background: #e0e9ff;
+  }
+}
+
+.contacts__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.contacts__field {
+  position: relative;
+  flex: 1 1 10rem;
+
+  ng-icon {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    transform: translateY(-50%);
+    color: #8a93a8;
+    pointer-events: none;
+  }
+
+  .pf-input {
+    padding-left: 2.25rem;
+  }
+}
+
+.contacts__remove {
+  display: flex;
+  padding: 0.6rem;
+  border: 1.5px solid #f3c6c6;
+  border-radius: 10px;
+  background: #fff5f5;
+  color: #ba1a1a;
+  cursor: pointer;
+}
+
+.contacts__error {
+  flex: 1 1 100%;
+}

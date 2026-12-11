@@ -1,0 +1,137 @@
+:host {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  border: none;
+  background: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.att-image {
+  display: block;
+  max-width: 100%;
+
+  img {
+    display: block;
+    width: 15rem;
+    max-width: 100%;
+    max-height: 16rem;
+    min-height: 6rem;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+}
+
+.att-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 3.5rem 1rem;
+  background: rgba(2, 10, 30, 0.9);
+
+  img {
+    max-width: 100%;
+    max-height: calc(100dvh - 7rem);
+  }
+
+  &__bar {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: flex;
+    gap: 0.5rem;
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 2.5rem;
+      height: 2.5rem;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+    }
+  }
+}
+
+.att-file {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 15rem;
+  max-width: 100%;
+  text-align: left;
+
+  > ng-icon {
+    flex-shrink: 0;
+  }
+
+  &__info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+
+    strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      opacity: 0.75;
+    }
+  }
+}
+
+.att-voice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 14rem;
+  max-width: 100%;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    accent-color: #fdc003;
+  }
+
+  &__time {
+    font-size: 0.625rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.att-voice .att-round {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #fdc003;
+  color: #021541;
+}
+
+.att-spinner {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: att-spin 0.7s linear infinite;
+}
+
+@keyframes att-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

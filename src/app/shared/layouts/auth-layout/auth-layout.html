@@ -1,9 +1,31 @@
-<div class="auth-layout">
-  <main class="auth-layout__main">
-    <div class="auth-layout__card">
-      <div class="auth-layout__card-bar"></div>
+@if (isLogin()) {
+  <div class="auth-modern">
+    <header class="auth-modern__header">
+      <a routerLink="/" class="auth-modern__brand" aria-label="JetKarir">
+        <img src="images/logo_text_jetkarir.png" alt="JetKarir" />
+      </a>
+      <div class="auth-modern__actions">
+        <app-language-switcher />
+        <a routerLink="/" class="auth-modern__home" [attr.aria-label]="'Kembali ke beranda' | t">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+            <path d="M12 3 2 12h3v8h5v-6h4v6h5v-8h3L12 3z" />
+          </svg>
+        </a>
+      </div>
+    </header>
+    <main class="auth-modern__main">
       <router-outlet />
-    </div>
-  </main>
-  <app-auth-footer />
-</div>
+    </main>
+  </div>
+} @else {
+  <div class="auth-layout">
+    <div class="auth-layout__lang"><app-language-switcher /></div>
+    <main class="auth-layout__main">
+      <div class="auth-layout__card">
+        <div class="auth-layout__card-bar"></div>
+        <router-outlet />
+      </div>
+    </main>
+    <app-auth-footer />
+  </div>
+}

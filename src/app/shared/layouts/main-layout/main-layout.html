@@ -1,3 +1,4 @@
+<a class="skip-link" href="#main-content">{{ 'Skip to content' | t }}</a>
 <div class="main-layout">
   <!-- Desktop Sidebar -->
   <app-main-navbar />
@@ -6,7 +7,7 @@
   <app-main-topbar />
 
   <!-- Page content -->
-  <main class="main-layout__content" [class.main-layout__content--no-topbar]="isChat()">
+  <main id="main-content" tabindex="-1" class="main-layout__content" [class.main-layout__content--no-topbar]="isChat()">
     <router-outlet />
   </main>
 
@@ -14,4 +15,5 @@
   <app-main-botbar />
 
   <p-toast />
+  <app-create-menu />
 </div>

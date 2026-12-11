@@ -1,0 +1,333 @@
+// Shared form + button styles for the profile pages and dialogs. Global, prefixed with `pf-`.
+$pf-navy: var(--jk-color-primary);
+$pf-muted: #6b7a90;
+$pf-border: #cfd6e2;
+
+.pf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 0.9rem;
+  min-width: 0;
+}
+
+.pf-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+
+  @media (max-width: 520px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pf-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $pf-navy;
+}
+
+.pf-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  color: $pf-muted;
+}
+
+.pf-error {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--jk-color-red);
+}
+
+.pf-input,
+.pf-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0.8rem;
+  border: 1.5px solid $pf-border;
+  border-radius: 12px;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  color: var(--jk-color-black);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:focus {
+    border-color: $pf-navy;
+    box-shadow: 0 0 0 3px rgba(2, 21, 65, 0.08);
+  }
+
+  &.ng-invalid.ng-touched,
+  &--invalid {
+    border-color: var(--jk-color-red);
+  }
+
+  &:disabled {
+    background: var(--jk-color-gray-light);
+    color: $pf-muted;
+  }
+}
+
+.pf-textarea {
+  min-height: 7rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.pf-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--jk-color-black);
+  cursor: pointer;
+}
+
+.pf-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1.25rem;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-family: 'Hanken Grotesk', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, opacity 0.15s ease;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  &--primary {
+    background: $pf-navy;
+    color: #ffffff;
+  }
+
+  &--yellow {
+    background: var(--jk-color-yellow);
+    color: $pf-navy;
+  }
+
+  &--ghost {
+    border-color: $pf-border;
+    background: #ffffff;
+    color: $pf-navy;
+
+    &:hover:not(:disabled) {
+      background: var(--jk-color-gray);
+    }
+  }
+
+  &--danger {
+    border-color: transparent;
+    background: transparent;
+    color: var(--jk-color-red);
+  }
+
+  &--sm {
+    padding: 0.35rem 0.8rem;
+    font-size: 0.8rem;
+  }
+}
+
+.pf-icon-btn {
+  display: inline-flex;
+  padding: 0.35rem;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: $pf-navy;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--jk-color-gray);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+}
+
+// Sortable list rows (drag handle + title + actions), used by the section dialogs.
+.pf-sort-item {
+  margin-bottom: 0.6rem;
+  border: 1.5px solid rgba(197, 198, 208, 0.6);
+  border-radius: 14px;
+  background: #ffffff;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.55rem 0.7rem;
+  }
+
+  &__handle {
+    display: inline-flex;
+    color: $pf-muted;
+    cursor: grab;
+  }
+
+  &__title {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    background: none;
+    border: none;
+    padding: 0;
+    font-family: inherit;
+    cursor: pointer;
+
+    strong {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.9rem;
+      color: $pf-navy;
+    }
+
+    span {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 0.78rem;
+      color: $pf-muted;
+    }
+  }
+
+  // Fields are full width; `.pf-field--half` fields sit two per row.
+  &__body {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.75rem;
+    padding: 0.8rem 0.9rem 0.2rem;
+    border-top: 1px solid rgba(197, 198, 208, 0.4);
+
+    > .pf-field,
+    > .pf-check {
+      flex: 1 1 100%;
+    }
+
+    > .pf-field--half {
+      flex: 1 1 calc(50% - 0.4rem);
+    }
+  }
+}
+
+.cdk-drag-preview {
+  box-shadow: 0 12px 30px rgba(2, 21, 65, 0.2);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+
+.cdk-drop-list-dragging .pf-sort-item {
+  transition: transform 180ms ease;
+}
+
+.pf-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pf-link {
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: $pf-navy;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.pf-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  margin-bottom: 0.75rem;
+  padding: 0.7rem;
+  border: 1.5px dashed $pf-border;
+  border-radius: 12px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: $pf-navy;
+  cursor: pointer;
+
+  &:hover {
+    background: #f5f7fb;
+  }
+}
+
+.pf-label--caps {
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+// Cream "Need inspiration?" strip with the AI action (About / Skills dialogs).
+.pf-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 12px;
+  background: #fff6dc;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: $pf-navy;
+
+  span {
+    flex: 1;
+  }
+}
+
+button.pf-banner {
+  width: 100%;
+  border: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.pf-btn--dark {
+  border: none;
+  background: $pf-navy;
+  color: #ffffff;
+
+  &:hover:not(:disabled) {
+    opacity: 0.88;
+  }
+}

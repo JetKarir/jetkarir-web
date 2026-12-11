@@ -1,8 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { TPipe } from '../../../core/i18n/t.pipe';
 import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
 import { AuthService } from '../../../core/services/auth/login/login-service';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
+import { CreateMenu } from '../../reusables/create-menu/create-menu';
 import { MainNavbar } from '../../navbars/main-navbar/main-navbar';
 import { MainTopbar } from '../../navbars/main-topbar/main-topbar';
 import { MainBotbar } from '../../navbars/main-botbar/main-botbar';
@@ -11,7 +13,7 @@ import { filter, map, startWith } from 'rxjs';
 
 @Component({
   selector: 'app-main-layout',
-  imports: [RouterOutlet, ToastModule, MainNavbar, MainTopbar, MainBotbar],
+  imports: [TPipe, RouterOutlet, ToastModule, MainNavbar, MainTopbar, MainBotbar, CreateMenu],
   providers: [MessageService],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.scss',

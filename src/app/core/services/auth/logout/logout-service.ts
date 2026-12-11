@@ -14,7 +14,11 @@ export class LogoutService {
 
   logout(): void {
     if (isPlatformBrowser(this.platformId)) {
-      this.http.post(`${environment.API_URL}api/auth/logout`, {}).subscribe({ error: () => {} });
+      // The API ends the session of the refresh token it is given.
+      const refreshToken = AuthCookieService.get('jk_refresh_token');
+      if (refreshToken) {
+        this.http.post(`${environment.API_URL}api/auth/logout`, { refreshToken }).subscribe({ error: () => {} });
+      }
       this.cookieService.clearAuthCookies();
     }
     this.router.navigate(['/login']);

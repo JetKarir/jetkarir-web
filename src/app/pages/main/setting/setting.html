@@ -1,0 +1,542 @@
+<div class="st">
+  <!-- Items column -->
+  <section class="st__main">
+    <div class="st__panel">
+      <header class="st__panel-header">
+        <h1 class="st__title">{{ category().label | t }}</h1>
+        <ng-icon name="matSettingsOutline" class="st__header-icon" />
+      </header>
+
+      <ul class="st__list">
+        @for (item of items(); track item.id) {
+          <li>
+            <button
+              type="button"
+              class="st-row"
+              [class.st-row--danger]="item.danger"
+              (click)="open(item.id)"
+            >
+              <ng-icon [name]="item.icon" class="st-row__icon" size="20px" />
+              <span class="st-row__text">
+                <span class="st-row__title">{{ item.title | t }}</span>
+                <span class="st-row__desc">{{ sub(item) }}</span>
+              </span>
+              <ng-icon name="matChevronRightOutline" class="st-row__chevron" size="16px" />
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Categories column -->
+  <aside class="st__side">
+    <div class="st__panel st__panel--side">
+      <h2 class="st__side-title">{{ 'Setting' | t }}</h2>
+
+      <label class="st-search">
+        <ng-icon name="matSearchOutline" size="16px" />
+        <input
+          type="search"
+          [placeholder]="'Search settings...' | t"
+          [attr.aria-label]="'Search settings...' | t"
+          [value]="query()"
+          (input)="query.set($any($event.target).value)"
+        />
+      </label>
+
+      <nav class="st__cats" [attr.aria-label]="'Setting' | t">
+        @for (cat of filteredCategories(); track cat.id) {
+          <button
+            type="button"
+            class="st-cat"
+            [class.st-cat--active]="cat.id === categoryId()"
+            [attr.aria-current]="cat.id === categoryId() ? 'page' : null"
+            (click)="selectCategory(cat.id)"
+          >
+            <ng-icon [name]="cat.icon" size="18px" />
+            <span>{{ cat.label | t }}</span>
+          </button>
+        } @empty {
+          <p class="st__empty">{{ 'No settings found.' | t }}</p>
+        }
+      </nav>
+
+      <button type="button" class="st__reset" (click)="resetAll()">{{ 'Restore default preferences' | t }}</button>
+    </div>
+  </aside>
+</div>
+
+@if (openItem(); as item) {
+  <app-modal [title]="item.title" [icon]="item.icon" [subtitle]="item.id === 'email' || item.id === 'phone' ? '' : item.desc" width="520px" (closed)="close()">
+    @switch (item.id) {
+      <!-- ───── Account ───── -->
+      @case ('email') {
+        <div class="pf-field">
+          <span class="pf-label pf-label--caps">{{ 'Current email' | t }}</span>
+          <p class="st-current">{{ account()?.email ?? user()?.email }}
+            @if (account(); as a) {
+              <span class="st-badge" [class.st-badge--ok]="a.emailVerified">{{ (a.emailVerified ? 'Verified' : 'Not verified') | t }}</span>
+            }
+          </p>
+        </div>
+        @if (emailChange(); as c) {
+          <p class="st-text">
+            {{ (c.stage === 'new' ? 'Step 2 of 2: enter the code we sent to {email}.' : 'Step 1 of 2: enter the code we sent to your current email {email}.') | t: { email: c.sentTo ?? '' } }}
+          </p>
+          <p class="pf-hint">{{ 'New email' | t }}: {{ c.newEmail }}</p>
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="st-email-code">{{ 'Verification code' | t }}</label>
+            <input id="st-email-code" class="pf-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" [value]="emailCode()" (input)="emailCode.set($any($event.target).value)" (keydown.enter)="verifyEmailCode()" />
+          </div>
+          <button type="button" class="st-link" [disabled]="busy()" (click)="resendEmailCode()">{{ 'Resend code' | t }}</button>
+        } @else {
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="st-new-email">{{ 'New email' | t }}</label>
+            <input id="st-new-email" class="pf-input" type="email" autocomplete="email" [value]="emailDraft()" (input)="emailDraft.set($any($event.target).value)" />
+          </div>
+          @if (needsPassword()) {
+            <div class="pf-field">
+              <label class="pf-label pf-label--caps" for="st-cur-pw">{{ 'Current password' | t }}</label>
+              <input id="st-cur-pw" class="pf-input" type="password" autocomplete="current-password" [value]="currentPassword()" (input)="currentPassword.set($any($event.target).value)" />
+            </div>
+          }
+          <p class="pf-hint">{{ 'We will send a code to your current email first, then one to the new email.' | t }}</p>
+        }
+        @if (formError()) {
+          <p class="pf-error st-form-error" role="alert">{{ formError() }}</p>
+        }
+      }
+      @case ('phone') {
+        <div class="pf-field">
+          <label class="pf-label pf-label--caps" for="st-phone">{{ 'Phone Number' | t }}</label>
+          <input id="st-phone" class="pf-input" type="tel" inputmode="tel" placeholder="+62 812 3456 5678" [value]="phoneDraft()" (input)="phoneDraft.set($any($event.target).value)" />
+          <p class="pf-hint">{{ 'Only you can see this. Leave empty to remove it.' | t }}</p>
+        </div>
+        @if (formError()) {
+          <p class="pf-error st-form-error" role="alert">{{ formError() }}</p>
+        }
+      }
+      @case ('password') {
+        @if (resetSent()) {
+          <div class="st-note st-note--ok">
+            <ng-icon name="matCheckOutline" size="18px" />
+            <span>{{ 'We sent a reset link to {email}. Check your inbox.' | t: { email: account()?.email ?? '' } }}</span>
+          </div>
+        } @else {
+          @if (!needsPassword()) {
+            <p class="st-text">{{ 'Your account signs in with Google. Set a password to also sign in with your email.' | t }}</p>
+          }
+          @if (needsPassword()) {
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="st-cur-pw">{{ 'Current password' | t }}</label>
+            <input id="st-cur-pw" class="pf-input" type="password" autocomplete="current-password" [value]="currentPassword()" (input)="currentPassword.set($any($event.target).value)" />
+          </div>
+        }
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="st-new-pw">{{ 'New password' | t }}</label>
+            <input id="st-new-pw" class="pf-input" type="password" autocomplete="new-password" [value]="newPassword()" (input)="newPassword.set($any($event.target).value)" />
+            <p class="pf-hint">{{ 'At least 8 characters. Other devices will be signed out.' | t }}</p>
+          </div>
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="st-confirm-pw">{{ 'Confirm new password' | t }}</label>
+            <input id="st-confirm-pw" class="pf-input" type="password" autocomplete="new-password" [value]="confirmPassword()" (input)="confirmPassword.set($any($event.target).value)" />
+          </div>
+          @if (formError()) {
+          <p class="pf-error st-form-error" role="alert">{{ formError() }}</p>
+        }
+          @if (needsPassword()) {
+            <button type="button" class="st-link" [disabled]="busy()" (click)="sendResetLink()">{{ 'Forgot your current password? Email me a reset link' | t }}</button>
+          }
+        }
+      }
+      @case ('deactivate') {
+        <div class="st-note st-note--danger">
+          <ng-icon name="matPersonOffOutline" size="18px" />
+          <span>{{ 'Deactivating hides your profile and signs you out everywhere. Signing in again reactivates it. Deleting is permanent and cannot be undone.' | t }}</span>
+        </div>
+        @if (needsPassword()) {
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="st-cur-pw">{{ 'Current password' | t }}</label>
+            <input id="st-cur-pw" class="pf-input" type="password" autocomplete="current-password" [value]="currentPassword()" (input)="currentPassword.set($any($event.target).value)" />
+          </div>
+        }
+        <section class="st-danger-card">
+          <div>
+            <h3>{{ 'Deactivate account' | t }}</h3>
+            <p>{{ 'Temporarily disable your account. You can come back any time.' | t }}</p>
+          </div>
+          <button type="button" class="pf-btn pf-btn--ghost" [disabled]="busy()" (click)="deactivate()" [class.is-loading]="busy()">{{ 'Deactivate' | t }}</button>
+        </section>
+        <section class="st-danger-card st-danger-card--delete">
+          <div>
+            <h3>{{ 'Delete account' | t }}</h3>
+            <p>{{ 'Removes your profile, connections and all data. Type DELETE to confirm.' | t }}</p>
+            <input class="pf-input" [attr.aria-label]="'Type DELETE to confirm' | t" placeholder="DELETE" [value]="deleteWord()" (input)="deleteWord.set($any($event.target).value)" />
+          </div>
+          <button type="button" class="pf-btn st-btn--danger" [disabled]="busy() || deleteWord().trim() !== 'DELETE'" (click)="deleteAccount()" [class.is-loading]="busy()">{{ 'Delete' | t }}</button>
+        </section>
+        @if (formError()) {
+          <p class="pf-error st-form-error" role="alert">{{ formError() }}</p>
+        }
+      }
+
+      <!-- ───── Privacy & security ───── -->
+      @case ('profile-privacy') {
+        <div class="st-radios" role="radiogroup" [attr.aria-label]="'Profile privacy' | t">
+          @for (v of visibilities; track v.value) {
+            <label class="st-radio" [class.st-radio--on]="visibility() === v.value">
+              <input type="radio" name="visibility" [checked]="visibility() === v.value" (change)="setVisibility(v.value)" />
+              <span class="st-radio__text">
+                <span class="st-radio__title">{{ v.label | t }}</span>
+                <span class="st-radio__desc">{{ v.desc | t }}</span>
+              </span>
+            </label>
+          }
+        </div>
+        @if (formError()) {
+          <p class="pf-error st-form-error" role="alert">{{ formError() }}</p>
+        }
+        <ng-container *ngTemplateOutlet="toggleList; context: { $implicit: toggles['profile-privacy-extra'] }" />
+      }
+      @case ('login-activity') {
+        @if (listLoading()) {
+          @for (_ of [1, 2, 3]; track $index) {
+            <p-skeleton height="3.5rem" styleClass="mb-2" />
+          }
+        }
+        <ul class="st-sessions">
+          @for (d of sessions(); track d.id) {
+            <li class="st-device">
+              <ng-icon name="matComputerOutline" size="22px" />
+              <div class="st-device__info">
+                <p class="st-device__name">{{ d.device }}
+                  @if (d.current) { <span class="st-badge st-badge--ok">{{ 'This device' | t }}</span> }
+                </p>
+                <p class="st-device__meta">{{ d.ipAddress }} · {{ 'Last active' | t }} {{ d.lastActiveAt | date: 'dd MMM yyyy, HH:mm' }}</p>
+              </div>
+              @if (!d.current) {
+                <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" [disabled]="busy()" (click)="signOutSession(d.id)" [class.is-loading]="busy()">{{ 'Sign out' | t }}</button>
+              }
+            </li>
+          }
+        </ul>
+        @if (formError()) {
+          <p class="pf-error st-form-error" role="alert">{{ formError() }}</p>
+        }
+      }
+      @case ('two-step') {
+        @if (recoveryCodes(); as codes) {
+          <div class="st-note st-note--ok">
+            <ng-icon name="matCheckOutline" size="18px" />
+            <span>{{ 'Two-step verification is on. Save these recovery codes somewhere safe: each works once if you lose your authenticator. They are shown only now.' | t }}</span>
+          </div>
+          <ul class="st-codes">
+            @for (c of codes; track c) {
+              <li>{{ c }}</li>
+            }
+          </ul>
+          <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" (click)="copy(codes.join('\n'))">{{ 'Copy codes' | t }}</button>
+        } @else if (twoFactor()?.enabled) {
+          <div class="st-note st-note--ok">
+            <ng-icon name="matVerifiedUserOutline" size="18px" />
+            <span>{{ 'Two-step verification is on. {n} recovery codes left.' | t: { n: twoFactor()?.recoveryCodesLeft ?? 0 } }}</span>
+          </div>
+          <p class="st-text">{{ 'To turn it off, confirm with your password and a code from your authenticator app (or a recovery code).' | t }}</p>
+          @if (needsPassword()) {
+            <div class="pf-field">
+              <label class="pf-label pf-label--caps" for="st-tf-pw">{{ 'Current password' | t }}</label>
+              <input id="st-tf-pw" class="pf-input" type="password" autocomplete="current-password" [value]="currentPassword()" (input)="currentPassword.set($any($event.target).value)" />
+            </div>
+          }
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="st-tf-code">{{ 'Verification code' | t }}</label>
+            <input id="st-tf-code" class="pf-input" inputmode="numeric" autocomplete="one-time-code" [value]="twoFactorCode()" (input)="twoFactorCode.set($any($event.target).value)" />
+          </div>
+          @if (formError()) {
+            <p class="pf-error st-form-error" role="alert">{{ formError() }}</p>
+          }
+          <button type="button" class="pf-btn st-btn--danger" [disabled]="busy() || !twoFactorCode().trim()" (click)="disableTwoFactor()" [class.is-loading]="busy()">{{ 'Turn off' | t }}</button>
+        } @else if (twoFactorSetup(); as setup) {
+          <ol class="st-steps">
+            <li>{{ 'Open an authenticator app (Google Authenticator, Microsoft Authenticator, 1Password…) and add an account with this key.' | t }}</li>
+          </ol>
+          <div class="st-secret">
+            <code>{{ groupedSecret(setup.secret) }}</code>
+            <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" (click)="copy(setup.secret)">{{ 'Copy' | t }}</button>
+          </div>
+          <a class="st-link" [href]="setup.otpauthUrl">{{ 'Open in authenticator app' | t }}</a>
+          <div class="pf-field st-gap">
+            <label class="pf-label pf-label--caps" for="st-tf-new">{{ 'Enter the 6-digit code to finish' | t }}</label>
+            <input id="st-tf-new" class="pf-input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" [value]="twoFactorCode()" (input)="twoFactorCode.set($any($event.target).value)" (keydown.enter)="enableTwoFactor()" />
+          </div>
+          @if (formError()) {
+            <p class="pf-error st-form-error" role="alert">{{ formError() }}</p>
+          }
+          <button type="button" class="pf-btn pf-btn--yellow" [disabled]="busy() || twoFactorCode().trim().length !== 6" (click)="enableTwoFactor()" [class.is-loading]="busy()">{{ 'Turn on' | t }}</button>
+        } @else {
+          <p class="st-text">{{ 'Add a second step to signing in: a 6-digit code from an authenticator app, on top of your password.' | t }}</p>
+          @if (formError()) {
+            <p class="pf-error st-form-error" role="alert">{{ formError() }}</p>
+          }
+          <button type="button" class="pf-btn pf-btn--yellow" [disabled]="busy()" (click)="startTwoFactor()" [class.is-loading]="busy()">{{ 'Set up' | t }}</button>
+        }
+      }
+      @case ('blocked') {
+        <div class="pf-field">
+          <label class="pf-label pf-label--caps" for="st-block">{{ 'Block someone by username' | t }}</label>
+          <div class="st-inline">
+            <input id="st-block" class="pf-input" placeholder="@username" [value]="blockDraft()" (input)="blockDraft.set($any($event.target).value)" (keydown.enter)="blockUser()" />
+            <button type="button" class="pf-btn pf-btn--dark" [disabled]="busy() || !blockDraft().trim()" (click)="blockUser()" [class.is-loading]="busy()">{{ 'Block' | t }}</button>
+          </div>
+          <p class="pf-hint">{{ 'Blocked people cannot see your profile or connect with you, and you will not see theirs.' | t }}</p>
+        </div>
+        @if (formError()) {
+          <p class="pf-error st-form-error" role="alert">{{ formError() }}</p>
+        }
+        @if (!listLoading() && blocked().length === 0) {
+          <div class="st-empty">
+            <ng-icon name="matPersonOffOutline" size="32px" />
+            <p>{{ 'You have not blocked anyone.' | t }}</p>
+          </div>
+        } @else {
+          <ul class="st-blocked">
+            @for (b of blocked(); track b.userId) {
+              <li>
+                <span><strong>{{ b.fullName }}</strong> <small>&#64;{{ b.username }}</small></span>
+                <button type="button" class="pf-btn pf-btn--ghost pf-btn--sm" [disabled]="busy()" (click)="unblock(b.userId)" [class.is-loading]="busy()">{{ 'Unblock' | t }}</button>
+              </li>
+            }
+          </ul>
+        }
+      }
+      @case ('data') {
+        <ng-container *ngTemplateOutlet="toggleList; context: { $implicit: toggles['data'] }" />
+      }
+
+      <!-- ───── Notifications ───── -->
+      @case ('push') {
+        <ng-container *ngTemplateOutlet="toggleList; context: { $implicit: toggles['push'] }" />
+      }
+      @case ('email-notif') {
+        <ng-container *ngTemplateOutlet="toggleList; context: { $implicit: toggles['email-notif'] }" />
+      }
+      @case ('messages') {
+        <ng-container *ngTemplateOutlet="toggleList; context: { $implicit: toggles['messages'] }" />
+      }
+      @case ('job-alerts') {
+        <ng-container *ngTemplateOutlet="toggleList; context: { $implicit: toggles['job-alerts'] }" />
+        <div class="pf-field">
+          <span class="pf-label pf-label--caps" id="st-freq">{{ 'Frequency' | t }}</span>
+          <div class="st-seg" role="radiogroup" aria-labelledby="st-freq">
+            @for (f of frequencies; track f.value) {
+              <button
+                type="button"
+                role="radio"
+                class="st-seg__btn"
+                [class.st-seg__btn--on]="s().jobAlertFrequency === f.value"
+                [attr.aria-checked]="s().jobAlertFrequency === f.value"
+                [disabled]="!s().jobAlerts"
+                (click)="store.update('jobAlertFrequency', f.value)"
+              >{{ f.label | t }}</button>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- ───── Appearance ───── -->
+      @case ('theme') {
+        <div class="st-radios" role="radiogroup" [attr.aria-label]="'Theme' | t">
+          @for (th of themes; track th.value) {
+            <label class="st-radio" [class.st-radio--on]="s().theme === th.value">
+              <input type="radio" name="theme" [checked]="s().theme === th.value" (change)="store.update('theme', th.value)" />
+              <span class="st-radio__text">
+                <span class="st-radio__title">{{ th.label | t }}</span>
+                <span class="st-radio__desc">{{ th.desc | t }}</span>
+              </span>
+            </label>
+          }
+        </div>
+      }
+      @case ('text-size') {
+        <div class="st-seg" role="radiogroup" [attr.aria-label]="'Text size' | t">
+          @for (sz of textSizes; track sz.value) {
+            <button
+              type="button"
+              role="radio"
+              class="st-seg__btn"
+              [class.st-seg__btn--on]="s().textSize === sz.value"
+              [attr.aria-checked]="s().textSize === sz.value"
+              (click)="store.update('textSize', sz.value)"
+            >{{ sz.label | t }}</button>
+          }
+        </div>
+        <p class="st-preview">{{ 'Preview: Find the career that moves you forward.' | t }}</p>
+      }
+      @case ('motion') {
+        <ng-container *ngTemplateOutlet="toggleList; context: { $implicit: toggles['motion'] }" />
+      }
+
+      <!-- ───── Language & region ───── -->
+      @case ('app-language') {
+        <div class="st-radios" role="radiogroup" [attr.aria-label]="'App language' | t">
+          @for (l of languages; track l.code) {
+            <label class="st-radio" [class.st-radio--on]="l.code === currentLang()">
+              <input type="radio" name="lang" [checked]="l.code === currentLang()" (change)="setLang(l.code)" />
+              <span class="st-radio__text">
+                <span class="st-radio__title">{{ l.name }}</span>
+              </span>
+            </label>
+          }
+        </div>
+      }
+      @case ('region') {
+        <div class="pf-field">
+          <label class="pf-label pf-label--caps" for="st-region">{{ 'Region' | t }}</label>
+          <select id="st-region" class="pf-input" [value]="s().region" (change)="store.update('region', $any($event.target).value)">
+            @for (r of regions; track r.code) {
+              <option [value]="r.code" [selected]="r.code === s().region">{{ r.name }}</option>
+            }
+          </select>
+          <p class="pf-hint">{{ 'Used to tailor job listings and formats to where you are.' | t }}</p>
+        </div>
+      }
+      @case ('datetime') {
+        <div class="pf-field">
+          <label class="pf-label pf-label--caps" for="st-tz">{{ 'Time zone' | t }}</label>
+          <select id="st-tz" class="pf-input" (change)="store.update('timeZone', $any($event.target).value)">
+            @for (z of timeZones; track z) {
+              <option [value]="z" [selected]="z === s().timeZone">{{ z }}</option>
+            }
+            @if (!timeZones.includes(s().timeZone)) {
+              <option [value]="s().timeZone" selected>{{ s().timeZone }}</option>
+            }
+          </select>
+        </div>
+        <div class="pf-field">
+          <span class="pf-label pf-label--caps" id="st-tf">{{ 'Time format' | t }}</span>
+          <div class="st-seg" role="radiogroup" aria-labelledby="st-tf">
+            <button type="button" role="radio" class="st-seg__btn" [class.st-seg__btn--on]="s().timeFormat === '24h'" [attr.aria-checked]="s().timeFormat === '24h'" (click)="store.update('timeFormat', '24h')">24-hour</button>
+            <button type="button" role="radio" class="st-seg__btn" [class.st-seg__btn--on]="s().timeFormat === '12h'" [attr.aria-checked]="s().timeFormat === '12h'" (click)="store.update('timeFormat', '12h')">12-hour</button>
+          </div>
+        </div>
+        <p class="st-preview">{{ formatNow() }}</p>
+      }
+
+      <!-- ───── Accessibility ───── -->
+      @case ('screen-reader') {
+        <ng-container *ngTemplateOutlet="toggleList; context: { $implicit: toggles['screen-reader'] }" />
+      }
+      @case ('contrast') {
+        <ng-container *ngTemplateOutlet="toggleList; context: { $implicit: toggles['contrast'] }" />
+      }
+      @case ('keyboard') {
+        <ng-container *ngTemplateOutlet="toggleList; context: { $implicit: toggles['keyboard'] }" />
+        <ul class="st-shortcuts">
+          @for (k of shortcuts; track k.keys) {
+            <li><kbd>{{ k.keys }}</kbd><span>{{ k.desc | t }}</span></li>
+          }
+        </ul>
+      }
+
+      <!-- ───── Help & support ───── -->
+      @case ('report') {
+        <div class="pf-field">
+          <label class="pf-label pf-label--caps" for="st-report">{{ 'What went wrong?' | t }}</label>
+          <textarea
+            id="st-report"
+            class="pf-textarea"
+            rows="6"
+            maxlength="2000"
+            [placeholder]="'Describe the problem and what you were doing when it happened' | t"
+            [value]="reportText()"
+            (input)="reportText.set($any($event.target).value)"
+          ></textarea>
+          <p class="pf-hint">{{ 'This opens your email app with the report and your browser details attached.' | t }}</p>
+        </div>
+      }
+      @case ('contact') {
+        <p class="st-text">{{ 'Our support team usually replies within one business day.' | t }}</p>
+        <a class="st-contact" [href]="'mailto:' + supportEmail">
+          <ng-icon name="matMailOutline" size="20px" />
+          <span>{{ supportEmail }}</span>
+        </a>
+      }
+      @case ('about') {
+        <dl class="st-about">
+          <div><dt>{{ 'App' | t }}</dt><dd>JetKarir</dd></div>
+          <div><dt>{{ 'Signed in as' | t }}</dt><dd>{{ user()?.email }}</dd></div>
+        </dl>
+        <div class="st-links">
+          <a routerLink="/auth/terms" (click)="close()">{{ 'Terms of Service' | t }}</a>
+          <a routerLink="/auth/privacy" (click)="close()">{{ 'Privacy Policy' | t }}</a>
+          <a routerLink="/about" (click)="close()">{{ 'About us' | t }}</a>
+        </div>
+      }
+    }
+
+    <div modal-footer style="display: contents">
+      @switch (item.id) {
+        @case ('email') {
+          @if (emailChange()) {
+            <button type="button" class="pf-btn pf-btn--ghost" [disabled]="busy()" (click)="cancelEmailChange()" [class.is-loading]="busy()">{{ 'Cancel change' | t }}</button>
+            <button type="button" class="pf-btn pf-btn--yellow" [disabled]="busy()" (click)="verifyEmailCode()" [class.is-loading]="busy()">{{ busy() ? ('Saving…' | t) : ('Confirm' | t) }}</button>
+          } @else {
+            <button type="button" class="pf-btn pf-btn--ghost" (click)="close()">{{ 'Cancel' | t }}</button>
+            <button type="button" class="pf-btn pf-btn--yellow" [disabled]="busy()" (click)="saveEmail()" [class.is-loading]="busy()">{{ busy() ? ('Sending…' | t) : ('Send code' | t) }}</button>
+          }
+        }
+        @case ('phone') {
+          <button type="button" class="pf-btn pf-btn--ghost" (click)="close()">{{ 'Cancel' | t }}</button>
+          <button type="button" class="pf-btn pf-btn--yellow" [disabled]="busy()" (click)="savePhone()" [class.is-loading]="busy()">{{ busy() ? ('Saving…' | t) : ('Save' | t) }}</button>
+        }
+        @case ('password') {
+          <button type="button" class="pf-btn pf-btn--ghost" (click)="close()">{{ resetSent() ? ('Done' | t) : ('Cancel' | t) }}</button>
+          @if (!resetSent()) {
+            <button type="button" class="pf-btn pf-btn--yellow" [disabled]="busy()" (click)="savePassword()" [class.is-loading]="busy()">{{ busy() ? ('Saving…' | t) : ('Update password' | t) }}</button>
+          }
+        }
+        @case ('deactivate') {
+          <button type="button" class="pf-btn pf-btn--ghost" (click)="close()">{{ 'Cancel' | t }}</button>
+        }
+        @case ('report') {
+          <button type="button" class="pf-btn pf-btn--ghost" (click)="close()">{{ 'Cancel' | t }}</button>
+          <button type="button" class="pf-btn pf-btn--yellow" [disabled]="!reportText().trim()" (click)="sendReport()">{{ 'Send report' | t }}</button>
+        }
+        @case ('login-activity') {
+          <button type="button" class="pf-btn pf-btn--ghost" (click)="close()">{{ 'Close' | t }}</button>
+          @if (sessions().length > 1) {
+            <button type="button" class="pf-btn st-btn--danger" [disabled]="busy()" (click)="signOutOthers()" [class.is-loading]="busy()">{{ 'Sign out other devices' | t }}</button>
+          }
+        }
+        @default {
+          <button type="button" class="pf-btn pf-btn--yellow" (click)="close()">{{ 'Done' | t }}</button>
+        }
+      }
+    </div>
+  </app-modal>
+}
+
+<ng-template #toggleList let-list>
+  <ul class="st-toggles">
+    @for (t of list; track t.key) {
+      <li class="st-toggle">
+        <span class="st-toggle__text">
+          <span class="st-toggle__label">{{ t.label | t }}</span>
+          <span class="st-toggle__desc">{{ t.desc | t }}</span>
+        </span>
+        <button
+          type="button"
+          role="switch"
+          class="st-switch"
+          [class.st-switch--on]="flag(t.key)"
+          [attr.aria-checked]="flag(t.key)"
+          [attr.aria-label]="t.label | t"
+          (click)="setFlag(t.key, !flag(t.key))"
+        ></button>
+      </li>
+    }
+  </ul>
+</ng-template>
+
+

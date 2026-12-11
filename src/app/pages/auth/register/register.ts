@@ -1,8 +1,10 @@
+import { TPipe } from '../../../core/i18n/t.pipe';
+import { tr } from '../../../core/i18n/i18n.service';
 import { Component, inject, signal, AfterViewInit } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators, AbstractControl } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { fluentErrorCircle, fluentEye, fluentEyeOff, fluentArrowLeft } from '@ng-icons/fluent-ui';
+import { fluentErrorCircle, fluentArrowRight, fluentEye, fluentEyeOff } from '@ng-icons/fluent-ui';
 import { RegisterService } from '../../../core/services/auth/register/register-service';
 import { LoginService } from '../../../core/services/auth/login/login-service';
 import { MessageService } from 'primeng/api';
@@ -19,10 +21,10 @@ function passwordMatchValidator(control: AbstractControl) {
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, ToastModule, NgIcon],
+  imports: [TPipe, ReactiveFormsModule, RouterLink, ToastModule, NgIcon],
   providers: [
     MessageService,
-    provideIcons({ fluentErrorCircle, fluentEye, fluentEyeOff, fluentArrowLeft }),
+    provideIcons({ fluentErrorCircle, fluentArrowRight, fluentEye, fluentEyeOff }),
   ],
   templateUrl: './register.html',
   styleUrl: './register.scss',
@@ -81,7 +83,7 @@ export class RegisterPage implements AfterViewInit {
       },
       error: (err) => {
         this.loading.set(false);
-        this.errorMessage.set(err?.error?.message ?? 'Google sign-in failed. Please try again.');
+        this.errorMessage.set(err?.error?.message ?? tr('Google sign-in failed. Please try again.'));
       },
     });
   }
@@ -109,7 +111,7 @@ export class RegisterPage implements AfterViewInit {
           this.loading.set(false);
           this.messageService.add({
             severity: 'success',
-            summary: 'Registration Successful',
+            summary: tr('Registration Successful'),
             detail: res.message,
             life: 3000,
           });
@@ -117,7 +119,7 @@ export class RegisterPage implements AfterViewInit {
         },
         error: (err) => {
           this.loading.set(false);
-          this.errorMessage.set(err?.error?.message ?? 'Registration failed. Please try again.');
+          this.errorMessage.set(err?.error?.message ?? tr('Registration failed. Please try again.'));
         },
       });
   }
@@ -125,7 +127,7 @@ export class RegisterPage implements AfterViewInit {
   registerWithGoogle() {
     if (!environment.OAUTH_GOOGLE_CLIENT_ID) {
       this.errorMessage.set(
-        'Google Sign-In belum dikonfigurasi. Isi GOOGLE_CLIENT_ID di environment.',
+        tr('Google Sign-In belum dikonfigurasi. Isi GOOGLE_CLIENT_ID di environment.'),
       );
       return;
     }

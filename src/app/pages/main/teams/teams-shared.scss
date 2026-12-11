@@ -1,0 +1,143 @@
+/* Pieces shared by the team list, search and profile pages. */
+.teams__head {
+  padding: 1.25rem 1.25rem 1rem;
+  border-bottom: 1px solid rgba(197, 198, 208, 0.3);
+}
+
+.teams__title {
+  margin: 0;
+  font-family: 'Hanken Grotesk', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: var(--jk-color-primary);
+}
+
+.teams__lead {
+  margin: 0.2rem 0 1rem;
+  font-size: 0.78rem;
+  color: #5b6478;
+}
+
+.teams__actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.teams__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.7rem;
+  border: none;
+  border-radius: 10px;
+  font-family: 'Hanken Grotesk', sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+
+  &--dark {
+    background: var(--jk-color-primary);
+    color: #ffffff;
+  }
+
+  &--yellow {
+    background: var(--jk-color-yellow);
+    color: var(--jk-color-primary);
+  }
+}
+
+.teams__body {
+  padding: 1rem 1.25rem 1.5rem;
+}
+
+.teams__row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+
+  h2 {
+    margin: 0;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--jk-color-primary);
+  }
+}
+
+.teams__count {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: #eef3ff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #2f4ccf;
+}
+
+.teams__state {
+  padding: 2rem 0.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #5b6478;
+}
+
+.team-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.6rem;
+  padding: 0.75rem;
+  border: 1px solid rgba(197, 198, 208, 0.5);
+  border-radius: 12px;
+  background: #ffffff;
+
+  &__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    gap: 0.1rem;
+
+    strong {
+      font-size: 0.85rem;
+      color: var(--jk-color-primary);
+    }
+
+    span {
+      font-size: 0.72rem;
+      color: #5b6478;
+    }
+  }
+
+  &__role {
+    font-weight: 700;
+  }
+
+  &__btn {
+    padding: 0.4rem 0.9rem;
+    border: 1.5px solid var(--jk-color-primary);
+    border-radius: 999px;
+    background: #ffffff;
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--jk-color-primary);
+    text-decoration: none;
+    cursor: pointer;
+
+    &:disabled {
+      border-color: #cfd6e2;
+      color: #8a93a8;
+      cursor: default;
+    }
+
+    &--joined {
+      border-color: #bfe3cc;
+      background: #eaf7ef;
+      color: #1f7a45;
+    }
+  }
+}

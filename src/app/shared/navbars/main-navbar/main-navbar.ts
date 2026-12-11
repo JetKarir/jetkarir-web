@@ -1,22 +1,14 @@
-import { Component, inject, computed, ViewChild, ElementRef } from '@angular/core';
+import { NAV_ITEMS } from '../nav-items';
+import { createMenuOpen } from '../../reusables/create-menu/create-menu';
+import { TPipe } from '../../../core/i18n/t.pipe';
+import { LanguageSwitcher } from '../../reusables/language-switcher/language-switcher';
+import { Component, inject, computed, ViewChild, ElementRef, OnInit, OnDestroy } from '@angular/core';
+import { ChatService } from '../../../core/services/main/chat/chat.service';
+import { NotificationService } from '../../../core/services/main/notification/notification.service';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import {
-  fluentHome,
-  fluentBriefcase,
-  fluentAlert,
-  fluentBookmark,
-  fluentChat,
-  fluentSettings,
-  fluentAddCircle,
-  fluentMoreCircle,
-  fluentCompassNorthwest,
-  fluentBuildingRetailMore,
-  fluentStar,
-  fluentArrowExit,
-  fluentPersonSwap,
-  fluentPerson,
-} from '@ng-icons/fluent-ui';
+import { matHomeOutline, matWorkOutline, matNotificationsOutline, matBookmarkOutline, matChatOutline, matSettingsOutline, matAddCircleOutline, matMoreHorizOutline, matExploreOutline, matCorporateFareOutline, matStarOutline, matLogoutOutline, matPublicOutline, matPersonOutline } from '@ng-icons/material-symbols/outline';
+import { ProfileService } from '../../../core/services/main/profile/profile.service';
 import { AuthService } from '../../../core/services/auth/login/login-service';
 import { AvatarModule } from 'primeng/avatar';
 import { Popover, PopoverModule } from 'primeng/popover';
@@ -24,31 +16,37 @@ import { SkeletonModule } from 'primeng/skeleton';
 
 @Component({
   selector: 'app-main-navbar',
-  imports: [RouterLink, RouterLinkActive, NgIcon, AvatarModule, PopoverModule, SkeletonModule],
+  imports: [TPipe, LanguageSwitcher, RouterLink, RouterLinkActive, NgIcon, AvatarModule, PopoverModule, SkeletonModule],
   providers: [
-    provideIcons({
-      fluentHome,
-      fluentBriefcase,
-      fluentAlert,
-      fluentBookmark,
-      fluentChat,
-      fluentSettings,
-      fluentAddCircle,
-      fluentMoreCircle,
-      fluentCompassNorthwest,
-      fluentBuildingRetailMore,
-      fluentStar,
-      fluentArrowExit,
-      fluentPersonSwap,
-      fluentPerson,
-    }),
+    provideIcons({ matHomeOutline, matWorkOutline, matNotificationsOutline, matBookmarkOutline, matChatOutline, matSettingsOutline, matAddCircleOutline, matMoreHorizOutline, matExploreOutline, matCorporateFareOutline, matStarOutline, matLogoutOutline, matPublicOutline, matPersonOutline }),
   ],
   templateUrl: './main-navbar.html',
   styleUrl: './main-navbar.scss',
 })
-export class MainNavbar {
+export class MainNavbar implements OnInit, OnDestroy {
+  private chat = inject(ChatService);
+  unreadChats = this.chat.unread;
+  private notifications = inject(NotificationService);
+  unread = this.notifications.unread;
+
+  ngOnInit() {
+    this.notifications.start();
+    this.chat.start();
+  }
+
+  // the sidebar goes away on sign-out: close the live stream and forget the chats
+  ngOnDestroy() {
+    this.chat.stop();
+  }
+
   authService = inject(AuthService);
   private router = inject(Router);
+  private profileService = inject(ProfileService);
+  avatarUrl = this.profileService.myAvatarUrl;
+
+  constructor() {
+    if (this.authService.currentUser()) this.profileService.getMine().subscribe({ error: () => undefined });
+  }
 
   goToProfile(popover: { hide: () => void }) {
     popover.hide();
@@ -76,17 +74,11 @@ export class MainNavbar {
     return '@' + username;
   });
 
-  navItems = [
-    { label: 'Home', icon: 'fluentHome', route: '/' },
-    { label: 'Explore', icon: 'fluentCompassNorthwest', route: '/explore' },
-    { label: 'Jobs', icon: 'fluentBriefcase', route: '/jobs' },
-    { label: 'Notif', icon: 'fluentAlert', route: '/notif' },
-    { label: 'Saved', icon: 'fluentBookmark', route: '/saved' },
-    { label: 'Chat', icon: 'fluentChat', route: '/chat' },
-    { label: 'Teams', icon: 'fluentBuildingRetailMore', route: '/teams' },
-    { label: 'Premium', icon: 'fluentStar', route: '/premium' },
-    { label: 'Setting', icon: 'fluentSettings', route: '/setting' },
-  ];
+  navItems = NAV_ITEMS;
+
+  createPost() {
+    createMenuOpen.set(true);
+  }
 
   onPopoverShow() {
     requestAnimationFrame(() => {

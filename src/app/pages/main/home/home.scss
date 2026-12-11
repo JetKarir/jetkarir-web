@@ -3,7 +3,7 @@
   display: flex;
   min-height: 100vh;
 
-  @media (max-width: 899px) {
+  @media (max-width: 1023px) {
     min-height: 0;
     height: calc(100dvh - var(--jk-nav-height) - 0.75rem - 7rem);
     overflow: hidden;
@@ -20,7 +20,7 @@
   padding: 2rem 1.5rem;
   border-right: 1px solid rgba(197, 198, 208, 0.3);
 
-  @media (max-width: 899px) {
+  @media (max-width: 1023px) {
     display: flex;
     flex-direction: column;
     overflow-y: auto;
@@ -32,11 +32,11 @@
     }
   }
 
-  @media (max-width: 1199px) {
+  @media (max-width: 1279px) {
     border-right: none;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 1024px) {
     flex: 0 0 500px;
     height: 100vh;
     display: flex;
@@ -50,7 +50,7 @@
     }
   }
 
-  @media (min-width: 1200px) {
+  @media (min-width: 1280px) {
     margin-left: 0;
     margin-right: 0;
   }
@@ -63,7 +63,7 @@
   gap: 0.75rem;
   margin-bottom: 1rem;
 
-  @media (max-width: 899px) {
+  @media (max-width: 1023px) {
     display: none;
   }
 }
@@ -130,14 +130,14 @@
   position: relative;
   margin-bottom: 1rem;
 
-  @media (max-width: 899px) {
+  @media (max-width: 1023px) {
     flex: 1;
     height: auto;
     min-height: 0;
     margin-bottom: 0.5rem;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 1024px) {
     flex: 1;
     min-height: 300px;
     height: auto;
@@ -332,7 +332,7 @@
   padding-top: 0.75rem;
   padding-bottom: 0.5rem;
 
-  @media (max-width: 899px) {
+  @media (max-width: 1023px) {
     padding-bottom: 0;
   }
 }
@@ -409,4 +409,29 @@
   font-size: 0.86rem;
   font-weight: 700;
   box-shadow: 0 4px 12px rgba(2, 21, 65, 0.25);
+}
+
+/* a post in the stack: the card scrolls, its own border is not needed */
+.job-card--post {
+  overflow-y: auto;
+
+  app-post-card ::ng-deep .post {
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+.home__actions--post {
+  gap: 1rem;
+}
+
+.home__action-btn--minor {
+  width: 44px;
+  height: 44px;
+  background: var(--jk-color-blue-light);
+  color: var(--jk-color-primary);
+
+  &:hover {
+    background: #d3e4fe;
+  }
 }

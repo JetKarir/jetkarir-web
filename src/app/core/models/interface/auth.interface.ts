@@ -24,7 +24,16 @@ export interface AuthUser {
   createdAt: string;
 }
 
+/** Body of POST /auth/login/two-factor. */
+export interface TwoFactorLoginRequest {
+  twoFactorToken: string;
+  code: string;
+}
+
 export interface LoginResponse {
+  /** True when the password was right but a two-step verification code is still needed. */
+  twoFactorRequired?: boolean;
+  twoFactorToken?: string;
   accessToken: string;
   refreshToken: string;
   expiresIn: number;

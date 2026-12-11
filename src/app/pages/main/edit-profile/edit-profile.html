@@ -1,0 +1,139 @@
+<p-toast position="top-center" />
+
+<div class="edit-page">
+  <section class="edit-page__feed">
+    <div class="edit-page__panel">
+      @if (loading()) {
+        <div aria-busy="true" aria-label="Loading profile">
+          <p-skeleton height="9rem" borderRadius="0" />
+          <div style="padding: 1.5rem; display: grid; gap: 1rem">
+            <p-skeleton shape="circle" size="6rem" />
+            <p-skeleton height="2.5rem" />
+            <p-skeleton height="2.5rem" />
+            <p-skeleton height="2.5rem" />
+            <p-skeleton height="6rem" />
+          </div>
+        </div>
+      } @else if (!profile()) {
+        <p class="edit-page__state">{{ 'Profil gagal dimuat, coba lagi nanti.' | t }}</p>
+      } @else {
+        @let p = profile()!;
+
+        <!-- Cover -->
+        <div class="edit-page__cover">
+          @if (p.coverUrl) {
+            <img [src]="p.coverUrl" alt="" />
+          }
+          <div class="edit-page__cover-actions">
+            @if (p.coverUrl) {
+              <button type="button" class="edit-page__round edit-page__round--light" [attr.aria-label]="'Hapus cover' | t" [disabled]="imageBusy() !== null" (click)="removeImage('cover')">
+                <ng-icon name="matDeleteOutline" size="16px" />
+              </button>
+            }
+            <label class="edit-page__round" [attr.title]="'Ganti cover' | t">
+              <ng-icon name="matUploadOutline" size="16px" />
+              <input type="file" accept="image/jpeg,image/png,image/webp" hidden [disabled]="imageBusy() !== null" (change)="uploadImage('cover', $event)" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Avatar + actions -->
+        <div class="edit-page__top-row">
+          <div class="edit-page__avatar-wrap">
+            @if (p.avatarUrl) {
+              <img class="edit-page__avatar" [src]="p.avatarUrl" [attr.alt]="'Foto profil' | t" />
+            } @else {
+              <div class="edit-page__avatar edit-page__avatar--initials">{{ initials() }}</div>
+            }
+            <label class="edit-page__round edit-page__avatar-badge" [attr.title]="'Ganti foto' | t">
+              <ng-icon name="matUploadOutline" size="14px" />
+              <input type="file" accept="image/jpeg,image/png,image/webp" hidden [disabled]="imageBusy() !== null" (change)="uploadImage('avatar', $event)" />
+            </label>
+            @if (p.avatarUrl) {
+              <button type="button" class="edit-page__round edit-page__round--light edit-page__avatar-remove" [attr.aria-label]="'Hapus' | t" [disabled]="imageBusy() !== null" (click)="removeImage('avatar')">
+                <ng-icon name="matDeleteOutline" size="14px" />
+              </button>
+            }
+          </div>
+          <div class="edit-page__actions">
+            <a class="edit-page__round edit-page__round--outline" [routerLink]="'/@' + p.username" [attr.aria-label]="'Kembali ke profil' | t">
+              <ng-icon name="matArrowBackOutline" size="18px" />
+            </a>
+            <button type="button" class="edit-page__save" [disabled]="saving()" (click)="save()" [class.is-loading]="saving()">
+              {{ saving() ? ('Menyimpan…' | t) : ('Save Profile' | t) }}
+            </button>
+          </div>
+        </div>
+
+<form class="edit-page__form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="pf-field">
+          <label class="pf-label pf-label--caps" for="ep-username">{{ 'Username' | t }}</label>
+          <input id="ep-username" class="pf-input" formControlName="username" autocomplete="off" placeholder="rafiananda" [class.pf-input--invalid]="usernameError()" />
+          @if (usernameError(); as message) {
+            <p class="pf-error">{{ message }}</p>
+          } @else if (usernameStatus() === 'checking') {
+            <p class="pf-hint">{{ 'Memeriksa…' | t }}</p>
+          } @else if (usernameStatus() === 'free') {
+            <p class="pf-hint">{{ 'Username tersedia.' | t }}</p>
+          }
+        </div>
+
+        <div class="pf-field">
+          <label class="pf-label pf-label--caps" for="ep-fullname">{{ 'Full Name' | t }}</label>
+          <input id="ep-fullname" class="pf-input" formControlName="fullName" [placeholder]="'Nama lengkap kamu' | t" />
+          @if (form.controls.fullName.invalid && (form.controls.fullName.touched || submitted())) {
+            <p class="pf-error">{{ 'Nama lengkap wajib diisi (minimal 3 karakter).' | t }}</p>
+          }
+        </div>
+
+        <div class="pf-field">
+          <label class="pf-label pf-label--caps" for="ep-headline">{{ 'Title' | t }}</label>
+          <input id="ep-headline" class="pf-input" formControlName="headline" [placeholder]="'mis. Senior Product Designer' | t" />
+        </div>
+
+        <div class="pf-row">
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="ep-dob">{{ 'Date of Birth' | t }}</label>
+            <app-date-select inputId="ep-dob" formControlName="dateOfBirth" />
+          </div>
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="ep-country">{{ 'Country' | t }}</label>
+            <app-select inputId="ep-country" formControlName="countryCode" [options]="countryOptions()" placeholder="Pilih negara" [clearable]="true" />
+          </div>
+        </div>
+
+        <div class="pf-row">
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="ep-city">{{ 'City' | t }}</label>
+            <input id="ep-city" class="pf-input" formControlName="city" [placeholder]="'mis. Jakarta' | t" />
+          </div>
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="ep-website">{{ 'Website' | t }}</label>
+            <input id="ep-website" class="pf-input" formControlName="website" [placeholder]="'rafiananda.com' | t" />
+          </div>
+        </div>
+
+        <app-contacts-editor [contacts]="contacts" [submitted]="submitted()" />
+
+        <!-- Profile sections -->
+        <h2 class="edit-page__subtitle">{{ 'Profile Sections' | t }}</h2>
+        <p class="edit-page__hint">{{ 'Seret untuk mengatur urutan yang tampil di tab About.' | t }}</p>
+        <app-sections-order [(sections)]="sections" (edit)="editSection($event)" />
+        <button type="button" class="edit-page__add-section" (click)="addSectionOpen.set(true)">+ {{ 'Tambah section' | t }}</button>
+
+      </form>
+      }
+    </div>
+  </section>
+
+  <app-main-widget />
+</div>
+
+@if (addSectionOpen()) {
+  <app-add-section-dialog
+    [sections]="sections()"
+    [persist]="false"
+    (chosen)="sections.set($event); addSectionOpen.set(false)"
+    (closed)="addSectionOpen.set(false)"
+  />
+}

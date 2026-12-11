@@ -1,0 +1,140 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.sel__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0.7rem 0.65rem 0.8rem;
+  border: 1.5px solid #cfd6e2;
+  border-radius: 12px;
+  background: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  color: var(--jk-color-black);
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: #aab4c8;
+  }
+
+  &:focus-visible,
+  &--open {
+    border-color: var(--jk-color-primary);
+    box-shadow: 0 0 0 3px rgba(2, 21, 65, 0.08);
+  }
+
+  &--invalid {
+    border-color: var(--jk-color-red);
+  }
+
+  &:disabled {
+    background: var(--jk-color-gray-light);
+    cursor: default;
+  }
+}
+
+.sel__value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  &--placeholder {
+    color: #8a93a8;
+  }
+}
+
+.sel__chevron {
+  flex: none;
+  color: #5b6478;
+  transition: transform 0.15s ease;
+}
+
+.sel__trigger--open .sel__chevron {
+  transform: rotate(180deg);
+}
+
+/* fixed so a dialog's scrolling body never clips it */
+.sel__panel {
+  position: fixed;
+  z-index: 1300;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid rgba(197, 198, 208, 0.6);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 12px 32px rgba(2, 21, 65, 0.18);
+  outline: none;
+}
+
+.sel__search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  border-bottom: 1px solid rgba(197, 198, 208, 0.45);
+  color: #8a93a8;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 0.88rem;
+    color: var(--jk-color-black);
+    outline: none;
+  }
+}
+
+.sel__list {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0.3rem;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: #cfd6e2 transparent;
+}
+
+.sel__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: var(--jk-color-black);
+  cursor: pointer;
+
+  &--active {
+    background: #f1f4fa;
+  }
+
+  &--selected {
+    font-weight: 700;
+    color: var(--jk-color-primary);
+  }
+}
+
+.sel__empty {
+  padding: 0.75rem;
+  font-size: 0.85rem;
+  text-align: center;
+  color: #8a93a8;
+}

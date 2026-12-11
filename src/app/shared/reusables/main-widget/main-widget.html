@@ -49,24 +49,12 @@
           </div>
         }
       } @else if (applications().length === 0) {
-        @for (activity of recentActivities(); track activity.id) {
-          <div class="activity-item">
-            <div class="activity-item__icon">
-              <ng-icon name="fluentDocumentEdit" />
-            </div>
-            <div class="activity-item__info">
-              <p class="activity-item__text">
-                Applied to <strong>{{ activity.jobTitle }}</strong>
-              </p>
-              <p class="activity-item__desc">{{ activity.timeAgo }}</p>
-            </div>
-          </div>
-        }
+        <p class="widget__empty">{{ 'No activity yet.' | t }}</p>
       } @else {
         @for (app of applications(); track app.id) {
           <div class="activity-item">
             <div class="activity-item__icon">
-              <ng-icon name="fluentDocumentEdit" />
+              <ng-icon name="matEditDocumentOutline" />
             </div>
             <div class="activity-item__info">
               <p class="activity-item__text">
@@ -80,15 +68,17 @@
     </div>
   </div>
 
-  <!-- Recommended Companies -->
-  <div class="widget">
+  <!-- Recommended people -->
+  <div class="widget widget--people">
     <div class="widget__header">
-      <h3 class="widget__title">Recommended</h3>
-      <button class="widget__link">View All</button>
+      <h3 class="widget__title">{{ 'Recommended' | t }}</h3>
+      @if (people().length >= 3 || showAll()) {
+        <button type="button" class="widget__link" (click)="toggleAll()">{{ (showAll() ? 'Show less' : 'View All') | t }}</button>
+      }
     </div>
     <div class="widget__list">
-      @if (loadingApps()) {
-        @for (i of [1, 2]; track i) {
+      @if (loadingPeople()) {
+        @for (i of [1, 2, 3]; track i) {
           <div class="recommend-item">
             <p-skeleton shape="circle" size="2.375rem" />
             <div style="flex: 1">
@@ -98,16 +88,39 @@
             <p-skeleton height="1.8rem" width="4.5rem" borderRadius="999px" />
           </div>
         }
+      } @else if (peopleFailed()) {
+        <p class="widget__empty">
+          {{ 'Could not load suggestions.' | t }}
+          <button type="button" class="widget__link" (click)="loadPeople()">{{ 'Try again' | t }}</button>
+        </p>
       } @else {
-        @for (co of recommendedCompanies(); track co.name) {
+        @for (person of people(); track person.userId) {
           <div class="recommend-item">
-            <div class="recommend-item__logo">{{ co.name[0] }}</div>
+            <a class="recommend-item__logo" [routerLink]="['/@' + person.username]" tabindex="-1" aria-hidden="true">
+              @if (person.avatarUrl) {
+                <img [src]="person.avatarUrl" alt="" (error)="dropAvatar(person.userId)" />
+              } @else {
+                {{ person.name[0] }}
+              }
+            </a>
             <div class="recommend-item__info">
-              <span class="recommend-item__name">{{ co.name }}</span>
-              <span class="recommend-item__sector">{{ co.sector }}</span>
+              <a class="recommend-item__name" [routerLink]="['/@' + person.username]">{{ person.name }}</a>
+              <span class="recommend-item__sector">
+                @if (person.followsMe) {
+                  {{ 'Follows you' | t }}
+                } @else if (person.mutual) {
+                  {{ '{n} mutual' | t: { n: person.mutual } }}
+                } @else {
+                  {{ person.headline || '@' + person.username }}
+                }
+              </span>
             </div>
-            <button class="recommend-item__follow">Follow</button>
+            <button type="button" class="recommend-item__follow" [disabled]="busy() === person.userId" [attr.aria-pressed]="followed().has(person.userId)" (click)="toggleFollow(person)">
+              {{ (followed().has(person.userId) ? 'Mengikuti' : person.followsMe ? 'Follow back' : 'Ikuti') | t }}
+            </button>
           </div>
+        } @empty {
+          <p class="widget__empty">{{ 'No suggestions yet.' | t }}</p>
         }
       }
     </div>

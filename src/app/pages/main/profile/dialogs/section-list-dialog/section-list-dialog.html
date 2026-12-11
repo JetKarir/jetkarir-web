@@ -1,0 +1,133 @@
+<app-modal [title]="title()" [subtitle]="config().subtitle" [icon]="config().icon" width="640px" (closed)="closed.emit()">
+  <button type="button" class="pf-add" (click)="add()">
+    <ng-icon name="matAddOutline" size="18px" /> {{ config().addLabel | t }}
+  </button>
+
+  <div cdkDropList (cdkDropListDropped)="drop($event)">
+    @for (row of rows(); track row.key) {
+      <div class="pf-sort-item" cdkDrag [cdkDragData]="row">
+        <div class="pf-sort-item__head">
+          <span class="pf-sort-item__handle" cdkDragHandle [attr.aria-label]="'Seret untuk mengurutkan' | t">
+            <ng-icon name="matDragIndicatorOutline" size="20px" />
+          </span>
+          <button type="button" class="pf-sort-item__title" (click)="toggle(row)">
+            <strong>{{ config().titleOf(row.data) | t }}</strong>
+            <span>{{ config().subtitleOf(row.data) | t }}</span>
+          </button>
+          @if (submitted() && rowHasError(row)) {
+            <span class="pf-error">{{ 'Lengkapi data' | t }}</span>
+          }
+          <button type="button" class="pf-icon-btn" [attr.aria-label]="'Hapus' | t" (click)="remove(row)">
+            <ng-icon name="matDeleteOutline" size="18px" />
+          </button>
+          <button type="button" class="pf-icon-btn" [attr.aria-label]="'Buka/tutup' | t" (click)="toggle(row)">
+            <ng-icon [name]="openKey() === row.key ? 'matKeyboardArrowUpOutline' : 'matKeyboardArrowDownOutline'" size="18px" />
+          </button>
+        </div>
+
+        @if (openKey() === row.key) {
+          <div class="pf-sort-item__body">
+            @for (field of config().fields; track field.key) {
+              @if (isVisible(row, field) && field.type === 'month') {
+                @for (part of dateParts; track part.key) {
+                  <div class="pf-field pf-field--half">
+                    <label class="pf-label" [attr.for]="'f-' + row.key + '-' + field.key + '-' + part.key">
+                      {{ part.label | t: { label: (field.label | t) } }}{{ field.required ? ' *' : '' }}
+                    </label>
+                    <app-select
+                      [inputId]="'f-' + row.key + '-' + field.key + '-' + part.key"
+                      [options]="part.key === 'm' ? monthOptions : yearOptions"
+                      [value]="datePart(row, field.key, part.key)"
+                      [clearable]="true"
+                      (changed)="setDatePart(row, field.key, part.key, $event)"
+                    />
+                    @if (part.key === 'y' && submitted() && errorFor(row, field); as message) {
+                      <p class="pf-error">{{ message }}</p>
+                    }
+                  </div>
+                }
+              } @else if (isVisible(row, field)) {
+                <div class="pf-field" [class.pf-field--half]="field.half">
+                  <div class="pf-label-row">
+                    <label class="pf-label" [attr.for]="'f-' + row.key + '-' + field.key">
+                      {{ field.label | t }}{{ field.required ? ' *' : '' }}
+                    </label>
+                    @if (field.ai && config().aiTarget) {
+                      <button type="button" class="pf-link" [disabled]="aiBusyKey() === row.key" (click)="generate(row)">
+                        {{ aiBusyKey() === row.key ? ('Membuat saran…' | t) : ('Klik untuk lihat saran' | t) }}
+                      </button>
+                    }
+                  </div>
+                  @switch (field.type) {
+                    @case ('textarea') {
+                      <textarea
+                        class="pf-textarea"
+                        [id]="'f-' + row.key + '-' + field.key"
+                        [maxLength]="field.max ?? 5000"
+                        [placeholder]="(field.placeholder ?? '') | t"
+                        [value]="row.data[field.key] ?? ''"
+                        (input)="set(row, field.key, $any($event.target).value)"
+                      ></textarea>
+                      @if (field.hint) {
+                        <p class="pf-hint">{{ field.hint | t }}</p>
+                      }
+                    }
+                    @case ('select') {
+                      <app-select
+                        [inputId]="'f-' + row.key + '-' + field.key"
+                        [options]="field.options ?? []"
+                        [value]="$any(row.data[field.key] ?? '')"
+                        [clearable]="true"
+                        (changed)="set(row, field.key, $event)"
+                      />
+                    }
+                    @default {
+                      <input
+                        class="pf-input"
+                        type="text"
+                        [id]="'f-' + row.key + '-' + field.key"
+                        [maxLength]="field.max ?? 200"
+                        [placeholder]="(field.placeholder ?? '') | t"
+                        [value]="row.data[field.key] ?? ''"
+                        (input)="set(row, field.key, $any($event.target).value)"
+                      />
+                    }
+                  }
+                  @if (submitted() && errorFor(row, field); as message) {
+                    <p class="pf-error">{{ message }}</p>
+                  }
+                </div>
+              }
+              @if (config().period; as period) {
+                @if (field.key === period.start) {
+                  <!-- the ongoing checkbox sits right under the start date -->
+                  <label class="pf-check">
+                    <input
+                      type="checkbox"
+                      [checked]="!!row.data[period.current]"
+                      (change)="set(row, period.current, $any($event.target).checked)"
+                    />
+                    {{ period.currentLabel | t }}
+                  </label>
+                }
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+
+
+  @if (error()) {
+    <p class="pf-error dialog__error">{{ error() }}</p>
+  }
+
+  <div modal-footer class="dialog__actions">
+    <button type="button" class="pf-btn pf-btn--ghost" (click)="closed.emit()">{{ 'Batal' | t }}</button>
+    <button type="button" class="pf-btn pf-btn--yellow" [disabled]="saving() || (submitted() && hasError())" (click)="save()" [class.is-loading]="saving()">
+      @if (!saving()) { <ng-icon name="matCheckOutline" size="16px" /> }
+      {{ saving() ? ('Menyimpan…' | t) : (config().saveLabel | t) }}
+    </button>
+  </div>
+</app-modal>

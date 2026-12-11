@@ -1,0 +1,57 @@
+<button
+  #trigger
+  type="button"
+  class="sel__trigger"
+  [class.sel__trigger--open]="open()"
+  [class.sel__trigger--invalid]="invalid()"
+  [attr.id]="inputId()"
+  [disabled]="disabled()"
+  aria-haspopup="listbox"
+  [attr.aria-expanded]="open()"
+  (click)="toggle()"
+  (keydown)="onTriggerKey($event)"
+>
+  <span class="sel__value" [class.sel__value--placeholder]="!selectedLabel()">
+    {{ selectedLabel() || (placeholder() | t) }}
+  </span>
+  <ng-icon class="sel__chevron" name="matKeyboardArrowDownOutline" size="18px" />
+</button>
+
+@if (open()) {
+  <div #panel class="sel__panel" role="presentation" tabindex="-1" [style]="panelStyle()" (keydown)="onPanelKey($event)">
+    @if (hasSearch()) {
+      <div class="sel__search">
+        <ng-icon name="matSearchOutline" size="16px" />
+        <input
+          #search
+          type="text"
+          autocomplete="off"
+          [placeholder]="'Cari…' | t"
+          [value]="query()"
+          (input)="setQuery($any($event.target).value)"
+        />
+      </div>
+    }
+    <ul class="sel__list" role="listbox">
+      @for (option of rows(); track option.value; let i = $index) {
+        <li
+          class="sel__option"
+          role="option"
+          [class.sel__option--active]="i === active()"
+          [class.sel__option--selected]="option.value === value() && option.value !== ''"
+          [attr.aria-selected]="option.value === value()"
+          (mousemove)="active.set(i)"
+          (mousedown)="$event.preventDefault()"
+          (click)="pick(option)"
+        >
+          <span>{{ option.label | t }}</span>
+          @if (option.value === value() && option.value !== '') {
+            <ng-icon name="matCheckOutline" size="16px" />
+          }
+        </li>
+      } @empty {
+        <li class="sel__empty">{{ 'Tidak ada hasil' | t }}</li>
+      }
+    </ul>
+  </div>
+}

@@ -63,7 +63,7 @@
     </div>
 
     <!-- Submit -->
-    <button type="submit" class="admin-login__submit" [disabled]="loading()">
+    <button type="submit" class="admin-login__submit" [disabled]="loading()" [class.is-loading]="loading()">
       {{ loading() ? 'Authenticating…' : 'Authenticate' }}
     </button>
   </form>

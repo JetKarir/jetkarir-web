@@ -1,0 +1,65 @@
+.invite__send {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.8rem;
+  border: none;
+  border-radius: 12px;
+  background: var(--jk-color-primary);
+  font-family: 'Hanken Grotesk', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+
+.invite__message {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: #1f7a45;
+
+  &--error {
+    color: var(--jk-color-red);
+  }
+}
+
+.invite__or {
+  position: relative;
+  margin: 1.25rem 0 0.9rem;
+  text-align: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a93a8;
+
+  &::before {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: rgba(197, 198, 208, 0.6);
+    content: '';
+  }
+
+  span {
+    position: relative;
+    padding: 0 0.6rem;
+    background: #ffffff;
+  }
+}
+
+.invite__share {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}

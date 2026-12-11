@@ -49,40 +49,8 @@ export interface NotificationItem {
   channel: string;
   referenceType?: string;
   referenceId?: string;
+  data?: Record<string, string>;
   isRead: boolean;
   sentAt: string;
   createdAt: string;
-}
-
-export interface CandidateProfile {
-  id: string;
-  userId: string;
-  headline?: string;
-  summary?: string;
-  city?: string;
-  province?: string;
-  expectedSalaryMin?: number;
-  expectedSalaryMax?: number;
-  preferredWorkMode?: { id: number; code: string; name: string };
-  yearsExperience?: number;
-  profileVisibility: string;
-  profileCompletion?: number;
-  updatedAt: string;
-  skills?: { skillId: number; skillName: string; proficiencyLevel: string }[];
-  experiences?: {
-    id: string;
-    companyName: string;
-    position: string;
-    startDate: string;
-    endDate?: string;
-    isCurrent: boolean;
-  }[];
-  educations?: {
-    id: string;
-    institution: string;
-    degree?: string;
-    fieldOfStudy?: string;
-    startYear?: number;
-    endYear?: number;
-  }[];
 }

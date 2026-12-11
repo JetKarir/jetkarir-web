@@ -1,48 +1,68 @@
+/* As in Figma: full width, rounded top, every destination, scrolls sideways. */
 .bottom-nav {
   display: flex;
   position: fixed;
-  bottom: 1rem;
-  left: 1rem;
-  right: 1rem;
+  bottom: 0;
+  left: 0;
+  right: 0;
   z-index: 100;
-  padding: 0.55rem;
-  max-width: 32rem;
-  margin: 0 auto;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 1px solid rgba(197, 198, 208, 0.4);
-  box-shadow: var(--jk-shadow-md);
+  overflow-x: auto;
+  padding: 0.5rem 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+  background: #f8f9ff;
+  border-top: 1px solid #c5c6d0;
+  border-radius: 12px 12px 0 0;
+  box-shadow: 0 -6px 18px rgba(2, 21, 65, 0.08);
+  scrollbar-width: none;
 
-  @media (min-width: 900px) {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
     display: none;
   }
 
   &__item {
-    flex: 1;
+    position: relative;
+    flex: 1 0 4.5rem;
+    min-height: 3.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    padding: 0.45rem 0;
-    border-radius: 999px;
-    color: #757680;
-    font-size: 0.66rem;
-    font-weight: 700;
-    transition: all 0.18s ease;
+    justify-content: center;
+    gap: 0.25rem;
+    color: #45464f;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    line-height: 1rem;
     text-decoration: none;
 
     ng-icon {
-      font-size: 1.35rem;
+      font-size: 1.5rem;
     }
 
     &.active {
-      background: var(--jk-color-blue-light);
-      color: var(--jk-color-primary);
+      color: #021541;
+      font-weight: 700;
     }
   }
 
-  &__label {
-    font-size: 0.66rem;
+  &__badge {
+    position: absolute;
+    top: 2px;
+    left: calc(50% + 4px);
+    min-width: 1.05rem;
+    padding: 0 0.25rem;
+    border-radius: 999px;
+    background: #d92d20;
+    color: #fff;
+    font-size: 0.65rem;
     font-weight: 700;
+    line-height: 1.05rem;
+    text-align: center;
   }
+}
+
+.bottom-nav__label {
+  white-space: nowrap;
 }

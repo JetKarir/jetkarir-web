@@ -3,12 +3,14 @@
     <a
       [routerLink]="item.route"
       routerLinkActive="active"
-      [routerLinkActiveOptions]="{exact: true}"
+      [routerLinkActiveOptions]="{ exact: item.route === '/' }"
       class="bottom-nav__item"
-      [attr.aria-label]="item.label"
     >
       <ng-icon [name]="item.icon" />
-      <span class="bottom-nav__label">{{ item.label }}</span>
+      <span class="bottom-nav__label">{{ item.label | t }}</span>
+      @if (badge(item.route); as count) {
+        <span class="bottom-nav__badge">{{ count }}</span>
+      }
     </a>
   }
 </nav>

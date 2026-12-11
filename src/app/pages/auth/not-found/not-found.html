@@ -10,24 +10,24 @@
   <img
     class="auth-not-found__img"
     src="images/foto_page_not_found.jpg"
-    alt="Page not found illustration"
+    [attr.alt]="'Page not found illustration' | t"
   />
 
   <!-- Content -->
   <div class="auth-not-found__content">
-    <h1 class="auth-not-found__title">404 - Page Not Found</h1>
+    <h1 class="auth-not-found__title">{{ "404 - Page Not Found" | t }}</h1>
     <p class="auth-not-found__message">
-      The page you are looking for doesn't exist or has been moved.
+      {{ "The page you are looking for doesn't exist or has been moved." | t }}
     </p>
   </div>
 
   <!-- Actions -->
   <div class="auth-not-found__actions">
     <a routerLink="/login" class="auth-not-found__btn auth-not-found__btn--primary">
-      Go to Login
+      {{ "Go to Login" | t }}
     </a>
     <a routerLink="/" class="auth-not-found__btn auth-not-found__btn--ghost">
-      Back to Home
+      {{ "Back to Home" | t }}
     </a>
   </div>
 </div>

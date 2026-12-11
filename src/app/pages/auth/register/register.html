@@ -1,199 +1,167 @@
 <p-toast />
 
-<div class="register">
-  <!-- Header -->
-  <div class="register__header">
-    <a routerLink="/" class="register__brand">
-      <img src="images/logo_text_jetkarir.png" alt="JetKarir" class="register__brand-img" />
-    </a>
-    <h1 class="register__title">Create Account</h1>
-    <p class="register__subtitle">Start your career journey today.</p>
-  </div>
+<section class="am-card">
+  <h1 class="am-title">{{ 'Buat Akun JetKarir' | t }}</h1>
+  <p class="am-subtitle">{{ 'Mulai perjalanan kariermu hari ini.' | t }}</p>
 
   @if (errorMessage()) {
-    <div class="register__error">
+    <div class="am-alert" role="alert">
       <ng-icon name="fluentErrorCircle" size="18px" />
       {{ errorMessage() }}
     </div>
   }
 
-  <form [formGroup]="form" (ngSubmit)="submit()" class="register__form" novalidate>
-    <!-- Full Name -->
-    <div class="form-field">
-      <label for="fullName" class="form-label">Full Name</label>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="am-form" novalidate>
+    <div class="am-field">
+      <label for="fullName" class="am-label">{{ 'Nama lengkap' | t }}</label>
       <input
         id="fullName"
         type="text"
         formControlName="fullName"
-        placeholder="John Doe"
-        class="form-input"
+        [placeholder]="'Nama lengkap kamu' | t"
+        class="am-input"
+        [class.am-input--invalid]="fullNameCtrl.invalid && fullNameCtrl.touched"
         autocomplete="name"
       />
       @if (fullNameCtrl.invalid && fullNameCtrl.touched) {
-        <span class="form-error">
+        <span class="am-error">
           @if (fullNameCtrl.errors?.['required']) {
-            Full name is required.
+            {{ 'Nama lengkap wajib diisi.' | t }}
           } @else if (fullNameCtrl.errors?.['minlength']) {
-            Full name must be at least 3 characters.
+            {{ 'Nama lengkap minimal 3 karakter.' | t }}
           } @else if (fullNameCtrl.errors?.['maxlength']) {
-            Full name must be at most 150 characters.
+            {{ 'Nama lengkap maksimal 150 karakter.' | t }}
           }
         </span>
       }
     </div>
 
-    <!-- Email -->
-    <div class="form-field">
-      <label for="email" class="form-label">Email Address</label>
+    <div class="am-field">
+      <label for="email" class="am-label">{{ 'Email' | t }}</label>
       <input
         id="email"
         type="email"
         formControlName="email"
-        placeholder="name@company.com"
-        class="form-input"
+        [placeholder]="'nama@email.com' | t"
+        class="am-input"
+        [class.am-input--invalid]="emailCtrl.invalid && emailCtrl.touched"
         autocomplete="email"
       />
       @if (emailCtrl.invalid && emailCtrl.touched) {
-        <span class="form-error">
+        <span class="am-error">
           @if (emailCtrl.errors?.['required']) {
-            Email is required.
+            {{ 'Email wajib diisi.' | t }}
           } @else if (emailCtrl.errors?.['email']) {
-            Invalid email format.
+            {{ 'Format email tidak valid.' | t }}
           }
         </span>
       }
     </div>
 
-    <!-- Password -->
-    <div class="form-field">
-      <label for="password" class="form-label">Password</label>
-      <div class="input-wrapper">
+    <div class="am-field">
+      <label for="password" class="am-label">{{ 'Kata sandi' | t }}</label>
+      <div class="am-input-wrap">
         <input
           id="password"
           [type]="showPassword() ? 'text' : 'password'"
           formControlName="password"
-          placeholder="••••••••"
-          class="form-input form-input--no-left-icon"
+          [placeholder]="'Minimal 8 karakter' | t"
+          class="am-input am-input--toggle"
+          [class.am-input--invalid]="passwordCtrl.invalid && passwordCtrl.touched"
           autocomplete="new-password"
         />
         <button
           type="button"
-          class="input-toggle"
+          class="am-toggle"
           (click)="showPassword.set(!showPassword())"
-          tabindex="-1"
-          aria-label="Toggle password visibility"
+          [attr.aria-label]="showPassword() ? ('Sembunyikan kata sandi' | t) : ('Tampilkan kata sandi' | t)"
         >
-          <ng-icon [name]="showPassword() ? 'fluentEye' : 'fluentEyeOff'" size="20px" />
+          <ng-icon [name]="showPassword() ? 'fluentEyeOff' : 'fluentEye'" size="20px" />
         </button>
       </div>
       @if (passwordCtrl.invalid && passwordCtrl.touched) {
-        <span class="form-error">
+        <span class="am-error">
           @if (passwordCtrl.errors?.['required']) {
-            Password is required.
+            {{ 'Kata sandi wajib diisi.' | t }}
           } @else if (passwordCtrl.errors?.['minlength']) {
-            Password must be at least 8 characters.
+            {{ 'Kata sandi minimal 8 karakter.' | t }}
           }
         </span>
       }
     </div>
 
-    <!-- Confirm Password -->
-    <div class="form-field">
-      <label for="confirmPassword" class="form-label">Confirm Password</label>
-      <div class="input-wrapper">
+    <div class="am-field">
+      <label for="confirmPassword" class="am-label">{{ 'Konfirmasi kata sandi' | t }}</label>
+      <div class="am-input-wrap">
         <input
           id="confirmPassword"
           [type]="showConfirmPassword() ? 'text' : 'password'"
           formControlName="confirmPassword"
-          placeholder="••••••••"
-          class="form-input form-input--no-left-icon"
+          [placeholder]="'Ulangi kata sandi' | t"
+          class="am-input am-input--toggle"
+          [class.am-input--invalid]="
+            confirmPasswordCtrl.touched &&
+            (confirmPasswordCtrl.errors?.['required'] || form.errors?.['passwordMismatch'])
+          "
           autocomplete="new-password"
         />
         <button
           type="button"
-          class="input-toggle"
+          class="am-toggle"
           (click)="showConfirmPassword.set(!showConfirmPassword())"
-          tabindex="-1"
-          aria-label="Toggle confirm password visibility"
+          [attr.aria-label]="
+            showConfirmPassword() ? ('Sembunyikan konfirmasi kata sandi' | t) : ('Tampilkan konfirmasi kata sandi' | t)
+          "
         >
-          <ng-icon [name]="showConfirmPassword() ? 'fluentEye' : 'fluentEyeOff'" size="20px" />
+          <ng-icon [name]="showConfirmPassword() ? 'fluentEyeOff' : 'fluentEye'" size="20px" />
         </button>
       </div>
       @if (confirmPasswordCtrl.touched) {
         @if (confirmPasswordCtrl.errors?.['required']) {
-          <span class="form-error">Password confirmation is required.</span>
+          <span class="am-error">{{ 'Konfirmasi kata sandi wajib diisi.' | t }}</span>
         } @else if (form.errors?.['passwordMismatch']) {
-          <span class="form-error">Passwords do not match.</span>
+          <span class="am-error">{{ 'Kata sandi tidak cocok.' | t }}</span>
         }
       }
     </div>
 
-    <!-- Terms -->
-    <div class="form-field form-field--checkbox">
-      <input type="checkbox" id="acceptTerms" formControlName="acceptTerms" class="form-checkbox" />
-      <label for="acceptTerms" class="form-label-check">
-        I accept the
-        <a routerLink="/auth/terms" class="form-link">Terms of Service</a>
-        and
-        <a routerLink="/auth/privacy" class="form-link">Privacy Policy</a>
+    <div class="am-field">
+      <label for="acceptTerms" class="am-check">
+        <input type="checkbox" id="acceptTerms" formControlName="acceptTerms" />
+        <span>
+          {{ 'Saya menyetujui' | t }}
+          <a routerLink="/auth/terms" class="am-link">{{ 'Syarat Layanan' | t }}</a>
+          {{ 'dan' | t }}
+          <a routerLink="/auth/privacy" class="am-link">{{ 'Kebijakan Privasi' | t }}</a>
+        </span>
       </label>
+      @if (acceptTermsCtrl.invalid && acceptTermsCtrl.touched) {
+        <span class="am-error">{{ 'Kamu harus menyetujui syarat dan ketentuan.' | t }}</span>
+      }
     </div>
-    @if (acceptTermsCtrl.invalid && acceptTermsCtrl.touched) {
-      <span class="form-error">You must accept the terms and conditions.</span>
-    }
 
-    <!-- Submit -->
-    <button type="submit" class="register__submit" [disabled]="loading()">
-      {{ loading() ? 'Creating Account…' : 'Create Account' }}
+    <button type="submit" class="am-submit" [disabled]="loading()">
+      {{ loading() ? ('Membuat akun…' | t) : ('Buat Akun' | t) }}
+      @if (!loading()) {
+        <ng-icon name="fluentArrowRight" size="16px" />
+      }
     </button>
 
-    <!-- Divider -->
-    <div class="register__divider">
-      <div class="register__divider-line"></div>
-      <span class="register__divider-text">OR</span>
-      <div class="register__divider-line"></div>
-    </div>
+    <div class="am-divider"><span>{{ 'atau' | t }}</span></div>
 
-    <!-- Google -->
-    <button
-      type="button"
-      class="register__social-btn"
-      [disabled]="loading()"
-      (click)="registerWithGoogle()"
-    >
-      <svg class="register__social-icon" viewBox="0 0 24 24">
-        <path
-          d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-          fill="#4285F4"
-        />
-        <path
-          d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-          fill="#34A853"
-        />
-        <path
-          d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"
-          fill="#FBBC05"
-        />
-        <path
-          d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-          fill="#EA4335"
-        />
+    <button type="button" class="am-social" [disabled]="loading()" (click)="registerWithGoogle()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4" />
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05" />
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
       </svg>
-      Google
+      {{ 'Daftar dengan Google' | t }}
     </button>
   </form>
 
-  <!-- Footer -->
-  <div class="register__footer">
-    <p class="register__footer-text">
-      Already have an account?
-      <a routerLink="/login" class="form-link font-bold">Sign In</a>
-    </p>
-    <div class="register__back">
-      <a routerLink="/" class="register__back-link">
-        <ng-icon name="fluentArrowLeft" size="18px" />
-        Explore JetKarir home page
-      </a>
-    </div>
-  </div>
-</div>
+  <p class="am-footer">
+    {{ 'Sudah punya akun?' | t }}
+    <a routerLink="/login" class="am-link">{{ 'Masuk' | t }}</a>
+  </p>
+</section>
