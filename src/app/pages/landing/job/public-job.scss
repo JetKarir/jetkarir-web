@@ -1,0 +1,242 @@
+$navy: #102347;
+$gold: #f9c80e;
+$muted: #475569;
+$line: #e2e8f0;
+
+:host {
+  display: block;
+  color: $navy;
+}
+
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+.pj {
+  box-sizing: border-box;
+  max-width: 70rem;
+  min-height: 60vh;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.pj-card {
+  box-sizing: border-box;
+  padding: 1.5rem;
+  border: 1px solid $line;
+  border-radius: 16px;
+  background: #fff;
+}
+
+.pj-hero {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+
+  h1 {
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    line-height: 1.25;
+  }
+}
+
+.pj-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 14px;
+  object-fit: cover;
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.pj-company {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0.25rem 0 0.75rem;
+  color: $muted;
+  font-weight: 600;
+}
+
+.pj-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid $line;
+    border-radius: 999px;
+    background: #fff;
+    font-size: 0.8rem;
+  }
+}
+
+.pj-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.pj-body {
+  line-height: 1.7;
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  h2 {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1.05rem;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+}
+
+.pj-apply {
+  position: sticky;
+  top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  color: $muted;
+  font-size: 0.875rem;
+
+  a {
+    color: $navy;
+    font-weight: 600;
+  }
+}
+
+.pj-salary {
+  color: $navy;
+  font-size: 1.25rem;
+}
+
+.pj-closed {
+  color: #b91c1c;
+  font-weight: 600;
+}
+
+.pj-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.pj-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border: 1px solid $line;
+  border-radius: 12px;
+  background: #fff;
+  color: $navy;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  &--gold {
+    border-color: $gold;
+    background: $gold;
+  }
+}
+
+.pj-related {
+  margin-top: 2rem;
+
+  h2 {
+    margin-bottom: 0.75rem;
+    font-size: 1.2rem;
+  }
+
+  > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+    gap: 1rem;
+  }
+
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: $navy;
+    text-decoration: none;
+
+    &:hover {
+      border-color: $navy;
+    }
+
+    span,
+    small {
+      color: $muted;
+    }
+
+    em {
+      margin-top: 0.4rem;
+      font-style: normal;
+      font-weight: 700;
+    }
+  }
+}
+
+.pj-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 28rem;
+  margin: 3rem auto;
+  text-align: center;
+
+  h1 {
+    font-size: 1.3rem;
+  }
+}
+
+@media (max-width: 860px) {
+  .pj {
+    padding-top: 1.25rem;
+  }
+
+  .pj-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // salary first, the buttons stay in reach at the bottom of the screen
+  .pj-apply {
+    position: static;
+    order: -1;
+  }
+
+  .pj-actions {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 20;
+    flex-direction: row;
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+    border-top: 1px solid $line;
+    background: #fff;
+
+    .pj-btn--gold {
+      flex: 1;
+    }
+  }
+}

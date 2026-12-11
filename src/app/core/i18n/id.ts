@@ -272,6 +272,7 @@ export const ID: Record<string, string> = {
   'New message alerts': 'Peringatan pesan baru',
   'Show an alert when someone sends you a message': 'Tampilkan peringatan saat ada yang mengirim pesan',
   'Message sound': 'Suara pesan',
+  'Sent': 'Terkirim',
   'Play a sound for incoming messages': 'Putar suara untuk pesan masuk',
   'Job recommendations': 'Rekomendasi lowongan',
   'Get alerts for jobs that match your profile': 'Dapatkan peringatan untuk lowongan yang cocok dengan profilmu',
@@ -401,4 +402,5 @@ export const ID: Record<string, string> = {
   'No applications yet.': 'Belum ada lamaran.',
   'Live insight': 'Data langsung',
   'Contact Sections': 'Kontak',
+  'Application sent': 'Lamaran terkirim',
 };

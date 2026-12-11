@@ -40,6 +40,7 @@ export class SkillsDialog {
   query = signal('');
   saving = signal(false);
   aiBusy = signal(false);
+  creating = signal(false);
   error = signal('');
 
   constructor() {
@@ -66,6 +67,31 @@ export class SkillsDialog {
     this.query$.next(value);
   }
 
+  /** Exact spelling of the query among the results, so "Tambah" is only offered for what is new. */
+  canCreate() {
+    const q = this.query().trim().toLowerCase();
+    return q.length > 0 && !this.results().some((r) => r.name.toLowerCase() === q) && !this.selected().some((s) => s.name.toLowerCase() === q);
+  }
+
+  /** A skill that is not in the list yet is added as a new one; it is checked by an admin later. */
+  create() {
+    const name = this.query().trim();
+    if (!name || this.creating() || !this.canCreate()) return;
+    this.creating.set(true);
+    this.error.set('');
+    this.catalog.addSkill(name).subscribe({
+      next: (skill) => {
+        this.creating.set(false);
+        this.add(skill);
+        this.search('');
+      },
+      error: (err: HttpErrorResponse) => {
+        this.creating.set(false);
+        this.error.set(err.error?.message ?? tr('Gagal menambah skill, coba lagi.'));
+      },
+    });
+  }
+
   add(skill: { id: number; name: string }) {
     if (this.has(skill.id)) return;
     if (this.selected().length >= MAX_SKILLS) {
@@ -82,6 +108,7 @@ export class SkillsDialog {
     event.preventDefault();
     const first = this.results()[0];
     if (first) this.add(first);
+    else this.create();
   }
 
   remove(skill: Skill) {

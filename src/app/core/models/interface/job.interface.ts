@@ -89,7 +89,21 @@ export interface JobStats {
   suite: boolean;
 }
 
+/** A skill of the job the caller has; `from` is the other skill it comes from. */
+export interface SkillHit {
+  skill: string;
+  from?: string;
+}
+
+/** The job's skills against the caller's. */
+export interface SkillMatch {
+  matched: SkillHit[];
+  partial: SkillHit[];
+  missing: string[];
+}
+
 export interface JobDetail extends JobListItem {
+  match?: SkillMatch;
   regionCode?: string;
   countryCode?: string;
   ageMin?: number;
@@ -212,6 +226,8 @@ export interface Applicant {
 
 /** GET /teams/{username}/dashboard */
 export interface TeamDashboard {
+  /** What the Members tab shows about each active member. */
+  memberFacts?: { userId: string; headline?: string; age?: number; years?: number; skills?: string }[];
   activeHiring: number;
   applied: number;
   members: number;
@@ -228,6 +244,7 @@ export interface MatchExplanation {
   /** The same sum with their skills as they are now. */
   current?: number;
   matched: string[];
+  partial: SkillHit[];
   missing: string[];
 }
 

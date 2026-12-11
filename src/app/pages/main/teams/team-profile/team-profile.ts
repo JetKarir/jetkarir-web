@@ -25,11 +25,12 @@ import { PostList } from '../../../../shared/reusables/post-list/post-list';
 import { InviteDialog } from './invite-dialog/invite-dialog';
 import { TEAM_ROLE_LABELS, TEAM_ROLE_OPTIONS } from '../team-roles';
 import { TEAM_SECTION_LABELS } from '../team-sections';
+import { Back } from '../../../../shared/directives/back';
 
 /** A team's page: header, About tab (about / awards / facilities) and the members panel. */
 @Component({
   selector: 'app-team-profile',
-  imports: [Skeleton, TPipe, RouterLink, ReactiveFormsModule, ToastModule, NgIcon, Modal, Select, TeamAvatar, InviteDialog, MainWidget, HiringGrid, PostList],
+  imports: [Back, Skeleton, TPipe, RouterLink, ReactiveFormsModule, ToastModule, NgIcon, Modal, Select, TeamAvatar, InviteDialog, MainWidget, HiringGrid, PostList],
   providers: [
     MessageService,
     provideIcons({ matArrowBackOutline, matApartmentOutline, matCheckOutline, matDeleteOutline, matCloseOutline, matPublicOutline, matLocationOnOutline, matMoreVertOutline, matPersonAddOutline, matWorkspacePremiumOutline, matSearchOutline }),
@@ -220,10 +221,6 @@ export class TeamProfilePage {
     if (c.type === 'email') return `mailto:${c.value}`;
     if (c.type === 'phone') return `tel:${c.value.replace(/[^+\d]/g, '')}`;
     return c.value.includes('://') ? c.value : `https://${c.value.replace(/^@/, '')}`;
-  }
-
-  back() {
-    this.router.navigate(['/teams']);
   }
 
   /** Runs one request with the busy flag, and shows the server's message when it fails. */

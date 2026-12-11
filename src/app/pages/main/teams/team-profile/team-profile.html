@@ -18,7 +18,7 @@
           @if (t_.coverUrl) {
             <img [src]="t_.coverUrl" alt="" />
           }
-          <button type="button" class="tp__float tp__float--left" [attr.aria-label]="'Back' | t" (click)="back()">
+          <button type="button" class="tp__float tp__float--left" [attr.aria-label]="'Back' | t" appBack="/teams">
             <ng-icon name="matArrowBackOutline" size="18px" />
           </button>
           @if (isMember()) {

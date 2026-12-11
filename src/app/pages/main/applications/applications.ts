@@ -10,7 +10,12 @@ import { ToastModule } from 'primeng/toast';
 import { tr } from '../../../core/i18n/i18n.service';
 import { Modal } from '../../../shared/reusables/modal/modal';
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Observable, catchError, filter, forkJoin, map, of, switchMap, take } from 'rxjs';
+import { AuthService } from '../../../core/services/auth/login/login-service';
+import { TeamService } from '../../../core/services/main/team/team.service';
+import { JobListItem } from '../../../core/models/interface/job.interface';
+import { jobState } from '../../../shared/reusables/hiring-grid/hiring-grid';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { JobService } from '../../../core/services/main/job/job.service';
 import { Application, ApplicationFeedback, ApplicationStatus } from '../../../core/models/interface/application.interface';
@@ -33,7 +38,10 @@ const STATUS_LABEL: Record<ApplicationStatus, string> = {
 };
 
 type Tab = 'applied' | 'progress' | 'offer' | 'rejected';
-type View = 'find' | Tab;
+type View = 'find' | 'hiring' | Tab;
+
+/** A job I run; applicants is empty until counted. */
+type Hired = JobListItem & { applicants?: number };
 
 const TAB_OF: Record<ApplicationStatus, Tab> = {
   APPLIED: 'applied',
@@ -63,7 +71,10 @@ export class ApplicationsPage {
   private toast = inject(MessageService);
   private chat = inject(ChatService);
   private router = inject(Router);
+  private auth = inject(AuthService);
+  private teams = inject(TeamService);
   tint = tint;
+  readonly stateOf = jobState;
   private document = inject(DOCUMENT);
   private destroyRef = inject(DestroyRef);
   uploading = signal(false);
@@ -77,7 +88,13 @@ export class ApplicationsPage {
     { key: 'progress', label: 'On Progress', icon: 'matScheduleOutline' },
     { key: 'offer', label: 'Offer', icon: 'matDescriptionOutline' },
     { key: 'rejected', label: 'Rejected', icon: 'matCancelOutline' },
+    { key: 'hiring', label: 'My Hiring', icon: 'matWorkOutline' },
   ];
+  /** My own postings and those of the teams I recruit for. */
+  hiring = signal<Hired[]>([]);
+  loadingHiring = signal(true);
+  /** "My Hiring" is only offered to someone who has hiring. */
+  menu = computed(() => this.tabs.filter((t) => t.key !== 'hiring' || this.hiring().length || this.tab() === 'hiring'));
   private params = toSignal(inject(ActivatedRoute).queryParamMap);
   /** The tab in the address. On a narrow screen the menu shows until one is picked. */
   picked = computed(() => this.tabs.find((t) => t.key === this.params()?.get('tab'))?.key);
@@ -136,6 +153,42 @@ export class ApplicationsPage {
       },
     });
     this.countOpen();
+    this.loadHiring();
+  }
+
+  private loadHiring() {
+    const jobs = (request: Observable<{ data?: JobListItem[] }>) => request.pipe(map((r) => r.data ?? []), catchError(() => of([])));
+    toObservable(this.auth.currentUser)
+      .pipe(
+        filter((user) => !!user?.username),
+        take(1),
+        switchMap((user) =>
+          this.teams.mine().pipe(
+            catchError(() => of([])),
+            switchMap((teams) => {
+              const run = teams.filter((t) => t.myStatus === 'ACTIVE' && (t.myRole === 'ADMIN' || t.myRole === 'RECRUITER'));
+              return forkJoin([jobs(this.jobService.profileJobs(user!.username)), ...run.map((t) => jobs(this.jobService.teamJobs(t.username)))]);
+            }),
+          ),
+        ),
+        takeUntilDestroyed(),
+      )
+      .subscribe((lists) => {
+        const byId = new Map(lists.flat().map((j) => [j.id, j]));
+        this.hiring.set([...byId.values()].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt)));
+        this.loadingHiring.set(false);
+        this.countApplicants();
+      });
+  }
+
+  /** The lists carry no applicant count, so it is asked for per job. */
+  private countApplicants() {
+    for (const job of this.hiring()) {
+      this.jobService.jobStats(job.id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (res) => this.hiring.update((list) => list.map((j) => (j.id === job.id ? { ...j, applicants: res.data.applied } : j))),
+        error: () => {},
+      });
+    }
   }
 
   countOpen() {
@@ -248,6 +301,7 @@ export class ApplicationsPage {
 
   count(tab: View) {
     if (tab === 'find') return this.open();
+    if (tab === 'hiring') return this.hiring().length;
     return this.applications().filter((a) => this.tabOf(a.status) === tab).length;
   }
 
@@ -266,11 +320,13 @@ export class ApplicationsPage {
   }
 
   steps(app: Application): { name: string; state: 'done' | 'now' | 'later' }[] {
+    // the steps are the job's own recruitment flow; sending the application is always the first
+    const sent = { name: 'Application sent', state: 'done' as const };
     if (app.stages?.length) {
-      return app.stages.map((s) => ({ name: s.name, state: s.status === 'COMPLETED' || s.status === 'SKIPPED' ? 'done' : s.status === 'STARTED' ? 'now' : 'later' }));
+      return [sent, ...app.stages.map((s) => ({ name: s.name, state: s.status === 'COMPLETED' || s.status === 'SKIPPED' ? ('done' as const) : s.status === 'STARTED' ? ('now' as const) : ('later' as const) }))];
     }
     const at = PATH.indexOf(app.status);
-    return PATH.map((status, i) => ({ name: STATUS_LABEL[status], state: i < at ? 'done' : i === at ? 'now' : 'later' }));
+    return [sent, ...PATH.map((status, i) => ({ name: STATUS_LABEL[status], state: i < at ? ('done' as const) : i === at ? ('now' as const) : ('later' as const) }))];
   }
 }
 

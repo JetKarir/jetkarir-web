@@ -1,14 +1,57 @@
 // one line of tabs: a recruitment flow can make many
+// the steps of a flow are many: they wrap onto a second line instead of scrolling
 .pm__tabs {
+  // one row that scrolls: the steps come from the job's own flow, so there can be many
   flex-wrap: nowrap;
+  gap: 1.25rem;
   overflow-x: auto;
-  scrollbar-width: thin; // a mouse needs something to drag
+  scrollbar-width: none;
 
-  button,
-  a {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  button {
     flex: none;
     white-space: nowrap;
   }
+}
+
+.pm__links {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+
+  a {
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    color: #021541;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      background: #eff4ff;
+    }
+  }
+}
+
+.pm__state[data-state='Active'] {
+  background: #ecf9f1;
+  color: #17653a;
+}
+
+.pm__state[data-state='Draft'],
+.pm__state[data-state='Closed'] {
+  background: #f2f4f8;
+  color: #596171;
+}
+
+button.pm__back {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }
 
 .jm-card {

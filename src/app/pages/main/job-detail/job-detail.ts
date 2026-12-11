@@ -1,11 +1,15 @@
 import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { DatePipe } from '@angular/common';
-import { map, switchMap, tap, catchError, of } from 'rxjs';
+import { DatePipe, isPlatformBrowser } from '@angular/common';
+import { map, switchMap, tap, catchError, filter, of } from 'rxjs';
+import { PublicJobService } from '../../../core/services/main/landing/public-job.service';
+import { CatalogService } from '../../../core/services/main/catalog/catalog.service';
+import { ProfileService } from '../../../core/services/main/profile/profile.service';
+import { isJobId } from '../../../core/utils/job-ref';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -20,11 +24,12 @@ import { JobDetail } from '../../../core/models/interface/job.interface';
 import { formatSalary, locationLabel } from '../../../core/utils/job-format';
 import { Modal } from '../../../shared/reusables/modal/modal';
 import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
+import { Back } from '../../../shared/directives/back';
 
 /** A job's page: the full description, save it, and apply. */
 @Component({
   selector: 'app-job-detail',
-  imports: [Skeleton, TPipe, RouterLink, DatePipe, ToastModule, NgIcon, MainWidget, Modal, FormsModule],
+  imports: [Back, Skeleton, TPipe, RouterLink, DatePipe, ToastModule, NgIcon, MainWidget, Modal, FormsModule],
   providers: [MessageService, provideIcons({ matArrowBackOutline, matBookmarkOutline, matBookmarkFillOutline, matLocationOnOutline })],
   templateUrl: './job-detail.html',
   styleUrl: './job-detail.scss',
@@ -36,6 +41,11 @@ export class JobDetailPage {
   private toast = inject(MessageService);
   private destroyRef = inject(DestroyRef);
   private router = inject(Router);
+  private publicJobs = inject(PublicJobService);
+  private catalog = inject(CatalogService);
+  private profile = inject(ProfileService);
+  adding = signal<string | null>(null);
+  private browser = isPlatformBrowser(inject(PLATFORM_ID));
 
   job = signal<JobDetail | null>(null);
   loading = signal(true);
@@ -57,12 +67,16 @@ export class JobDetailPage {
     inject(ActivatedRoute)
       .paramMap.pipe(
         map((p) => p.get('id') ?? ''),
+        // the server has no session to read the job with; it only sends the skeleton
+        filter(() => this.browser),
         tap(() => {
           this.loading.set(true);
           this.notFound.set(false);
         }),
         switchMap((id) =>
-          this.jobService.getJobDetail(id).pipe(
+          // a shared link carries the slug of the public page instead of the id
+          (isJobId(id) ? of(id) : this.publicJobs.get(id).pipe(map((j) => j.id))).pipe(
+            switchMap((jobId) => this.jobService.getJobDetail(jobId)),
             map((res) => res.data),
             catchError((err: HttpErrorResponse) => {
               this.notFound.set(err.status === 404 || err.status === 400);
@@ -77,6 +91,39 @@ export class JobDetailPage {
         this.loading.set(false);
         // coming back from the payment page: ask how the payment ended
         if (job?.ad?.status === 'PENDING') this.checkPayment();
+      });
+  }
+
+  /** Puts a skill the job asks for on the profile, then reads the job again for the new match. */
+  addToProfile(name: string) {
+    const job = this.job();
+    if (!job || this.adding()) return;
+    this.adding.set(name);
+    this.catalog
+      .addSkill(name)
+      .pipe(
+        switchMap((skill) =>
+          this.profile.getMine().pipe(
+            switchMap((me) =>
+              me.skills.some((s) => s.skillId === skill.id)
+                ? of(null)
+                : this.profile.saveSkills([...me.skills, { skillId: skill.id, name: skill.name }]),
+            ),
+          ),
+        ),
+        switchMap(() => this.jobService.getJobDetail(job.id)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (res) => {
+          this.job.set(res.data);
+          this.adding.set(null);
+          this.toast.add({ severity: 'success', summary: tr('Added to your profile') });
+        },
+        error: (err: HttpErrorResponse) => {
+          this.adding.set(null);
+          this.fail(err);
+        },
       });
   }
 

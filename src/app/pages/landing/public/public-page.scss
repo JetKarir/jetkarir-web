@@ -1,0 +1,129 @@
+$navy: #102347;
+$gold: #f9c80e;
+$muted: #475569;
+$line: #e2e8f0;
+
+:host {
+  display: block;
+  color: $navy;
+}
+
+h1, h2, h3, p, ul { margin: 0; }
+
+.pp {
+  box-sizing: border-box;
+  max-width: 62rem;
+  min-height: 60vh;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.pp-card {
+  box-sizing: border-box;
+  margin-top: 1rem;
+  padding: 1.5rem;
+  border: 1px solid $line;
+  border-radius: 16px;
+  background: #fff;
+
+  h2 { margin-bottom: .75rem; font-size: 1.1rem; }
+}
+
+.pp-cover {
+  height: 11rem;
+  border-radius: 16px;
+  background: linear-gradient(135deg, $navy, #274472) center / cover;
+}
+
+.pp-head {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  margin: -2.75rem 1.5rem 0;
+  position: relative;
+
+  h1 { font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.25; }
+}
+
+.pp-avatar {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: $navy;
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 700;
+  object-fit: cover;
+}
+
+.pp-avatar--square { border-radius: 18px; }
+
+.pp-sub { margin-top: .25rem; color: $muted; }
+
+.pp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-top: .75rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: .25rem .7rem;
+    border: 1px solid $line;
+    border-radius: 999px;
+    background: #f8fafc;
+    font-size: .85rem;
+  }
+}
+
+.pp-text { white-space: pre-line; line-height: 1.65; }
+
+.pp-item {
+  padding: .75rem 0;
+  border-top: 1px solid $line;
+
+  &:first-of-type { border-top: 0; padding-top: 0; }
+  strong { display: block; }
+  span { color: $muted; font-size: .9rem; }
+  p { margin-top: .35rem; white-space: pre-line; line-height: 1.55; }
+}
+
+.pp-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding: 1rem 1.5rem;
+  border-radius: 16px;
+  background: $navy;
+  color: #fff;
+
+  a {
+    padding: .6rem 1.1rem;
+    border-radius: 10px;
+    background: $gold;
+    color: $navy;
+    font-weight: 700;
+    text-decoration: none;
+  }
+}
+
+.pp-gallery {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  margin-top: 1rem;
+
+  img { width: 100%; border-radius: 12px; object-fit: cover; }
+}
+
+.pp-note { margin-top: 1rem; color: $muted; }
+.pp-empty { padding: 4rem 1rem; text-align: center; color: $muted; }
+a { color: inherit; }

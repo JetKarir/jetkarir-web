@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { matAddOutline, matBookOutline, matApartmentOutline, matEditOutline, matPublicOutline, matLocationOnOutline, matPersonOutline, matDownloadOutline, matMoreVertOutline } from '@ng-icons/material-symbols/outline';
+import { matBookOutline, matApartmentOutline, matPublicOutline, matLocationOnOutline, matPersonOutline, matDownloadOutline, matMoreVertOutline } from '@ng-icons/material-symbols/outline';
 import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
 import { HiringList } from '../../../shared/reusables/hiring-list/hiring-list';
 import { PostList } from '../../../shared/reusables/post-list/post-list';
@@ -15,7 +15,7 @@ import { JobService } from '../../../core/services/main/job/job.service';
 import { PostService } from '../../../core/services/main/post/post.service';
 import { ChatService } from '../../../core/services/main/chat/chat.service';
 import { ProfileService } from '../../../core/services/main/profile/profile.service';
-import { MyProfile, PublicProfile, SectionKey, SectionPreference } from '../../../core/models/interface/profile.interface';
+import { MyProfile, PublicProfile, SectionKey } from '../../../core/models/interface/profile.interface';
 import {
   EMPLOYMENT_TYPES,
   LANGUAGE_LEVELS,
@@ -24,7 +24,6 @@ import {
   formatPeriod,
 } from '../../../shared/utils/profile-format';
 import { AboutDialog } from './dialogs/about-dialog/about-dialog';
-import { AddSectionDialog } from './dialogs/add-section-dialog/add-section-dialog';
 import { SectionListDialog } from './dialogs/section-list-dialog/section-list-dialog';
 import { SkillsDialog } from './dialogs/skills-dialog/skills-dialog';
 import { ResumeDialog } from './dialogs/resume-dialog/resume-dialog';
@@ -37,7 +36,7 @@ import {
   SectionConfig,
 } from './section-configs';
 
-type DialogKey = SectionKey | 'add-section' | 'contacts' | 'resume';
+type DialogKey = SectionKey | 'contacts' | 'resume';
 
 const LIST_CONFIGS: Record<string, SectionConfig> = {
   experiences: EXPERIENCE_CONFIG,
@@ -57,13 +56,12 @@ const LIST_CONFIGS: Record<string, SectionConfig> = {
     PostList,
     HiringList,
     AboutDialog,
-    AddSectionDialog,
     SectionListDialog,
     SkillsDialog,
     ResumeDialog,
   ],
   providers: [
-    provideIcons({ matMoreVertOutline, matAddOutline, matBookOutline, matApartmentOutline, matEditOutline, matPublicOutline, matLocationOnOutline, matPersonOutline, matDownloadOutline }),
+    provideIcons({ matMoreVertOutline, matBookOutline, matApartmentOutline, matPublicOutline, matLocationOnOutline, matPersonOutline, matDownloadOutline }),
   ],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
@@ -91,8 +89,6 @@ export class ProfilePage {
   notFound = signal(false);
   activeTab = signal<'about' | 'posting' | 'hiring'>('about');
   dialog = signal<DialogKey | null>(null);
-  /** Every section with its visibility; the public profile lists only the visible ones. */
-  allSections = signal<SectionPreference[]>([]);
   followBusy = signal(false);
   messageBusy = signal(false);
   private chat = inject(ChatService);
@@ -174,13 +170,6 @@ export class ProfilePage {
     if (!key || !this.isOwner()) return;
     this.dialog.set(key);
     this.router.navigate([], { queryParams: { edit: null }, queryParamsHandling: 'merge', replaceUrl: true });
-  }
-
-  openAddSection() {
-    this.profileService.getMine().subscribe((mine) => {
-      this.allSections.set(mine.sections);
-      this.dialog.set('add-section');
-    });
   }
 
   reload() {

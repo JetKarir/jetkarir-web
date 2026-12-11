@@ -83,3 +83,21 @@
     color: var(--jk-color-primary);
   }
 }
+
+.skills__create {
+  display: block;
+  margin-top: 0.4rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px dashed #cfd6e2;
+  border-radius: 10px;
+  background: none;
+  color: #021541;
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    border-color: #021541;
+    background: #f5f7fc;
+  }
+}

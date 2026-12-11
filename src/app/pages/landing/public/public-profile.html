@@ -1,0 +1,102 @@
+<main class="pp">
+  @if (loading()) {
+    <app-skeleton />
+  } @else if (person(); as p) {
+    <div class="pp-cover" [style.background-image]="p.coverUrl ? 'url(' + p.coverUrl + ')' : null"></div>
+    <header class="pp-head">
+      @if (p.avatarUrl) {
+        <img class="pp-avatar" [src]="p.avatarUrl" [alt]="p.fullName" width="88" height="88" />
+      } @else {
+        <span class="pp-avatar">{{ p.fullName.charAt(0) }}</span>
+      }
+      <div>
+        <h1>{{ p.fullName }}</h1>
+        @if (p.headline) {
+          <p class="pp-sub">{{ p.headline }}</p>
+        }
+      </div>
+    </header>
+    <ul class="pp-chips">
+      @if (where()) {
+        <li>{{ where() }}</li>
+      }
+      <li>{{ p.followersCount }} pengikut</li>
+    </ul>
+
+    <aside class="pp-cta">
+      <span>Masuk untuk mengikuti {{ p.fullName }} atau mengirim pesan.</span>
+      <a routerLink="/login" [queryParams]="returnTo()">Masuk</a>
+    </aside>
+
+    @if (full()) {
+      @if (p.summary && show_('about')) {
+        <section class="pp-card"><h2>Tentang</h2><p class="pp-text">{{ p.summary }}</p></section>
+      }
+      @if (p.experiences.length) {
+        <section class="pp-card">
+          <h2>Pengalaman</h2>
+          @for (e of p.experiences; track $index) {
+            <div class="pp-item">
+              <strong>{{ e.position }}</strong>
+              <span>{{ e.companyName }}@if (e.location) { · {{ e.location }}}</span>
+              <span> · {{ e.startDate | date: 'MMM y' }} – {{ e.isCurrent ? 'sekarang' : (e.endDate | date: 'MMM y') }}</span>
+              @if (e.description) { <p>{{ e.description }}</p> }
+            </div>
+          }
+        </section>
+      }
+      @if (p.educations.length) {
+        <section class="pp-card">
+          <h2>Pendidikan</h2>
+          @for (e of p.educations; track $index) {
+            <div class="pp-item">
+              <strong>{{ e.institution }}</strong>
+              <span>{{ e.degree }}@if (e.fieldOfStudy) { · {{ e.fieldOfStudy }}}</span>
+            </div>
+          }
+        </section>
+      }
+      @if (p.skills.length) {
+        <section class="pp-card">
+          <h2>Skill</h2>
+          <ul class="pp-chips">
+            @for (s of p.skills; track $index) { <li>{{ s.customName || s.name }}</li> }
+          </ul>
+        </section>
+      }
+      @if (p.projects.length) {
+        <section class="pp-card">
+          <h2>Proyek</h2>
+          @for (e of p.projects; track $index) {
+            <div class="pp-item">
+              <strong>{{ e.title }}</strong>
+              @if (e.role) { <span>{{ e.role }}</span> }
+              @if (e.description) { <p>{{ e.description }}</p> }
+            </div>
+          }
+        </section>
+      }
+      @if (p.certifications.length) {
+        <section class="pp-card">
+          <h2>Sertifikasi</h2>
+          @for (e of p.certifications; track $index) {
+            <div class="pp-item"><strong>{{ e.name }}</strong>@if (e.issuer) { <span>{{ e.issuer }}</span> }</div>
+          }
+        </section>
+      }
+    } @else {
+      <p class="pp-note">{{ p.fullName }} hanya menampilkan sebagian profilnya. Masuk untuk melihat lebih banyak jika diizinkan.</p>
+    }
+  } @else {
+    <div class="pp-empty">
+      @if (failed() === 'missing') {
+        <h1>Profil tidak ditemukan</h1>
+        <p>Profil ini tidak ada atau tidak ditampilkan untuk umum.</p>
+      } @else {
+        <h1>Profil belum bisa dimuat</h1>
+        <p>Coba lagi sebentar lagi.</p>
+      }
+      <p><a routerLink="/">Kembali ke beranda</a></p>
+    </div>
+  }
+</main>

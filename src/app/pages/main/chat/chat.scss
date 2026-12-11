@@ -175,7 +175,90 @@
   scrollbar-width: thin;
 }
 
+// a short conversation sits at the bottom, next to the input
+.chat__messages > :first-child {
+  margin-top: auto;
+}
+
+.chat__mini {
+  align-self: flex-start;
+  flex-shrink: 0;
+  width: 2.2rem;
+
+  img,
+  span {
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    object-fit: cover;
+    font-size: 0.625rem;
+    font-weight: 700;
+  }
+}
+
+// line up with the bubble, past the avatar
+.chat__msg-group:not(.chat__msg-group--mine) > .chat__msg-time,
+.chat__msg-group:not(.chat__msg-group--mine) > .chat__msg-sender {
+  margin-left: 2.7rem;
+}
+
+.chat__tick {
+  vertical-align: -2px;
+
+  &--read {
+    color: #1d6fe8;
+  }
+}
+
+.chat__typing {
+  display: flex;
+  gap: 0.25rem;
+  padding-block: 0.75rem;
+
+  i {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: #697086;
+    animation: chat-dot 1.2s infinite ease-in-out;
+  }
+
+  i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+}
+
+@keyframes chat-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.chat__day {
+  align-self: center;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  background: #f1f4fa;
+  color: #697086;
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
 .chat__msg-group {
+  animation: chat-in 0.22s ease-out both;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -186,6 +269,18 @@
   &--mine {
     align-items: flex-end;
     align-self: flex-end;
+  }
+
+  &--follow {
+    margin-top: -0.5rem;
+  }
+
+  &--follow .chat__bubble {
+    border-radius: 14px;
+  }
+
+  &--sent {
+    animation: none;
   }
 
   &--pending .chat__bubble {
@@ -201,13 +296,13 @@
 }
 
 .chat__bubble {
-  padding: 0.625rem;
-  border-radius: 12px;
-  border-top-left-radius: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 14px;
+  border-top-left-radius: 4px;
   background: #dce9ff;
-  color: #45464f;
-  font-size: 0.75rem;
-  line-height: 1rem;
+  color: #26324a;
+  font-size: 0.8125rem;
+  line-height: 1.2rem;
   min-width: 0;
   overflow-wrap: anywhere;
 
@@ -216,11 +311,18 @@
   }
 
   &--mine {
-    border-top-left-radius: 12px;
-    border-top-right-radius: 0;
+    border-top-left-radius: 14px;
+    border-top-right-radius: 4px;
     background: #021541;
     color: #fff;
   }
+}
+
+.chat__bubble.chat__bubble--emoji {
+  padding: 0;
+  background: transparent;
+  font-size: 2rem;
+  line-height: 2.5rem;
 }
 
 .chat__msg-time {
@@ -325,8 +427,31 @@
   }
 }
 
+// sits at the bottom, where the newest messages will appear
+.chat__skeleton {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  min-height: 0;
+  overflow: hidden;
+  // a quick load finishes before this shows, so it does not blink
+  animation: chat-fade 0.2s ease 0.15s both;
+}
+
 .chat__skeleton-mine {
   align-self: flex-end;
+}
+
+.chat__skeleton-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.chat__skeleton-input {
+  flex: 1;
 }
 
 .chat__empty {
@@ -576,6 +701,14 @@ app-chat-attachment + span {
     display: none;
   }
 
+  // the inbox fills the screen, not only as far as its list goes
+  .chat:not(.chat--open) app-main-contacts {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+  }
+
   .chat:not(.chat--open) ::ng-deep .main-contacts {
     display: flex;
     flex-direction: column;
@@ -678,5 +811,39 @@ app-chat-attachment + span {
     &:hover {
       background: #eff4ff;
     }
+  }
+}
+
+@keyframes chat-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes chat-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+// on a phone the conversation takes the place of the list: slide it in
+@media (max-width: 1279px) {
+  .chat--open .chat__feed {
+    animation: chat-slide 0.22s ease-out;
+  }
+}
+
+@keyframes chat-slide {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat__msg-group,
+  .chat--open .chat__feed {
+    animation: none;
   }
 }

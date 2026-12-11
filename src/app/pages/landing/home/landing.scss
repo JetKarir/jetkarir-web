@@ -496,9 +496,10 @@ section[id] {
     font-weight: 700;
   }
 
-  button {
+  &__title {
     display: block;
     margin-top: 0.75rem;
+    text-decoration: none;
     padding: 0;
     border: 0;
     background: none;
@@ -765,23 +766,6 @@ section[id] {
   }
 }
 
-.ld-modal__text {
-  white-space: pre-line;
-}
-
-.ld-modal__skills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-
-  span {
-    padding: 0.35rem 0.75rem;
-    border-radius: 8px;
-    background: #f1f5f9;
-    font-size: 0.8rem;
-  }
-}
-
 // ---- the notes around the sample card
 
 .ld-demo {
@@ -926,3 +910,163 @@ section[id] {
     }
   }
 }
+
+// ---- depth and movement
+
+h1 .ld-pill {
+  display: flex;
+  width: fit-content;
+  margin-bottom: 1.5rem;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  box-shadow: 0 4px 14px rgba(16, 35, 71, 0.06);
+}
+
+.ld-hero h1 {
+  margin-top: 0;
+}
+
+.ld-hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(40rem 30rem at 85% 10%, rgba($gold, 0.2), transparent 70%),
+    radial-gradient(45rem 35rem at 5% 90%, rgba(#3b82f6, 0.16), transparent 70%),
+    #f5f7fc;
+
+  // a dotted paper that fades out towards the bottom
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba($navy, 0.13) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(#000, transparent 85%);
+    pointer-events: none;
+  }
+
+  &__grid {
+    position: relative;
+  }
+}
+
+.ld-btn {
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(16, 35, 71, 0.14);
+  }
+
+  &--gold:hover:not(:disabled) {
+    box-shadow: 0 10px 24px rgba($gold, 0.45);
+  }
+}
+
+.ld-card {
+  transition:
+    transform 0.25s,
+    box-shadow 0.25s,
+    border-color 0.25s;
+
+  &:hover {
+    transform: translateY(-4px);
+    border-color: #c7d2e8;
+    box-shadow: 0 18px 40px rgba(16, 35, 71, 0.1);
+  }
+}
+
+.ld-features {
+  background:
+    radial-gradient(35rem 25rem at 100% 0, rgba(#3b82f6, 0.1), transparent 70%),
+    #f8f9fc;
+
+  // the two AI cards stand out
+  .ld-card:first-child {
+    border-color: $navy;
+    background: linear-gradient(145deg, #1b3566, $navy);
+
+    h3,
+    > a {
+      color: #fff;
+    }
+
+    p {
+      color: #cbd5e1;
+    }
+
+    .ld-tile {
+      background: rgba(255, 255, 255, 0.12);
+      color: $gold;
+    }
+  }
+
+  .ld-card:nth-child(4) {
+    border-color: #f5dd85;
+    background: linear-gradient(145deg, #fff7d6, #fff);
+  }
+}
+
+.ld-role__art {
+  width: 100%;
+  height: 15rem;
+  margin-bottom: 1.5rem;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.ld-steps,
+.ld-news {
+  background:
+    radial-gradient(30rem 20rem at 90% 0, rgba($gold, 0.18), transparent 70%),
+    radial-gradient(30rem 20rem at 0 100%, rgba(#3b82f6, 0.25), transparent 70%),
+    $navy;
+}
+
+@keyframes ld-rise {
+  from {
+    opacity: 0;
+    translate: 0 28px;
+  }
+}
+
+@keyframes ld-float {
+  50% {
+    translate: 0 -9px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ld-hero__grid > * {
+    animation: ld-rise 0.7s ease-out both;
+  }
+
+  .ld-hero__grid > :nth-child(2) {
+    animation-delay: 0.15s;
+  }
+
+  .ld-demo__note {
+    animation: ld-float 5s ease-in-out infinite;
+
+    &--both {
+      animation-delay: -2.5s;
+    }
+  }
+
+  // sections rise into view while scrolling; without support they are simply there
+  @supports (animation-timeline: view()) {
+    .ld-head,
+    .ld-grid > *,
+    .ld-role,
+    .ld-steps,
+    .ld-faqs details {
+      animation: ld-rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+

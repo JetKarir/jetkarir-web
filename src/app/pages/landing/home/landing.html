@@ -2,9 +2,11 @@
   <section class="ld-hero">
     <div class="ld-wrap ld-hero__grid">
       <div>
-        <p class="ld-pill"><i></i>{{ 'LANGKAH BARU, PELUANG TANPA BATAS' | t }}</p>
-        <h1>{{ 'Karier impian.' | t }}<br />{{ 'Talenta terbaik.' | t }}<br /><span>{{ 'Satu tempat.' | t }}</span></h1>
-        <p class="ld-hero__lead">{{ 'Swipe lowongan, lamar otomatis dengan AI, pantau setiap tahap rekrutmen, dan bangun tim — semua dari satu akun tanpa perlu ganti platform.' | t }}</p>
+        <h1>
+          <small class="ld-pill"><i></i>{{ 'Lowongan kerja & rekrutmen berbasis AI' | t }}</small>
+          {{ 'Karier impian.' | t }}<br />{{ 'Talenta terbaik.' | t }}<br /><span>{{ 'Satu tempat.' | t }}</span>
+        </h1>
+        <p class="ld-hero__lead">{{ 'Cari lowongan kerja terbaru, lamar otomatis dengan AI, pantau setiap tahap rekrutmen, dan bangun tim — semua dari satu akun.' | t }}</p>
         <div class="ld-hero__actions">
           <a class="ld-btn ld-btn--gold" routerLink="/register">{{ 'Temukan Peluang Saya' | t }} <ng-icon name="matArrowForwardOutline" size="16px" /></a>
           <a class="ld-btn" routerLink="/register"><ng-icon name="matWorkOutline" size="16px" /> {{ 'Saya Ingin Merekrut' | t }}</a>
@@ -48,6 +50,36 @@
     </div>
   </section>
 
+  @if (jobs().length) {
+    <section class="ld-wrap ld-section" id="peluang">
+      <header class="ld-head ld-head--split">
+        <div>
+          <p class="ld-eyebrow">{{ 'LANGKAH BESARMU DIMULAI DI SINI' | t }}</p>
+          <h2>{{ 'Lowongan kerja terbaru.' | t }}</h2>
+        </div>
+        <a class="ld-more" routerLink="/lowongan">{{ 'Lihat semua lowongan' | t }} <ng-icon name="matArrowForwardOutline" size="16px" /></a>
+      </header>
+      <div class="ld-grid ld-grid--4">
+        @for (job of jobs(); track job.id) {
+          <article class="ld-card ld-job">
+            @if (job.logoUrl) {
+              <img [src]="job.logoUrl" alt="" />
+            } @else {
+              <span class="ld-job__logo" [style.background]="tint(job.companyName).background" [style.color]="tint(job.companyName).color">{{ job.companyName.charAt(0) }}</span>
+            }
+            <a class="ld-job__save" routerLink="/login" [queryParams]="{ returnUrl: '/jobs/' + job.slug }" [attr.aria-label]="'Masuk untuk menyimpan' | t" [title]="'Masuk untuk menyimpan' | t"><ng-icon name="matBookmarkOutline" size="18px" /></a>
+            <a class="ld-job__title" [routerLink]="['/jobs', job.slug]">{{ job.title }}</a>
+            <p>{{ job.companyName }}</p>
+            <small><ng-icon name="matLocationOnOutline" size="14px" />{{ job.city || job.workMode }} <em>{{ job.employmentType }}</em></small>
+            @if (salary(job.salaryMin, job.salaryMax); as pay) {
+              <strong>{{ pay }}</strong>
+            }
+          </article>
+        }
+      </div>
+    </section>
+  }
+
   <section class="ld-features" id="fitur">
     <div class="ld-wrap">
       <header class="ld-head ld-head--split">
@@ -72,6 +104,7 @@
 
   <section class="ld-wrap ld-section ld-roles">
     <div class="ld-role">
+      <img class="ld-role__art" src="/images/foto_landing_hero.jpg" width="512" height="343" loading="lazy" [alt]="'Ilustrasi pelamar bersalaman dengan asisten AI' | t" />
       <p class="ld-eyebrow">{{ 'UNTUK PELAMAR KERJA' | t }}</p>
       <h2>{{ 'Temukan, lamar & pantau kariermu.' | t }}</h2>
       <p>{{ 'JetKarir bukan sekadar papan lowongan. Ini platform karier lengkap dengan AI yang bekerja untukmu.' | t }}</p>
@@ -83,6 +116,7 @@
       <a class="ld-btn ld-btn--gold" routerLink="/register">{{ 'Daftar gratis sekarang' | t }} <ng-icon name="matArrowForwardOutline" size="16px" /></a>
     </div>
     <div class="ld-role ld-role--dark">
+      <img class="ld-role__art" src="/images/foto_landing_cta.jpg" width="512" height="343" loading="lazy" [alt]="'Ilustrasi tim rekrutmen bekerja bersama' | t" />
       <p class="ld-eyebrow">{{ 'UNTUK PERUSAHAAN & REKRUTER' | t }}</p>
       <h2>{{ 'Rekrut lebih cepat, lebih cerdas.' | t }}</h2>
       <p>{{ 'Pipeline rekrutmen penuh dari posting lowongan hingga offering — tanpa ganti platform.' | t }}</p>
@@ -94,36 +128,6 @@
       <a class="ld-btn ld-btn--gold" routerLink="/register">{{ 'Lihat fitur rekrutmen' | t }} <ng-icon name="matArrowForwardOutline" size="16px" /></a>
     </div>
   </section>
-
-  @if (jobs().length) {
-    <section class="ld-wrap ld-section" id="peluang">
-      <header class="ld-head ld-head--split">
-        <div>
-          <p class="ld-eyebrow">{{ 'LANGKAH BESARMU DIMULAI DI SINI' | t }}</p>
-          <h2>{{ 'Peluang pilihan untukmu.' | t }}</h2>
-        </div>
-        <a class="ld-more" routerLink="/register">{{ 'Lihat semua lowongan' | t }} <ng-icon name="matArrowForwardOutline" size="16px" /></a>
-      </header>
-      <div class="ld-grid ld-grid--4">
-        @for (job of jobs(); track job.id) {
-          <article class="ld-card ld-job">
-            @if (job.logoUrl) {
-              <img [src]="job.logoUrl" alt="" />
-            } @else {
-              <span class="ld-job__logo" [style.background]="tint(job.companyName).background" [style.color]="tint(job.companyName).color">{{ job.companyName.charAt(0) }}</span>
-            }
-            <a class="ld-job__save" routerLink="/login" [attr.aria-label]="'Masuk untuk menyimpan' | t" [title]="'Masuk untuk menyimpan' | t"><ng-icon name="matBookmarkOutline" size="18px" /></a>
-            <button type="button" (click)="shown.set(job)">{{ job.title }}</button>
-            <p>{{ job.companyName }}</p>
-            <small><ng-icon name="matLocationOnOutline" size="14px" />{{ job.city || job.workMode }} <em>{{ job.employmentType }}</em></small>
-            @if (salary(job.salaryMin, job.salaryMax); as pay) {
-              <strong>{{ pay }}</strong>
-            }
-          </article>
-        }
-      </div>
-    </section>
-  }
 
   <section class="ld-wrap ld-section" id="cara">
     <div class="ld-steps">
@@ -204,23 +208,3 @@
     </div>
   </section>
 </main>
-
-@if (shown(); as job) {
-  <app-modal [title]="job.title" [subtitle]="job.companyName" width="520px" (closed)="shown.set(null)">
-    <p>{{ job.city || job.workMode }} · {{ job.workMode }} · {{ job.employmentType }}</p>
-    @if (salary(job.salaryMin, job.salaryMax); as pay) {
-      <p><strong>{{ pay }}</strong></p>
-    }
-    <p class="ld-modal__text">{{ job.description }}</p>
-    @if (job.skills.length) {
-      <p class="ld-modal__skills">
-        @for (skill of job.skills; track skill) {
-          <span>{{ skill }}</span>
-        }
-      </p>
-    }
-    <div modal-footer>
-      <a class="ld-btn ld-btn--gold" routerLink="/login" (click)="shown.set(null)">{{ 'Masuk untuk melamar' | t }}</a>
-    </div>
-  </app-modal>
-}

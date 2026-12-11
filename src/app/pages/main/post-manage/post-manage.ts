@@ -16,11 +16,12 @@ import { InsightCard } from '../../../shared/reusables/insight/insight';
 import { postInsights } from '../../../shared/utils/insights';
 import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
 import { postState } from '../../../shared/reusables/post-status-card/post-status-card';
+import { Back } from '../../../shared/directives/back';
 
 /** How one of my posts is doing (/posts/:id/manage). */
 @Component({
   selector: 'app-post-manage',
-  imports: [Skeleton, RouterLink, NgIcon, TPipe, ToastModule, MainWidget, InsightCard],
+  imports: [Back, Skeleton, RouterLink, NgIcon, TPipe, ToastModule, MainWidget, InsightCard],
   providers: [MessageService, provideIcons({ matArrowBackOutline, matSearchOutline })],
   templateUrl: './post-manage.html',
   styleUrls: ['../../../shared/styles/edit-page.scss', './post-manage.scss'],

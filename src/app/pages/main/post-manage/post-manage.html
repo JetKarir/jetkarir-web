@@ -14,7 +14,7 @@
         @let s = stats()!;
         <header class="pm__head">
           <div class="pm__title">
-            <a class="pm__back" [routerLink]="['/@' + p.author.username]" [attr.aria-label]="'Back' | t"><ng-icon name="matArrowBackOutline" size="18px" /></a>
+            <a class="pm__back" [appBack]="'/@' + p.author.username" [attr.aria-label]="'Back' | t"><ng-icon name="matArrowBackOutline" size="18px" /></a>
             <div>
               <small>{{ 'Manage Posting' | t }}</small>
               <h1>{{ p.title }}</h1>

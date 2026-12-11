@@ -1,6 +1,6 @@
 import { Skeleton } from '../../../../shared/reusables/skeleton/skeleton';
 import { Component, DestroyRef, OnDestroy, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -25,6 +25,7 @@ import { TeamAvatar } from '../../../../shared/reusables/team-avatar/team-avatar
 import { contactGroup, contactValues, padContacts } from '../../../../shared/utils/contacts';
 import { DEFAULT_TEAM_SECTIONS, TEAM_SECTION_DIALOGS, TEAM_SECTION_LABELS, TEAM_SECTION_META } from '../team-sections';
 import { TextDialog } from './text-dialog/text-dialog';
+import { Back } from '../../../../shared/directives/back';
 
 const USERNAME = /^[a-z0-9._]{3,30}$/;
 const MAX_IMAGE = 2 * 1024 * 1024;
@@ -44,8 +45,8 @@ const words = (text: string) => text.split(',').map((w) => w.trim()).filter(Bool
 /** Create Team (/teams/new) and Edit Team (/teams/:username/edit): the same form. */
 @Component({
   selector: 'app-team-form',
-  imports: [Skeleton, 
-    TPipe, ReactiveFormsModule, RouterLink, ToastModule, NgIcon, MainWidget, Select, TeamAvatar,
+  imports: [Back, Skeleton, 
+    TPipe, ReactiveFormsModule, ToastModule, NgIcon, MainWidget, Select, TeamAvatar,
     ContactsEditor, SectionsOrder, AddSectionDialog, TextDialog,
   ],
   providers: [MessageService, provideIcons({ matArrowBackOutline, matUploadOutline, matCheckOutline, matDeleteOutline })],

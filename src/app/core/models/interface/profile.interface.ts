@@ -1,3 +1,4 @@
+import type { ProfileVisibility } from './settings.interface';
 export type ContactType = 'email' | 'phone' | 'social';
 
 export interface Contact {
@@ -141,6 +142,8 @@ export interface PublicProfile extends ProfileSections {
   isOwner: boolean;
   isFollowing: boolean;
   followsMe: boolean;
+  /** Who may see this profile; search engines get PUBLIC ones only. */
+  visibility?: ProfileVisibility;
 }
 
 /** PATCH /me/profile: only the fields that are sent change; '' clears a text field. */

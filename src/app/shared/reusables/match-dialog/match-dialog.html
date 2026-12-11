@@ -39,6 +39,14 @@
           }
         </ul>
       }
+      @if (d.partial.length) {
+        <h3>{{ 'Something alike on their profile' | t }}</h3>
+        <ul class="match__skills">
+          @for (hit of d.partial; track $index) {
+            <li>{{ hit.skill }} <small>({{ hit.from }})</small></li>
+          }
+        </ul>
+      }
       @if (d.missing.length) {
         <h3>{{ 'Not on their profile' | t }}</h3>
         <ul class="match__skills">

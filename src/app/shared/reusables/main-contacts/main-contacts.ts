@@ -16,6 +16,8 @@ export interface ChatContact {
   isGroup?: boolean;
   /** What the chat is about (the job), also searched. */
   about?: string;
+  /** Shown under the name, to tell apart chats with the same people. */
+  subtitle?: string;
   unread?: number;
   /** A message request waiting to be accepted. */
   request?: boolean;

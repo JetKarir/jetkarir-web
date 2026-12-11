@@ -8,6 +8,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Observable, switchMap } from 'rxjs';
 import { AccountService } from '../../../core/services/main/settings/account.service';
@@ -15,7 +16,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { matSendOutline, matAttachFileOutline, matMicOutline, matVideocamOutline, matCallOutline, matMoreHorizOutline, matArrowBackOutline, matSentimentSatisfiedOutline, matChatOutline, matReplyOutline, matCloseOutline, matSearchOutline, matDescriptionOutline, matMoreVertOutline } from '@ng-icons/material-symbols/outline';
+import { matSendOutline, matAttachFileOutline, matMicOutline, matVideocamOutline, matCallOutline, matMoreHorizOutline, matArrowBackOutline, matSentimentSatisfiedOutline, matChatOutline, matReplyOutline, matCloseOutline, matSearchOutline, matDescriptionOutline, matMoreVertOutline, matCheckOutline, matDoneAllOutline } from '@ng-icons/material-symbols/outline';
 import { MessageService } from 'primeng/api';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
@@ -46,13 +47,16 @@ const TYPING_SEND_MS = 2500;
 const TYPING_SHOW_MS = 4000;
 /** How far a bubble is dragged right before letting go replies to it. */
 const SWIPE_REPLY_PX = 56;
+/** Messages this close together from one person are shown as one block. */
+const GROUP_MS = 5 * 60_000;
+const EMOJI_ONLY = /^(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|\p{Emoji_Modifier}|\u200d|\ufe0f|\s)+$/u;
 
 @Component({
   selector: 'app-chat',
-  imports: [FormsModule, NgIcon, MainContacts, TPipe, RouterLink, SkeletonModule, ToastModule, ChatAttachment, FileCard, EmojiPicker, MessageSearch, VoiceRecorder],
+  imports: [NgTemplateOutlet, FormsModule, NgIcon, MainContacts, TPipe, RouterLink, SkeletonModule, ToastModule, ChatAttachment, FileCard, EmojiPicker, MessageSearch, VoiceRecorder],
   providers: [
     MessageService,
-    provideIcons({ matSendOutline, matAttachFileOutline, matMicOutline, matVideocamOutline, matCallOutline, matMoreHorizOutline, matArrowBackOutline, matSentimentSatisfiedOutline, matChatOutline, matReplyOutline, matCloseOutline, matSearchOutline, matDescriptionOutline, matMoreVertOutline }),
+    provideIcons({ matSendOutline, matAttachFileOutline, matMicOutline, matVideocamOutline, matCallOutline, matMoreHorizOutline, matArrowBackOutline, matSentimentSatisfiedOutline, matChatOutline, matReplyOutline, matCloseOutline, matSearchOutline, matDescriptionOutline, matMoreVertOutline, matCheckOutline, matDoneAllOutline }),
   ],
   templateUrl: './chat.html',
   styleUrl: './chat.scss',
@@ -89,6 +93,25 @@ export class ChatPage {
   messages = signal<ChatMessage[]>([]);
   pending = signal<Pending[]>([]);
   hasMore = signal(false);
+  /** The messages with what their neighbours decide: day heading and where a block starts and ends. */
+  thread = computed(() => {
+    const list = this.messages();
+    const joined = (a: ChatMessage | undefined, b: ChatMessage | undefined) =>
+      !!a && !!b && a.senderId === b.senderId &&
+      Date.parse(b.sentAt) - Date.parse(a.sentAt) < GROUP_MS &&
+      startOfDay(new Date(a.sentAt)) === startOfDay(new Date(b.sentAt));
+    return list.map((msg, i) => {
+      const day = startOfDay(new Date(msg.sentAt));
+      return {
+        msg,
+        day: i === 0 || day !== startOfDay(new Date(list[i - 1].sentAt)) ? dayLabel(day) : '',
+        first: !joined(list[i - 1], msg),
+        last: !joined(msg, list[i + 1]),
+      };
+    });
+  });
+  /** Sent from this screen: already on it as pending, so they do not animate in again. */
+  sentHere = new Set<string>();
   loadingMessages = signal(false);
   loadingOlder = signal(false);
   loadFailed = signal(false);
@@ -104,6 +127,15 @@ export class ChatPage {
   dragging = signal(false);
   fileAccept = FILE_ACCEPT;
   fileSize = fileSize;
+  /** The shape of a conversation, shown while one loads for the first time. */
+  skeletonBubbles = [
+    { width: '55%', height: '2.25rem', mine: false },
+    { width: '40%', height: '2.25rem', mine: false },
+    { width: '48%', height: '3.25rem', mine: true },
+    { width: '62%', height: '2.25rem', mine: false },
+    { width: '35%', height: '2.25rem', mine: true },
+    { width: '52%', height: '2.25rem', mine: true },
+  ];
   /** The message just jumped to, briefly highlighted. */
   flashId = signal<string | null>(null);
   swipe = signal<{ id: string; dx: number } | null>(null);
@@ -123,6 +155,7 @@ export class ChatPage {
       avatar: c.avatarUrl,
       lastMessage: this.preview(c),
       about: c.direct ? c.username : c.jobTitle,
+      subtitle: c.direct || !c.lastMessage ? undefined : c.jobTitle,
       request: c.request,
       time: c.lastMessageAt ? this.shortTime(c.lastMessageAt) : '',
       isOnline: c.online,
@@ -175,6 +208,7 @@ export class ChatPage {
       clearTimeout(this.typingTimer);
       clearTimeout(this.flashTimer);
       this.setDraft(null);
+      this.remember();
       this.activeId.set(null);
     });
   }
@@ -211,16 +245,29 @@ export class ChatPage {
   }
 
   messageTime(iso: string) {
-    const d = new Date(iso);
-    const time = d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-    if (startOfDay(d) === startOfDay(new Date())) return time;
-    return `${d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit' })} ${time}`;
+    return new Date(iso).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+  }
+
+  /** A few emoji and nothing else are shown large, without a bubble. */
+  isEmojiOnly(content: string) {
+    return content.length <= 12 && EMOJI_ONLY.test(content);
+  }
+
+  /** Keep what is loaded of the open conversation for the next visit. */
+  private remember() {
+    const id = this.activeId();
+    if (!id || this.loadingMessages() || this.loadFailed()) return;
+    this.chat.history.set(id, { messages: this.messages(), hasMore: this.hasMore() });
   }
 
   private show(id: string | null) {
+    this.remember();
+    this.sentHere.clear();
     this.activeId.set(id);
-    this.messages.set([]);
-    this.hasMore.set(false);
+    const cached = id ? this.chat.history.get(id) : undefined;
+    this.messages.set(cached?.messages ?? []);
+    this.hasMore.set(cached?.hasMore ?? false);
+    this.loadingMessages.set(false);
     this.typing.set(false);
     this.loadFailed.set(false);
     this.replyingTo.set(null);
@@ -233,7 +280,8 @@ export class ChatPage {
     this.messageInputValue = '';
     if (!id) return;
 
-    this.loadingMessages.set(true);
+    if (cached) this.scrollToEnd();
+    else this.loadingMessages.set(true);
     this.chat.fetch(id).subscribe({
       next: () => this.markReadIfVisible(),
       error: () => this.failedToLoad(id),
@@ -241,10 +289,15 @@ export class ChatPage {
     this.chat.messages(id).subscribe({
       next: (page) => {
         if (this.activeId() !== id) return;
+        const known = new Set(cached?.messages.map((m) => m.id));
+        const joins = page.items.some((m) => known.has(m.id));
+        // more than a page arrived since the last visit: drop the old copy rather than leave a gap
+        if (cached && !joins) this.messages.set([]);
+        const atEnd = this.isAtEnd();
         this.add(page.items);
-        this.hasMore.set(page.hasMore);
+        if (!joins) this.hasMore.set(page.hasMore);
         this.loadingMessages.set(false);
-        this.scrollToEnd();
+        if (!cached || atEnd) this.scrollToEnd();
       },
       error: () => this.failedToLoad(id),
     });
@@ -253,7 +306,8 @@ export class ChatPage {
   private failedToLoad(id: string) {
     if (this.activeId() !== id) return;
     this.loadingMessages.set(false);
-    this.loadFailed.set(true);
+    // a remembered conversation stays readable
+    if (!this.messages().length) this.loadFailed.set(true);
   }
 
   /** Merge messages by id, oldest first, and drop the pending copies they confirm. */
@@ -298,12 +352,16 @@ export class ChatPage {
     } else if (event.type === 'message' && event.data.conversationId === id) {
       const atEnd = this.isAtEnd();
       this.add([event.data]);
-      if (!this.isMine(event.data)) this.typing.set(false);
+      if (!this.isMine(event.data)) {
+        this.typing.set(false);
+        if (document.visibilityState === 'visible' && !this.active()?.request) this.chat.markRead(id);
+      }
       if (atEnd || this.isMine(event.data)) this.scrollToEnd();
-      this.markReadIfVisible();
     } else if (event.type === 'typing' && event.data.conversationId === id) {
       if (event.data.byTeam === (this.active()?.role === 'TEAM')) return; // a teammate
+      const atEnd = this.isAtEnd();
       this.typing.set(true);
+      if (atEnd) this.scrollToEnd();
       clearTimeout(this.typingTimer);
       this.typingTimer = setTimeout(() => this.typing.set(false), TYPING_SHOW_MS);
     }
@@ -429,7 +487,13 @@ export class ChatPage {
     this.touch = undefined;
   }
 
+  isRead(m: ChatMessage) {
+    const readAt = this.active()?.peerReadAt;
+    return !!readAt && Date.parse(m.sentAt) <= Date.parse(readAt);
+  }
+
   sendMessage() {
+    this.chat.askToNotify();
     const content = this.messageInputValue.trim();
     const draft = this.draft();
     if (!content && !draft) return;
@@ -454,6 +518,7 @@ export class ChatPage {
     const conversationId = this.activeId();
     if (!conversationId || this.active()?.closed) return false;
     const p: Pending = { conversationId, clientId: newClientId(), content, failed: false, replyTo: this.replyingTo() ?? undefined, upload };
+    this.sentHere.add(p.clientId);
     this.pending.update((list) => [...list, p]);
     this.replyingTo.set(null);
     this.lastTypingSent = 0;
@@ -615,6 +680,16 @@ export class ChatPage {
 
 function startOfDay(d: Date) {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+}
+
+function dayLabel(day: number) {
+  const now = new Date();
+  const days = Math.round((startOfDay(now) - day) / 86_400_000);
+  if (days === 0) return tr('Today');
+  if (days === 1) return tr('Yesterday');
+  const date = new Date(day);
+  const year = date.getFullYear() === now.getFullYear() ? undefined : 'numeric';
+  return date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year });
 }
 
 function newClientId() {

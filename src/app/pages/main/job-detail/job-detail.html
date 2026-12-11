@@ -2,7 +2,7 @@
 
 <div class="jp">
   <section class="jp__feed">
-    <a routerLink="/jobs" class="jd__back"><ng-icon name="matArrowBackOutline" size="16px" />{{ 'Back to jobs' | t }}</a>
+    <a appBack="/jobs" class="jd__back"><ng-icon name="matArrowBackOutline" size="16px" />{{ 'Back' | t }}</a>
 
     @if (loading()) {
       <div class="jd__card">
@@ -181,11 +181,38 @@
         @if (j.skills?.length) {
           <section class="jd__section">
             <h2>{{ 'Skills' | t }}</h2>
-            <div class="jd__skills">
-              @for (skill of j.skills; track skill.skillName) {
-                <span>{{ skill.skillName }}</span>
-              }
-            </div>
+            @if (j.match; as m) {
+              <p class="jd__meta">{{ 'Your skills against what this job asks for' | t }}</p>
+              <ul class="jd__match">
+                @for (hit of m.matched; track hit.skill) {
+                  <li class="jd__match--yes">
+                    <b>✓</b> {{ hit.skill }}
+                    @if (hit.from) {
+                      <small>{{ 'from {skill} on your profile' | t: { skill: hit.from ?? '' } }}</small>
+                    }
+                  </li>
+                }
+                @for (hit of m.partial; track hit.skill) {
+                  <li class="jd__match--part">
+                    <b>~</b> {{ hit.skill }}
+                    <small>{{ 'you have {skill}, which is alike' | t: { skill: hit.from ?? '' } }}</small>
+                    <button type="button" [disabled]="adding() !== null" (click)="addToProfile(hit.skill)">+ {{ 'Add to profile' | t }}</button>
+                  </li>
+                }
+                @for (name of m.missing; track name) {
+                  <li>
+                    <b>✗</b> {{ name }}
+                    <button type="button" [disabled]="adding() !== null" (click)="addToProfile(name)">+ {{ 'Add to profile' | t }}</button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <div class="jd__skills">
+                @for (skill of j.skills; track skill.skillName) {
+                  <span>{{ skill.skillName }}</span>
+                }
+              </div>
+            }
           </section>
         }
 

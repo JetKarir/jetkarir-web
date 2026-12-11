@@ -1,11 +1,9 @@
 :host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #c5c6d0 transparent;
+  // the card clips; only the text inside it scrolls (see .body)
+  overflow: hidden;
   border: 1px solid #c5c6d0;
   border-radius: 12px;
   background: #fff;
@@ -15,6 +13,8 @@
 
 .banner {
   position: relative;
+  z-index: 2;
+  flex: none;
   height: 5rem;
   background: #021541;
 }
@@ -129,7 +129,41 @@
 }
 
 .body {
-  padding: 2.25rem 1rem 1.25rem;
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  // room for the last line, which would sit under the fade
+  padding: 2.25rem 1rem 2rem;
+  // the text fades out at the bottom edge instead of being cut
+  mask-image: linear-gradient(#000 calc(100% - 1.75rem), transparent);
+
+  &::-webkit-scrollbar {
+    width: 0.75rem;
+  }
+
+  &::-webkit-scrollbar-track {
+    margin-block: 0.5rem 1.75rem;
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: #c5c6d0 padding-box;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: #9aa0b4 padding-box;
+  }
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  .body {
+    scrollbar-width: thin;
+    scrollbar-color: #c5c6d0 transparent;
+  }
 }
 
 .title {
@@ -237,7 +271,7 @@ section {
   }
 
   .body {
-    padding: 2.75rem 1.25rem 1.25rem;
+    padding: 2.75rem 1.25rem 2rem;
   }
 
   .title {

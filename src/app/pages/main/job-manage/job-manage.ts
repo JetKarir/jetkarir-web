@@ -24,6 +24,7 @@ import { MatchDialog, MatchTarget } from '../../../shared/reusables/match-dialog
 import { Modal } from '../../../shared/reusables/modal/modal';
 import { jobInsights } from '../../../shared/utils/insights';
 import { saveBlob } from '../../../shared/utils/save-blob';
+import { Back } from '../../../shared/directives/back';
 
 /** What a job without a recruitment flow of its own runs; the same as the API's. */
 const DEFAULT_FLOW = ['Interview', 'Skill Test'];
@@ -40,7 +41,7 @@ export function bucket(a: Applicant): string {
 /** One of my job postings: how it is doing and every applicant, step by step (/jobs/:id/manage). */
 @Component({
   selector: 'app-job-manage',
-  imports: [Skeleton, NgTemplateOutlet, RouterLink, NgIcon, TPipe, ToastModule, MainWidget, MatchDialog, AiFilter, InsightCard, Modal],
+  imports: [Back, Skeleton, NgTemplateOutlet, RouterLink, NgIcon, TPipe, ToastModule, MainWidget, MatchDialog, AiFilter, InsightCard, Modal],
   providers: [MessageService, provideIcons({ matArrowBackOutline, matRedeemOutline, matDescriptionOutline, matDownloadOutline, matHowToRegOutline, matPersonCancelOutline, matPersonSearchOutline, matUploadOutline })],
   templateUrl: './job-manage.html',
   styleUrls: ['../../../shared/styles/edit-page.scss', '../post-manage/post-manage.scss', './job-manage.scss'],

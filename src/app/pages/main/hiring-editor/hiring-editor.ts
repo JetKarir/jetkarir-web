@@ -38,6 +38,7 @@ import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
 import { formatBody } from '../../../shared/reusables/post-card/format';
 import { localDateTime } from '../post-editor/post-editor';
 import { htmlToMarks } from '../post-editor/rich-text';
+import { Back } from '../../../shared/directives/back';
 
 type ListName = 'responsibilities' | 'requirements' | 'benefits';
 type SaveStatus = 'DRAFT' | 'PUBLISHED';
@@ -50,7 +51,7 @@ const day = (iso?: string) => (iso ? localDateTime(new Date(iso)).slice(0, 10) :
 /** Create Hiring (/jobs/new, /teams/:username/hiring/new) and editing one (/jobs/:id/edit). */
 @Component({
   selector: 'app-hiring-editor',
-  imports: [Skeleton, FormsModule, NgIcon, TPipe, SkeletonModule, ToastModule, MainWidget, AdBox, AdPayment, Select, RouterLink],
+  imports: [Back, Skeleton, FormsModule, NgIcon, TPipe, SkeletonModule, ToastModule, MainWidget, AdBox, AdPayment, Select, RouterLink],
   providers: [
     MessageService,
     provideIcons({
@@ -295,11 +296,6 @@ export class HiringEditorPage {
     this.autoAdvance = job.autoAdvanceScore ? String(job.autoAdvanceScore) : '';
     this.adRunning.set(job.ad?.status === 'ACTIVE');
     this.setAudience(job.audience ?? 'PUBLIC');
-  }
-
-  back() {
-    const id = this.id();
-    this.router.navigate(id ? ['/jobs', id] : ['/jobs']);
   }
 
   matches(name: string, username: string) {

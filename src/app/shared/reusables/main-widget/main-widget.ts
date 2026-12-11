@@ -1,4 +1,4 @@
-import { Component, inject, signal, OnInit } from '@angular/core';
+import { Component, inject, input, signal, OnInit } from '@angular/core';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { tr } from '../../../core/i18n/i18n.service';
 import { ProfileService, Suggestion } from '../../../core/services/main/profile/profile.service';
@@ -11,6 +11,7 @@ import { CandidateService } from '../../../core/services/main/candidate/candidat
 import { Application } from '../../../core/models/interface/application.interface';
 import { WidgetCache } from '../../../core/services/main/widget-cache.service';
 import { SkeletonModule } from 'primeng/skeleton';
+import { PremiumService } from '../../../core/services/main/premium/premium.service';
 
 @Component({
   selector: 'app-main-widget',
@@ -24,6 +25,13 @@ export class MainWidget implements OnInit {
   private http = inject(HttpClient);
   private profiles = inject(ProfileService);
   private cache = inject(WidgetCache);
+  private premium = inject(PremiumService);
+
+  /** On a page of the hiring side, my own applications have no place. */
+  hiring = input(false);
+
+  /** Empty until known, so someone who already pays never sees the offer flash by. */
+  plan = signal('');
 
   people = signal<Suggestion[]>([]);
   loadingPeople = signal(true);
@@ -101,6 +109,7 @@ export class MainWidget implements OnInit {
     const last = this.cache.read();
     if (last.trends) this.careerTrends.set(last.trends);
     if (last.people) this.people.set(last.people);
+    if (last.plan) this.plan.set(last.plan);
     if (last.applications) {
       this.applications.set(last.applications);
       this.loadingApps.set(false);
@@ -115,6 +124,14 @@ export class MainWidget implements OnInit {
     });
 
     this.loadPeople(!!last.people);
+
+    this.premium.overview().subscribe({
+      next: (o) => {
+        this.plan.set(o?.current?.planCode ?? 'FREE');
+        this.cache.write({ plan: this.plan() });
+      },
+      error: () => {},
+    });
 
     this.candidateService.getApplications().subscribe({
       next: (res) => {

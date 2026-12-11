@@ -1,0 +1,41 @@
+<main class="pp">
+  @if (loading()) {
+    <app-skeleton />
+  } @else if (post(); as p) {
+    <article class="pp-card">
+      <h1>{{ p.title }}</h1>
+      @if (by(); as by) {
+        <p class="pp-sub">
+          <a [routerLink]="by.link">{{ by.name }}</a>
+          @if (p.publishedAt) { · {{ p.publishedAt | date: 'd MMM y' }} }
+        </p>
+      }
+      @if (p.banner) {
+        <div class="pp-gallery"><img [src]="p.banner.url" [alt]="p.title" /></div>
+      }
+      <div class="pp-text" [innerHTML]="format(p.body)"></div>
+      @if (p.images.length) {
+        <div class="pp-gallery">
+          @for (img of p.images; track img.key) { <img [src]="img.url" [alt]="p.title" loading="lazy" /> }
+        </div>
+      }
+      @if (p.hashtags.length) {
+        <ul class="pp-chips">@for (t of p.hashtags; track t) { <li>#{{ t }}</li> }</ul>
+      }
+    </article>
+    <aside class="pp-cta">
+      <span>Masuk untuk menyukai, berkomentar, atau menyimpan post ini.</span>
+      <a routerLink="/login" [queryParams]="returnTo()">Masuk</a>
+    </aside>
+  } @else {
+    <div class="pp-empty">
+      @if (failed() === 'missing') {
+        <h1>Post tidak ditemukan</h1>
+        <p>Post ini tidak ada, sudah berakhir, atau tidak terbuka untuk umum.</p>
+      } @else {
+        <h1>Post belum bisa dimuat</h1>
+      }
+      <p><a routerLink="/">Kembali ke beranda</a></p>
+    </div>
+  }
+</main>

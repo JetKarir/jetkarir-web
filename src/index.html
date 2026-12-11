@@ -1,15 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="id">
   <head>
     <meta charset="utf-8" />
   <meta name="referrer" content="no-referrer" />
-    <title>JetKarir — AI-Powered Global Recruitment Platform</title>
+    <title>JetKarir — Platform Rekrutmen Berbasis AI</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <meta name="description" content="Find your dream job with JetKarir's AI-powered platform. AI Resume Builder, Auto Apply, and personalized feedback." />
+    <meta name="description" content="Temukan pekerjaan impianmu di JetKarir. Ada AI Resume Builder, Auto Apply, dan masukan yang dipersonalisasi." />
     <meta property="og:site_name" content="JetKarir" />
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta name="robots" content="index, follow" />
     <meta property="og:image" content="https://jetkarir.com/images/foto_landing_hero.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/x-icon" href="icons/logo_icon_jetkarir_bg_white.ico" />
@@ -20,7 +22,7 @@
       "name": "JetKarir",
       "url": "https://jetkarir.com",
       "logo": "https://jetkarir.com/images/logo_text_jetkarir.png",
-      "description": "AI-powered global recruitment platform"
+      "description": "Platform rekrutmen berbasis AI"
     }
     </script>
     <script type="application/ld+json" id="website-ld">
@@ -28,12 +30,7 @@
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "JetKarir",
-      "url": "https://jetkarir.com",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://jetkarir.com/jobs?q={search_term_string}",
-        "query-input": "required name=search_term_string"
-      }
+      "url": "https://jetkarir.com"
     }
     </script>
   </head>
@@ -41,7 +38,7 @@
     <app-root>
       <!-- shown until the app has started -->
       <style>
-        .boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; background: #f5f7fb; }
+        .boot { position: fixed; inset: 0; z-index: 2000; display: grid; place-content: center; justify-items: center; gap: 18px; background: #f5f7fb; }
         .boot img { width: 168px; height: auto; animation: boot 1.4s ease-in-out infinite; }
         @keyframes boot { 50% { opacity: 0.45; } }
         @media (prefers-reduced-motion: reduce) { .boot img { animation: none; } }

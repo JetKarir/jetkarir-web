@@ -14,19 +14,21 @@
         @let s = stats()!;
         <header class="pm__head">
           <div class="pm__title">
-            <a class="pm__back" [routerLink]="['/jobs', j.id]" [attr.aria-label]="'Back' | t"><ng-icon name="matArrowBackOutline" size="18px" /></a>
+            <button type="button" class="pm__back" appBack="/jobs?tab=hiring" [attr.aria-label]="'Back' | t"><ng-icon name="matArrowBackOutline" size="18px" /></button>
             <div>
               <small>{{ 'Manage Hiring' | t }}</small>
               <h1>{{ j.title }}</h1>
             </div>
-            <span class="pm__state">{{ state() | t }}</span>
+            <span class="pm__state" [attr.data-state]="state()">{{ state() | t }}</span>
+            <nav class="pm__links">
+              <a [routerLink]="['/jobs', j.id]">{{ 'View job' | t }}</a>
+              <a [routerLink]="['/jobs', j.id, 'edit']">{{ 'Edit' | t }}</a>
+            </nav>
           </div>
           <div class="pm__tabs" role="tablist">
             @for (item of tabs(); track item.key) {
               <button type="button" role="tab" [attr.aria-selected]="tab() === item.key" (click)="select(item.key)">{{ item.label }}</button>
             }
-            <a [routerLink]="['/jobs', j.id]">{{ 'View job' | t }}</a>
-            <a [routerLink]="['/jobs', j.id, 'edit']">{{ 'Edit' | t }}</a>
           </div>
         </header>
 
@@ -197,7 +199,7 @@
       </div>
     </div>
   </ng-template>
-  <app-main-widget />
+  <app-main-widget [hiring]="true" />
   @if (explain(); as target) {
     <app-match-dialog [target]="target" (closed)="explain.set(null)" />
   }

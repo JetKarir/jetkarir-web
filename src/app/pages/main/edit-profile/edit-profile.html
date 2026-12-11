@@ -47,7 +47,7 @@
             }
           </div>
           <div class="edit-page__actions">
-            <a class="edit-page__round edit-page__round--outline" [routerLink]="'/@' + p.username" [attr.aria-label]="'Kembali ke profil' | t">
+            <a class="edit-page__round edit-page__round--outline" [appBack]="'/@' + p.username" [attr.aria-label]="'Back' | t">
               <ng-icon name="matArrowBackOutline" size="18px" />
             </a>
             <button type="button" class="edit-page__round edit-page__round--outline" [attr.aria-label]="'Upload CV' | t" [title]="'Upload CV' | t" (click)="cvUploadOpen.set(true)">
@@ -85,26 +85,25 @@
           <input id="ep-headline" class="pf-input" formControlName="headline" [placeholder]="'mis. Senior Product Designer' | t" />
         </div>
 
-        <div class="pf-row">
-          <div class="pf-field">
-            <label class="pf-label pf-label--caps" for="ep-dob">{{ 'Date of Birth' | t }}</label>
-            <input id="ep-dob" class="pf-input" type="date" formControlName="dateOfBirth" min="1940-01-01" [max]="today" />
-          </div>
-          <div class="pf-field">
-            <label class="pf-label pf-label--caps" for="ep-country">{{ 'Country' | t }}</label>
-            <app-select inputId="ep-country" formControlName="countryCode" [options]="countryOptions()" placeholder="Pilih negara" [clearable]="true" />
-          </div>
+        <div class="pf-field">
+          <label class="pf-label pf-label--caps" for="ep-dob">{{ 'Date of Birth' | t }}</label>
+          <input id="ep-dob" class="pf-input" type="date" formControlName="dateOfBirth" min="1940-01-01" [max]="today" />
         </div>
 
         <div class="pf-row">
           <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="ep-country">{{ 'Country' | t }}</label>
+            <app-select inputId="ep-country" formControlName="countryCode" [options]="countryOptions()" placeholder="Pilih negara" [clearable]="true" />
+          </div>
+          <div class="pf-field">
             <label class="pf-label pf-label--caps" for="ep-city">{{ 'City' | t }}</label>
             <input id="ep-city" class="pf-input" formControlName="city" [placeholder]="'mis. Jakarta' | t" />
           </div>
-          <div class="pf-field">
-            <label class="pf-label pf-label--caps" for="ep-website">{{ 'Website' | t }}</label>
-            <input id="ep-website" class="pf-input" formControlName="website" [placeholder]="'rafiananda.com' | t" />
-          </div>
+        </div>
+
+        <div class="pf-field">
+          <label class="pf-label pf-label--caps" for="ep-website">{{ 'Website' | t }}</label>
+          <input id="ep-website" class="pf-input" formControlName="website" [placeholder]="'rafiananda.com' | t" />
         </div>
 
         <app-contacts-editor [contacts]="contacts" [submitted]="submitted()" />

@@ -4,6 +4,45 @@
   <section class="jobs__center" [class.is-find]="tab() === 'find'">
     @if (tab() === 'find') {
       <app-deck kind="jobs" (acted)="refresh()" />
+    } @else if (tab() === 'hiring') {
+      <div class="trk">
+        <header class="trk__head">
+          <a class="trk__back" routerLink="/jobs" [attr.aria-label]="'Back' | t"><ng-icon name="matArrowBackOutline" size="18px" /></a>
+          <h1>{{ tabLabel() | t }}</h1>
+          <a class="trk__ghost trk__new" routerLink="/jobs/new">{{ 'Create Hiring' | t }}</a>
+        </header>
+
+        @if (loadingHiring()) {
+          <app-skeleton type="rows" [count]="4" />
+        } @else {
+          <div class="trk__list">
+            @for (job of hiring(); track job.id) {
+              <a class="trk__row" [routerLink]="['/jobs', job.id, 'manage']">
+                <span class="trk__logo" [style.background]="tint(job.companyName || job.title).background" [style.color]="tint(job.companyName || job.title).color">
+                  @if (job.company?.logoUrl) {
+                    <img [src]="job.company!.logoUrl" alt="" />
+                  } @else {
+                    {{ (job.companyName || job.title).charAt(0) }}
+                  }
+                </span>
+                <span class="trk__info">
+                  <strong>{{ job.title }}</strong>
+                  <small>{{ job.companyName }} · {{ job.city || ('Remote' | t) }}</small>
+                  <span class="trk__badge" [attr.data-state]="stateOf(job)"><i></i>{{ stateOf(job) | t }}</span>
+                </span>
+                @if (job.applicants !== undefined) {
+                  <span class="trk__count">{{ '{n} applicants' | t: { n: job.applicants } }}</span>
+                }
+              </a>
+            } @empty {
+              <div class="trk__empty">
+                <span><ng-icon name="matWorkOutline" size="21px" /></span>
+                <p>{{ 'No job listings yet.' | t }}</p>
+              </div>
+            }
+          </div>
+        }
+      </div>
     } @else {
       <div class="trk">
         <header class="trk__head">
@@ -54,7 +93,7 @@
     <nav class="rail__box">
       <h2>{{ 'Jobs' | t }}</h2>
       <p>{{ 'Find jobs and keep track of your applications.' | t }}</p>
-      @for (item of tabs; track item.key) {
+      @for (item of menu(); track item.key) {
         <a class="rail__item" routerLink="/jobs" [queryParams]="{ tab: item.key }" [class.is-on]="tab() === item.key">
           <ng-icon [name]="item.icon" size="18px" />
           {{ item.label | t }}
@@ -69,15 +108,17 @@
   @let kind = tabOf(app.status);
   <app-modal [icon]="kind === 'progress' ? 'matPsychologyOutline' : kind === 'offer' ? 'matDescriptionOutline' : 'matWorkOutline'" [subtitle]="app.jobTitle + ' · ' + app.companyName" [title]="(kind === 'progress' ? 'Recruitment Flow' : kind === 'offer' ? 'Offering Letter' : app.status === 'WITHDRAWN' ? 'Withdrawn' : kind === 'rejected' ? 'Application Rejected' : 'Application') | t" width="480px" (closed)="shown.set(null)">
     @if (kind === 'progress') {
-      @for (step of steps(app); track step.name) {
-        <div class="trk__step" [attr.data-state]="step.state">
-          <span><ng-icon [name]="step.state === 'done' ? 'matCheckOutline' : step.state === 'now' ? 'matScheduleOutline' : 'matLockOutline'" size="15px" /></span>
-          <div>
-            <strong>{{ step.name | t }}</strong>
-            <small>{{ (step.state === 'done' ? 'Successfully completed' : step.state === 'now' ? 'Current recruitment stage' : 'Not started yet') | t }}</small>
-          </div>
-        </div>
-      }
+      <ol class="trk__steps">
+        @for (step of steps(app); track $index) {
+          <li class="trk__step" [attr.data-state]="step.state">
+            <span><ng-icon [name]="step.state === 'done' ? 'matCheckOutline' : step.state === 'now' ? 'matScheduleOutline' : 'matLockOutline'" size="16px" /></span>
+            <div>
+              <strong>{{ step.name | t }}</strong>
+              <small>{{ (step.state === 'done' ? 'Successfully completed' : step.state === 'now' ? 'Current recruitment stage' : 'Not started yet') | t }}</small>
+            </div>
+          </li>
+        }
+      </ol>
     } @else if (kind === 'offer') {
       <div class="trk__letter">
         <strong>{{ 'Employment Offer' | t }} · {{ app.companyName }}</strong>
@@ -136,15 +177,15 @@
     } @else {
       <p class="trk__note">{{ 'Your application has been sent. The hiring team has not reviewed it yet.' | t }}</p>
     }
-    <div modal-footer>
-      <a class="trk__ghost" appDetail="job" [detailId]="app.jobId" (click)="shown.set(null)">{{ 'View job' | t }}</a>
+    <div modal-footer class="trk__foot">
       @if (app.status === 'OFFERED' && !app.offerDecision) {
-        <button type="button" class="trk__ghost trk__ghost--danger" [disabled]="deciding()" (click)="declining.set(app)">{{ 'Reject Offer' | t }}</button>
+        <button type="button" class="trk__danger" [disabled]="deciding()" (click)="declining.set(app)">{{ 'Reject Offer' | t }}</button>
       } @else if (canWithdraw(app.status) && !app.offerDecision) {
-        <button type="button" class="trk__ghost" (click)="shown.set(null); withdrawing.set(app)">{{ 'Withdraw' | t }}</button>
+        <button type="button" class="trk__danger" (click)="shown.set(null); withdrawing.set(app)">{{ 'Withdraw' | t }}</button>
       }
+      <a class="trk__link" appDetail="job" [detailId]="app.jobId" (click)="shown.set(null)">{{ 'View job' | t }}</a>
       @if (app.status !== 'WITHDRAWN') {
-        <button type="button" class="trk__ghost" (click)="message(app.id)">{{ 'Message' | t }}</button>
+        <button type="button" [class]="app.status === 'OFFERED' && !app.offerDecision ? 'trk__ghost' : 'trk__primary'" (click)="message(app.id)">{{ 'Message' | t }}</button>
       }
       @if (app.status === 'OFFERED' && !app.offerDecision) {
         <button type="button" class="trk__primary" [disabled]="deciding() || !app.signedOffer" (click)="decide(app, 'ACCEPTED')">{{ 'Save Offer' | t }}</button>
@@ -156,7 +197,7 @@
 @if (withdrawing(); as app) {
   <app-modal [title]="'Withdraw application?' | t" width="420px" (closed)="withdrawing.set(null)">
     <p>{{ 'Your application to {title} will be withdrawn. You can apply again later while the job is open.' | t: { title: app.jobTitle } }}</p>
-    <div modal-footer>
+    <div modal-footer class="trk__foot">
       <button type="button" class="trk__ghost" (click)="withdrawing.set(null)">{{ 'Cancel' | t }}</button>
       <button type="button" class="trk__primary" [class.is-loading]="busy()" [disabled]="busy()" (click)="withdraw()">{{ 'Withdraw' | t }}</button>
     </div>
@@ -169,7 +210,7 @@
 @if (declining(); as app) {
   <app-modal [title]="'Reject Offer' | t" width="400px" (closed)="declining.set(null)">
     <p>{{ 'Declining the offer for {title} closes your application. This cannot be undone.' | t: { title: app.jobTitle } }}</p>
-    <div modal-footer>
+    <div modal-footer class="trk__foot">
       <button type="button" class="trk__ghost" (click)="declining.set(null)">{{ 'Cancel' | t }}</button>
       <button type="button" class="trk__primary" [disabled]="deciding()" (click)="decide(app, 'DECLINED')">{{ 'Reject Offer' | t }}</button>
     </div>

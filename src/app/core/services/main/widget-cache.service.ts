@@ -7,6 +7,7 @@ export interface WidgetData {
   people?: Suggestion[];
   applications?: Application[];
   trends?: { title: string; count: number }[];
+  plan?: string;
 }
 
 /**

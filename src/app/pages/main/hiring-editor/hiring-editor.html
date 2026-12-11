@@ -7,7 +7,7 @@
         <app-ad-payment heading="Hiring Ad Payment" subtitle="Complete payment to promote this role" [by]="team()?.name ?? userName()" [title]="title" [ad]="ad" [config]="adConfig()" [saving]="!!saving()" [agreed]="agreed()" (agreedChange)="agreed.set($event)" (back)="paying.set(false)" (pay)="pay()" />
       } @else {
         <header class="pe__head">
-          <button type="button" class="pe__icon-btn" (click)="back()" [attr.aria-label]="'Back' | t">
+          <button type="button" class="pe__icon-btn" [appBack]="id() ? '/jobs/' + id() : '/jobs?tab=hiring'" [attr.aria-label]="'Back' | t">
             <ng-icon name="matArrowBackOutline" size="18px" />
           </button>
           <h1>{{ (draft() ? 'Create Hiring' : 'Edit Hiring') | t }}</h1>

@@ -32,6 +32,7 @@ import { AdPayment } from '../../../shared/reusables/ad-payment/ad-payment';
 import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
 import { formatBody } from '../../../shared/reusables/post-card/format';
 import { htmlToMarks } from './rich-text';
+import { Back } from '../../../shared/directives/back';
 
 const MAX_IMAGES = 4;
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
@@ -47,7 +48,7 @@ export function localDateTime(date: Date): string {
 /** Create a post, or edit one of mine (/posts/new, /posts/:id/edit). */
 @Component({
   selector: 'app-post-editor',
-  imports: [Skeleton, FormsModule, NgIcon, TPipe, SkeletonModule, ToastModule, MainWidget, AdBox, AdPayment, Select],
+  imports: [Back, Skeleton, FormsModule, NgIcon, TPipe, SkeletonModule, ToastModule, MainWidget, AdBox, AdPayment, Select],
   providers: [
     MessageService,
     provideIcons({
@@ -208,10 +209,6 @@ export class PostEditorPage {
     this.endDate = p.expiresAt ? localDateTime(new Date(p.expiresAt)) : '';
     this.setAudience(p.audience);
     this.published.set(p.status === 'PUBLISHED');
-  }
-
-  back() {
-    this.router.navigate(['/@' + this.userHandle()]);
   }
 
   selectedTeam() {

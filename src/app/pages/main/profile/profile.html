@@ -139,11 +139,6 @@
                   <section class="profile__section" [class.profile__section--bordered]="!$first">
                     <div class="profile__section-header">
                       <h3 class="profile__section-title">{{ labels[section.key] | t }}</h3>
-                      @if (isOwner() && section.key !== 'recommendations') {
-                        <button type="button" class="profile__edit-icon-btn" [attr.aria-label]="('Edit {name}' | t: { name: (labels[section.key] | t) })" (click)="dialog.set(section.key)">
-                          <ng-icon name="matEditOutline" />
-                        </button>
-                      }
                     </div>
 
                     @switch (section.key) {
@@ -287,14 +282,6 @@
                   </section>
                 }
               }
-
-              @if (isOwner()) {
-                <div class="profile__section profile__section--bordered">
-                  <button type="button" class="profile__add-section" (click)="openAddSection()">
-                    <ng-icon name="matAddOutline" /> {{ 'Add Section' | t }}
-                  </button>
-                </div>
-              }
             </div>
           }
 
@@ -311,16 +298,13 @@
           }
         </div>
 
-        <!-- Dialogs (owner only; opened from the edit icons) -->
+        <!-- Dialogs (section editors are opened from Edit Profile, with ?edit=) -->
         @switch (dialog()) {
           @case ('about') {
             <app-about-dialog [summary]="p.summary" [aiProfile]="aiProfile()" (saved)="reload()" (closed)="dialog.set(null)" />
           }
           @case ('skills') {
             <app-skills-dialog [skills]="p.skills" [aiProfile]="aiProfile()" (saved)="reload()" (closed)="dialog.set(null)" />
-          }
-          @case ('add-section') {
-            <app-add-section-dialog [sections]="allSections()" (saved)="reload()" (closed)="dialog.set(null)" />
           }
           @case ('resume') {
             <app-resume-dialog [profile]="p" (closed)="dialog.set(null)" />

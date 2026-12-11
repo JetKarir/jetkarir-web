@@ -27,8 +27,11 @@
           <li><button type="button" (click)="add(r)">{{ r.name }}</button></li>
         }
       </ul>
-    } @else if (query().trim()) {
-      <p class="pf-hint">{{ 'Tidak ada hasil untuk "{query}".' | t: { query: query().trim() } }}</p>
+    }
+    @if (canCreate()) {
+      <button type="button" class="skills__create" [disabled]="creating()" (click)="create()">
+        + {{ 'Tambah "{query}" sebagai skill baru' | t: { query: query().trim() } }}
+      </button>
     }
   </div>
 

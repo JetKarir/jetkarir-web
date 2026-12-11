@@ -1,0 +1,58 @@
+<main class="pp">
+  @if (loading()) {
+    <app-skeleton />
+  } @else if (team(); as t) {
+    <div class="pp-cover" [style.background-image]="t.coverUrl ? 'url(' + t.coverUrl + ')' : null"></div>
+    <header class="pp-head">
+      @if (t.avatarUrl) {
+        <img class="pp-avatar pp-avatar--square" [src]="t.avatarUrl" [alt]="t.name" width="88" height="88" />
+      } @else {
+        <span class="pp-avatar pp-avatar--square">{{ t.name.charAt(0) }}</span>
+      }
+      <div>
+        <h1>{{ t.name }}</h1>
+        @if (t.tagline) {
+          <p class="pp-sub">{{ t.tagline }}</p>
+        }
+      </div>
+    </header>
+    <ul class="pp-chips">
+      @if (where()) { <li>{{ where() }}</li> }
+      @if (t.companySize) { <li>{{ t.companySize }} karyawan</li> }
+      @if (t.foundedYear) { <li>Berdiri {{ t.foundedYear }}</li> }
+      <li>{{ t.followerCount }} pengikut</li>
+      @if (t.hiringCount) { <li>{{ t.hiringCount }} lowongan dibuka</li> }
+    </ul>
+
+    <aside class="pp-cta">
+      <span>Masuk untuk mengikuti {{ t.name }} dan melihat lowongannya.</span>
+      <a routerLink="/login" [queryParams]="returnTo()">Masuk</a>
+    </aside>
+
+    @if (t.about) {
+      <section class="pp-card"><h2>Tentang</h2><p class="pp-text">{{ t.about }}</p></section>
+    }
+    @if (t.culture.length) {
+      <section class="pp-card"><h2>Budaya kerja</h2><ul class="pp-chips">@for (c of t.culture; track $index) { <li>{{ c }}</li> }</ul></section>
+    }
+    @if (t.facilities.length) {
+      <section class="pp-card"><h2>Fasilitas</h2><ul class="pp-chips">@for (c of t.facilities; track $index) { <li>{{ c }}</li> }</ul></section>
+    }
+    @if (t.awards.length) {
+      <section class="pp-card"><h2>Penghargaan</h2><ul class="pp-chips">@for (c of t.awards; track $index) { <li>{{ c }}</li> }</ul></section>
+    }
+    @if (t.website) {
+      <p class="pp-note"><a [href]="t.website" target="_blank" rel="noopener noreferrer nofollow">{{ t.website }}</a></p>
+    }
+  } @else {
+    <div class="pp-empty">
+      @if (failed() === 'missing') {
+        <h1>Perusahaan tidak ditemukan</h1>
+      } @else {
+        <h1>Halaman belum bisa dimuat</h1>
+        <p>Coba lagi sebentar lagi.</p>
+      }
+      <p><a routerLink="/lowongan">Lihat lowongan</a></p>
+    </div>
+  }
+</main>

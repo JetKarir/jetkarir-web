@@ -428,3 +428,21 @@ html.jk-reduce-motion {
   background: #e9edf5;
   border-radius: 999px;
 }
+
+/* Some Material glyphs are drawn off-centre inside their own canvas (measured with getBBox);
+   shift them back so they sit in the middle of round buttons and badges. */
+ng-icon[name='matEditDocumentOutline'] svg {
+  transform: translateX(-6.25%);
+}
+
+ng-icon[name='matMailLockOutline'] svg {
+  transform: translateX(-4.17%);
+}
+
+ng-icon[name='matWorkOutline'] svg {
+  transform: translateY(2.08%);
+}
+
+ng-icon[name='matCheckOutline'] svg {
+  transform: translate(0.05%, 0.1%);
+}

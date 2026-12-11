@@ -1,0 +1,73 @@
+<main class="jl">
+  @if (loading()) {
+    <app-skeleton type="panel" />
+  } @else if (failed()) {
+    <section class="jl-empty">
+      <h1>{{ (failed() === 'missing' ? 'Halaman tidak ditemukan' : 'Lowongan belum bisa dimuat') | t }}</h1>
+      <p>{{ (failed() === 'missing' ? 'Lowongan di sini sudah tidak ada atau belum dibuka.' : 'Coba lagi beberapa saat lagi.') | t }}</p>
+      <a class="jl-btn" routerLink="/lowongan">{{ 'Lihat semua lowongan' | t }}</a>
+    </section>
+  } @else if (list(); as l) {
+    <nav class="jl-crumbs" [attr.aria-label]="'Navigasi' | t">
+      <a routerLink="/">{{ 'Beranda' | t }}</a>
+      <span>/</span>
+      @if (l.city) {
+        <a routerLink="/lowongan">{{ 'Lowongan' | t }}</a>
+        <span>/</span>
+        <b>{{ l.city.name }}</b>
+      } @else {
+        <b>{{ 'Lowongan' | t }}</b>
+      }
+    </nav>
+
+    <header class="jl-head">
+      <h1>{{ heading() | t }}</h1>
+      <p>{{ l.total }} {{ 'lowongan sedang dibuka' | t }}</p>
+    </header>
+
+    @if (l.cities.length) {
+      <nav class="jl-cities" [attr.aria-label]="'Kota' | t">
+        <a routerLink="/lowongan" [class.is-on]="!l.city">{{ 'Semua kota' | t }}</a>
+        @for (c of l.cities; track c.slug) {
+          <a [routerLink]="['/lowongan', c.slug]" [class.is-on]="l.city?.slug === c.slug">{{ c.name }} <small>{{ c.count }}</small></a>
+        }
+      </nav>
+    }
+
+    <div class="jl-grid">
+      @for (job of l.items; track job.slug) {
+        <article class="jl-card">
+          @if (job.logoUrl) {
+            <img [src]="job.logoUrl" alt="" />
+          } @else {
+            <span class="jl-logo" [style.background]="tint(job.companyName).background" [style.color]="tint(job.companyName).color">{{ job.companyName.charAt(0) }}</span>
+          }
+          <div>
+            <a class="jl-title" [routerLink]="['/jobs', job.slug]">{{ job.title }}</a>
+            <p>{{ job.companyName }}</p>
+            <small><ng-icon name="matLocationOnOutline" size="14px" />{{ job.city || job.workMode }}</small>
+            @if (pay(job.salaryMin, job.salaryMax); as p) {
+              <strong>{{ p }}</strong>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="jl-none">{{ 'Belum ada lowongan.' | t }}</p>
+      }
+    </div>
+
+    @if (l.pages > 1) {
+      <nav class="jl-pages" [attr.aria-label]="'Halaman' | t">
+        @for (p of pages(); track p) {
+          <a [routerLink]="p === 1 ? (l.city ? ['/lowongan', l.city.slug] : ['/lowongan']) : null" [queryParams]="p === 1 ? null : { page: p }" [class.is-on]="p === l.page" [attr.aria-current]="p === l.page ? 'page' : null">{{ p }}</a>
+        }
+      </nav>
+    }
+
+    <aside class="jl-cta">
+      <h2>{{ 'Mau dapat rekomendasi yang cocok denganmu?' | t }}</h2>
+      <p>{{ 'Daftar gratis, lengkapi profil, dan lihat seberapa cocok kamu dengan tiap lowongan.' | t }}</p>
+      <a class="jl-btn" routerLink="/register">{{ 'Daftar gratis' | t }} <ng-icon name="matArrowForwardOutline" size="16px" /></a>
+    </aside>
+  }
+</main>

@@ -1,0 +1,107 @@
+<main class="pj">
+  @if (loading()) {
+    <app-skeleton />
+  } @else if (job(); as job) {
+    <header class="pj-hero">
+      @if (job.company.logoUrl) {
+        <img class="pj-logo" [src]="job.company.logoUrl" [alt]="job.company.name" />
+      } @else {
+        <span class="pj-logo" [style.background]="tint(job.company.name).background" [style.color]="tint(job.company.name).color">{{ job.company.name.charAt(0) }}</span>
+      }
+      <div>
+        <h1>{{ job.title }}</h1>
+        <p class="pj-company">
+          {{ job.company.name }}
+          @if (job.company.verified) {
+            <ng-icon name="matVerifiedOutline" size="16px" />
+          }
+        </p>
+        <ul class="pj-chips">
+          @if (where()) {
+            <li><ng-icon name="matLocationOnOutline" size="14px" />{{ where() }}</li>
+          }
+          <li><ng-icon name="matWorkOutline" size="14px" />{{ job.employmentType }} · {{ job.workMode }}</li>
+          @if (job.careerLevel) {
+            <li>{{ job.careerLevel }}</li>
+          }
+          @if (job.publishedAt) {
+            <li><ng-icon name="matScheduleOutline" size="14px" />{{ 'Tayang' | t }} {{ job.publishedAt | date: 'd MMM y' }}</li>
+          }
+        </ul>
+      </div>
+    </header>
+
+    <div class="pj-grid">
+      <article class="pj-card pj-body">
+        <h2>{{ 'Tentang pekerjaan ini' | t }}</h2>
+        <div [innerHTML]="format(job.description)"></div>
+        @if (job.responsibilities) {
+          <h2>{{ 'Tanggung jawab' | t }}</h2>
+          <div [innerHTML]="format(job.responsibilities)"></div>
+        }
+        @if (job.requirements) {
+          <h2>{{ 'Kualifikasi' | t }}</h2>
+          <div [innerHTML]="format(job.requirements)"></div>
+        }
+        @if (job.benefits) {
+          <h2>{{ 'Benefit' | t }}</h2>
+          <div [innerHTML]="format(job.benefits)"></div>
+        }
+        @if (job.skills.length) {
+          <h2>{{ 'Skill yang dicari' | t }}</h2>
+          <ul class="pj-chips">
+            @for (skill of job.skills; track skill) {
+              <li>{{ skill }}</li>
+            }
+          </ul>
+        }
+      </article>
+
+      <aside class="pj-card pj-apply">
+        <strong class="pj-salary">{{ salary() ?? ('Gaji tidak ditampilkan' | t) }}</strong>
+        <p>{{ job.vacancyCount }} {{ 'posisi dibuka' | t }}</p>
+        @if (job.deadline) {
+          <p>{{ 'Ditutup' | t }} {{ job.deadline | date: 'd MMM y' }}</p>
+        }
+        @if (job.closed) {
+          <p class="pj-closed">{{ 'Lowongan ini sudah ditutup.' | t }}</p>
+        } @else {
+          <div class="pj-actions">
+            <a class="pj-btn pj-btn--gold" routerLink="/login" [queryParams]="returnTo()">{{ 'Masuk untuk melamar' | t }}</a>
+            <a class="pj-btn" routerLink="/login" [queryParams]="returnTo()"><ng-icon name="matBookmarkOutline" size="18px" />{{ 'Simpan' | t }}</a>
+          </div>
+          <p>{{ 'Belum punya akun?' | t }} <a routerLink="/register">{{ 'Daftar gratis' | t }}</a></p>
+        }
+      </aside>
+    </div>
+
+    @if (job.related.length) {
+      <section class="pj-related">
+        <h2>{{ 'Lowongan lainnya' | t }}</h2>
+        <div>
+          @for (other of job.related; track other.slug) {
+            <a class="pj-card" [routerLink]="['/jobs', other.slug]">
+              <strong>{{ other.title }}</strong>
+              <span>{{ other.companyName }}</span>
+              <small>{{ other.city || other.workMode }}</small>
+              @if (pay(other.salaryMin, other.salaryMax); as amount) {
+                <em>{{ amount }}</em>
+              }
+            </a>
+          }
+        </div>
+      </section>
+    }
+  } @else {
+    <div class="pj-card pj-empty">
+      @if (failed() === 'missing') {
+        <h1>{{ 'Lowongan tidak ditemukan' | t }}</h1>
+        <p>{{ 'Mungkin sudah dihapus atau alamatnya salah.' | t }}</p>
+      } @else {
+        <h1>{{ 'Lowongan belum bisa dimuat' | t }}</h1>
+        <p>{{ 'Coba muat ulang sebentar lagi.' | t }}</p>
+      }
+      <a class="pj-btn" routerLink="/">{{ 'Ke Beranda' | t }}</a>
+    </div>
+  }
+</main>

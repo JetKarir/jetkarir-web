@@ -10,11 +10,10 @@ import { SeoService } from '../../../core/services/seo/seo.service';
 import { FeaturedJob, LandingService } from '../../../core/services/main/landing/landing.service';
 import { formatSalary } from '../../../core/utils/job-format';
 import { tint } from '../../../shared/reusables/main-contacts/main-contacts';
-import { Modal } from '../../../shared/reusables/modal/modal';
 
 @Component({
   selector: 'app-landing',
-  imports: [FormsModule, RouterLink, NgIcon, TPipe, Modal],
+  imports: [FormsModule, RouterLink, NgIcon, TPipe],
   providers: [provideIcons({ matPersonOutline, matCloseOutline, matArrowForwardOutline, matBookmarkOutline, matCheckOutline, matDescriptionOutline, matGroupOutline, matBarChartOutline, matLocationOnOutline, matPsychologyOutline, matPublicOutline, matViewKanbanOutline, matWorkOutline })],
   templateUrl: './landing.html',
   styleUrl: './landing.scss',
@@ -27,7 +26,6 @@ export class LandingPage {
   plans = toSignal(this.api.plans().pipe(catchError(() => of([]))), { initialValue: [] });
   faqs = toSignal(this.api.faqs().pipe(catchError(() => of([]))), { initialValue: [] });
 
-  shown = signal<FeaturedJob | null>(null);
   email = '';
   sending = signal(false);
   subscribed = signal(false);
@@ -73,15 +71,16 @@ export class LandingPage {
 
   constructor() {
     const seo = inject(SeoService);
-    const description = 'Swipe lowongan, lamar otomatis dengan AI, pantau setiap tahap rekrutmen, dan bangun tim dari satu akun.';
+    const title = 'Lowongan Kerja Terbaru & Rekrutmen Berbasis AI | JetKarir';
+    const description = 'Cari lowongan kerja terbaru di Indonesia, lamar otomatis dengan AI, buat CV, dan pantau lamaran. Perusahaan bisa pasang lowongan dan merekrut.';
     seo.setPage({
-      title: 'JetKarir — AI-Powered Global Recruitment Platform',
+      title,
       description,
-      keywords: 'AI recruitment, job platform, AI resume builder, auto apply, career platform, lowongan kerja AI, platform rekrutmen',
+      keywords: 'lowongan kerja, loker terbaru, cari kerja, pasang lowongan, rekrutmen, CV builder, auto apply',
       canonical: 'https://jetkarir.com/',
       ogImage: '/images/foto_landing_hero.jpg',
     });
-    seo.setJsonLd({ '@type': 'WebPage', name: 'JetKarir — AI-Powered Global Recruitment Platform', url: 'https://jetkarir.com/', description }, 'page-ld');
+    seo.setJsonLd({ '@type': 'WebPage', name: title, url: 'https://jetkarir.com/', description }, 'page-ld');
   }
 
   money(amount: number) {

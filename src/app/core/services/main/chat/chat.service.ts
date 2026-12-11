@@ -1,5 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient, HttpEventType, HttpParams } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { Subject, firstValueFrom, map, tap } from 'rxjs';
 import { environment } from '../../../../../env/environment';
 import { ApiResponse } from '../../../models/interface/api-response.interface';
@@ -13,6 +14,8 @@ import {
 import { AuthService } from '../../auth/login/login-service';
 import { AuthCookieService } from '../../auth/cookie/cookie-service';
 import { AuthTokenService } from '../../auth/token/token-service';
+import { SettingsService } from '../settings/settings.service';
+import { tr } from '../../../i18n/i18n.service';
 
 const BASE = `${environment.API_URL}api/v1`;
 const MAX_BACKOFF_MS = 30_000;
@@ -27,6 +30,9 @@ export class ChatService {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
   private tokens = inject(AuthTokenService);
+  private settings = inject(SettingsService);
+  private router = inject(Router);
+  private audio?: AudioContext;
   private stream?: AbortController;
   private tabs?: BroadcastChannel;
 
@@ -35,6 +41,8 @@ export class ChatService {
   readonly failed = signal(false);
   /** The conversation on screen; its messages are marked read by the chat page. */
   readonly activeId = signal<string | null>(null);
+  /** Messages already loaded, so going back to a conversation shows them at once. */
+  readonly history = new Map<string, { messages: ChatMessage[]; hasMore: boolean }>();
   /** Message requests are not counted until accepted. */
   readonly unread = computed(() => this.conversations().reduce((sum, c) => sum + (c.request ? 0 : c.unread), 0));
 
@@ -55,6 +63,7 @@ export class ChatService {
     this.tabs?.close();
     this.tabs = undefined;
     this.conversations.set([]);
+    this.history.clear();
     this.activeId.set(null);
     this.loading.set(true);
   }
@@ -195,9 +204,62 @@ export class ChatService {
       lastAttachment: m.attachment?.kind,
       lastMessageAt: m.sentAt,
       lastMine: this.isMine(m.senderId),
-      unread: fromOtherSide && this.activeId() !== m.conversationId ? current.unread + 1 : current.unread,
+      unread: fromOtherSide && !this.watching(m.conversationId) ? current.unread + 1 : current.unread,
     };
     this.conversations.update((list) => [updated, ...list.filter((c) => c.id !== m.conversationId)]);
+  }
+
+  /** The conversation is open and the tab is in front. */
+  private watching(id: string) {
+    return this.activeId() === id && document.visibilityState === 'visible';
+  }
+
+  /** Browsers only ask when this follows a click or a key press. */
+  askToNotify() {
+    if (typeof Notification === 'undefined' || Notification.permission !== 'default') return;
+    if (this.settings.settings().messageAlerts) void Notification.requestPermission();
+  }
+
+  /** Sound and browser notification, from the one tab that reads the stream. */
+  private alert(m: ChatMessage) {
+    if (this.isMine(m.senderId)) return;
+    // wait: a tab that is showing this conversation marks it read first
+    setTimeout(() => {
+      const c = this.conversations().find((x) => x.id === m.conversationId);
+      if (!c || c.request || !c.unread || (c.role === 'CANDIDATE') !== m.fromTeam) return;
+      const { messageSound, messageAlerts, pushEnabled } = this.settings.settings();
+      if (messageSound) this.chime();
+      if (!messageAlerts || !pushEnabled || !document.hidden) return;
+      if (typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+      try {
+        const note = new Notification(c.name, { body: m.content || m.attachment?.name || tr('Voice message'), tag: c.id });
+        note.onclick = () => {
+          window.focus();
+          void this.router.navigate(['/chat'], { queryParams: { c: c.id } });
+          note.close();
+        };
+      } catch {
+        // some mobile browsers only notify from a service worker
+      }
+    }, 1000);
+  }
+
+  /** Two short notes, made here so there is no sound file to load. */
+  private chime() {
+    if (typeof AudioContext === 'undefined') return;
+    const ctx = (this.audio ??= new AudioContext());
+    void ctx.resume();
+    [880, 1175].forEach((frequency, i) => {
+      const at = ctx.currentTime + i * 0.12;
+      const tone = ctx.createOscillator();
+      const gain = ctx.createGain();
+      tone.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.12, at);
+      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.2);
+      tone.connect(gain).connect(ctx.destination);
+      tone.start(at);
+      tone.stop(at + 0.2);
+    });
   }
 
   private apply(event: ChatEvent) {
@@ -294,6 +356,7 @@ export class ChatService {
         if (!type) continue;
         this.tabs?.postMessage({ type, data } satisfies StreamMessage);
         this.receive({ type, data });
+        if (type === 'message' && data) this.alert(JSON.parse(data));
       }
     }
   }

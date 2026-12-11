@@ -185,6 +185,9 @@
               <span class="contact-item__name">{{ contact.name }}</span>
               <span class="contact-item__time">{{ contact.time }}</span>
             </div>
+            @if (contact.subtitle) {
+              <p class="contact-item__subtitle">{{ contact.subtitle }}</p>
+            }
             <p class="contact-item__preview">{{ contact.lastMessage }}</p>
           </div>
 

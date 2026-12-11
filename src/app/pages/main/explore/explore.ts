@@ -4,7 +4,7 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matApartmentOutline, matLocationOnOutline, matScheduleOutline, matSearchOutline, matTuneOutline } from '@ng-icons/material-symbols/outline';
-import { Observable, Subject, catchError, combineLatest, debounceTime, forkJoin, map, of, startWith, switchMap } from 'rxjs';
+import { Observable, Subject, catchError, combineLatest, debounceTime, distinctUntilChanged, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { JobListItem, JobSearchParams, Region } from '../../../core/models/interface/job.interface';
 import { Post } from '../../../core/models/interface/post.interface';
@@ -94,7 +94,8 @@ export class ExplorePage {
   constructor() {
     combineLatest([
       toObservable(this.tab),
-      toObservable(this.query).pipe(debounceTime(300), startWith('')),
+      // the empty text that starts it must not load a second time once the debounce passes
+      toObservable(this.query).pipe(debounceTime(300), startWith(''), distinctUntilChanged()),
       toObservable(this.place),
       toObservable(this.mode),
       this.reload.pipe(startWith(undefined)),

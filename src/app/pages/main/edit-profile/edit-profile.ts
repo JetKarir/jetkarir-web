@@ -2,7 +2,7 @@ import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { tr } from '../../../core/i18n/i18n.service';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -23,13 +23,14 @@ import { Select } from '../../../shared/reusables/select/select';
 import { ContactsEditor } from '../../../shared/reusables/contacts-editor/contacts-editor';
 import { contactGroup, contactValues, padContacts } from '../../../shared/utils/contacts';
 import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
+import { Back } from '../../../shared/directives/back';
 
 const USERNAME = /^[a-z0-9._]{3,30}$/;
 const MAX_IMAGE = 2 * 1024 * 1024;
 
 @Component({
   selector: 'app-edit-profile',
-  imports: [Skeleton, TPipe, ReactiveFormsModule, RouterLink, ToastModule, NgIcon, SectionsOrder, AddSectionDialog, MainWidget, Select, ContactsEditor, CvUploadDialog, AboutDialog],
+  imports: [Back, Skeleton, TPipe, ReactiveFormsModule, ToastModule, NgIcon, SectionsOrder, AddSectionDialog, MainWidget, Select, ContactsEditor, CvUploadDialog, AboutDialog],
   providers: [
     MessageService,
     provideIcons({ matUploadFileOutline, matArrowBackOutline, matUploadOutline, matDeleteOutline }),

@@ -3,7 +3,7 @@
     <div class="edit-page__panel pm__card">
       <header class="pm__head" [style.padding-bottom.rem]="error() ? 1 : 0">
         <div class="pm__title">
-          <a class="pm__back" [routerLink]="['/teams', username()]" [attr.aria-label]="'Back' | t"><ng-icon name="matArrowBackOutline" size="18px" /></a>
+          <a class="pm__back" [appBack]="'/teams/' + username()" [attr.aria-label]="'Back' | t"><ng-icon name="matArrowBackOutline" size="18px" /></a>
           <div>
             <small>{{ 'Team Manage Data' | t }}</small>
             <h1>{{ team()?.name ?? '@' + username() }}</h1>
@@ -55,7 +55,7 @@
           } @else {
             @if (tab() === 'applied') {
               <app-ai-filter [locked]="d.suite ? '' : 'Enterprise Pro'" [search]="searchApplicants" placeholder="Example: age 25–30 with programming experience" (filtered)="filtered.set($event)" />
-              @for (row of applicants(); track row.item.id) {
+              @for (row of applicants(); track row.item.id; let rank = $index) {
                 @let person = row.item;
                 <div class="pm__row" [class.pm__row--scored]="person.matchScore != null">
                   <a class="pm__person" [routerLink]="['/jobs', person.jobId, 'manage']" [queryParams]="{ applicant: person.id }">
@@ -67,9 +67,12 @@
                       }
                     </span>
                     <span>
-                      <strong>{{ person.fullName }}@if (person.priority) { <em class="pm__priority" [title]="'Premium Pro candidate' | t">{{ 'Priority' | t }}</em>}</strong>
-                      <small>{{ person.headline || (person.username ? '@' + person.username : '') }}</small>
-                      <small>{{ 'Applied: {job}' | t: { job: person.jobTitle } }}</small>
+                      <strong>{{ person.fullName }} <em class="pm__rank">#{{ rank + 1 }}</em>@if (person.priority) { <em class="pm__priority" [title]="'Premium Pro candidate' | t">{{ 'Priority' | t }}</em>}</strong>
+                      <small>{{ about(person) }}</small>
+                      @if (person.skills) {
+                        <small class="pm__skills">{{ person.skills }}</small>
+                      }
+                      <em class="pm__applied">{{ 'Applied: {job}' | t: { job: person.jobTitle } }}</em>
                       @if (row.marks.length) {
                     <span class="pm__marks">
                     @for (mark of row.marks; track $index) {
@@ -88,8 +91,9 @@
               }
             } @else {
               <app-ai-filter [locked]="d.suite ? '' : 'Enterprise Pro'" [search]="searchMembers" placeholder="Example: recruiter with interview experience" (filtered)="filtered.set($event)" />
-              @for (row of people(); track row.item.userId) {
+              @for (row of people(); track row.item.userId; let rank = $index) {
                 @let member = row.item;
+                @let fact = facts().get(member.userId);
                 <a class="pm__person" [routerLink]="member.username ? ['/@' + member.username] : null">
                   <span class="pm__avatar" [style.background]="tint(member.fullName).background" [style.color]="tint(member.fullName).color">
                     @if (member.avatarUrl) {
@@ -99,9 +103,11 @@
                     }
                   </span>
                   <span>
-                    <strong>{{ member.fullName }}</strong>
-                    <small>{{ member.username ? '@' + member.username : '' }}</small>
-                    <small>{{ member.role }}</small>
+                    <strong>{{ member.fullName }} <em class="pm__rank">#{{ rank + 1 }}</em> <em class="pm__role">{{ roles[member.role] | t }}</em></strong>
+                    <small>{{ about({ headline: fact?.headline, username: member.username, age: fact?.age, years: fact?.years }) }}</small>
+                    @if (fact?.skills) {
+                      <small class="pm__skills">{{ fact!.skills }}</small>
+                    }
                     @if (row.marks.length) {
                     <span class="pm__marks">
                     @for (mark of row.marks; track $index) {

@@ -18,13 +18,15 @@ import { AiFilter, ranked } from '../../../../shared/reusables/ai-filter/ai-filt
 import { InsightCard } from '../../../../shared/reusables/insight/insight';
 import { teamInsights } from '../../../../shared/utils/insights';
 import { MainWidget } from '../../../../shared/reusables/main-widget/main-widget';
+import { TEAM_ROLE_LABELS } from '../team-roles';
+import { Back } from '../../../../shared/directives/back';
 
 type Tab = 'dashboard' | 'applied' | 'members';
 
 /** A team's hiring at a glance, who applied and who is in it (/teams/:username/manage). */
 @Component({
   selector: 'app-team-manage',
-  imports: [Skeleton, RouterLink, NgIcon, TPipe, MainWidget, MatchDialog, AiFilter, InsightCard],
+  imports: [Back, Skeleton, RouterLink, NgIcon, TPipe, MainWidget, MatchDialog, AiFilter, InsightCard],
   providers: [provideIcons({ matArrowBackOutline })],
   templateUrl: './team-manage.html',
   styleUrls: ['../../../../shared/styles/edit-page.scss', '../../post-manage/post-manage.scss'],
@@ -51,6 +53,7 @@ export class TeamManagePage {
     { key: 'members', label: 'Members' },
   ];
   initials = initials;
+  roles = TEAM_ROLE_LABELS;
   tint = tint;
 
   insights = computed(() => teamInsights(this.data()?.days ?? [], this.data()?.applicants ?? []));
@@ -68,6 +71,17 @@ export class TeamManagePage {
 
   applicants = computed(() => ranked(this.data()?.applicants ?? [], this.filtered(), (a) => a.userId));
   people = computed(() => ranked(this.members(), this.filtered(), (m) => m.userId));
+  /** A person in one line: headline, age and experience, as far as we know them. */
+  about(p: { headline?: string; username?: string | null; age?: number; years?: number }) {
+    return [
+      p.headline || (p.username ? '@' + p.username : ''),
+      p.age != null ? tr('Age {n}', { n: p.age }) : '',
+      p.years != null ? tr('{n} years of experience', { n: p.years }) : '',
+    ].filter(Boolean).join(' · ');
+  }
+
+  facts = computed(() => new Map((this.data()?.memberFacts ?? []).map((f) => [f.userId, f])));
+
   searchApplicants = (q: string) => this.jobs.filterTeamPeople(this.username(), 'applicants', q);
   searchMembers = (q: string) => this.jobs.filterTeamPeople(this.username(), 'members', q);
 

@@ -8,11 +8,12 @@ import { SkeletonModule } from 'primeng/skeleton';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { HelpFaq } from '../../../core/models/interface/premium.interface';
 import { PremiumService } from '../../../core/services/main/premium/premium.service';
+import { Back } from '../../../shared/directives/back';
 
 /** Contacts and questions, inside the app. */
 @Component({
   selector: 'app-help-center',
-  imports: [NgIcon, RouterLink, SkeletonModule, TPipe],
+  imports: [Back, NgIcon, RouterLink, SkeletonModule, TPipe],
   providers: [provideIcons({ matArrowBackOutline, matKeyboardArrowUpOutline, matKeyboardArrowDownOutline, matMailOutline })],
   templateUrl: './help-center.html',
   styleUrl: './help-center.scss',

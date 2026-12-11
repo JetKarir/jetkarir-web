@@ -43,7 +43,7 @@
             }
           </div>
           <div class="edit-page__actions">
-            <a class="edit-page__round edit-page__round--outline" [routerLink]="editing ? ['/teams', editing] : '/teams'" [attr.aria-label]="'Back' | t">
+            <a class="edit-page__round edit-page__round--outline" [appBack]="editing ? '/teams/' + editing : '/teams'" [attr.aria-label]="'Back' | t">
               <ng-icon name="matArrowBackOutline" size="18px" />
             </a>
             <button type="button" class="edit-page__save" [disabled]="saving()" (click)="save()" [class.is-loading]="saving()">

@@ -1,9 +1,12 @@
 import { inject } from '@angular/core';
 import { Route, Router, Routes, UrlSegment } from '@angular/router';
 import { publicGuard, authMatch, publicMatch } from './core/guards/auth.guard';
+import { isJobRef } from './core/utils/job-ref';
 
 const atUsernameMatch = (_route: Route, segments: UrlSegment[]) =>
   (segments[0]?.path ?? '').startsWith('@');
+
+const toJobSearch = () => inject(Router).createUrlTree(['/jobs'], { queryParams: { tab: 'find' } });
 
 export const routes: Routes = [
   /* ── Main App (with app navbar, requires login) ── */
@@ -92,6 +95,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/main/saved/saved').then((m) => m.SavedPage),
       },
       { path: 'applications', redirectTo: 'jobs', pathMatch: 'full' },
+      // the public job lists; signed in, the search tab does that job
+      // (a guard, not redirectTo: the server turns plain redirects into answers for everybody)
+      { path: 'lowongan', pathMatch: 'full', canActivate: [toJobSearch], children: [] },
+      { path: 'lowongan/:city', pathMatch: 'full', canActivate: [toJobSearch], children: [] },
       {
         path: 'notif',
         loadComponent: () =>
@@ -176,6 +183,36 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () => import('./pages/landing/home/landing').then((m) => m.LandingPage),
+      },
+      {
+        path: 'lowongan',
+        loadComponent: () => import('./pages/landing/jobs/job-list').then((m) => m.JobListPage),
+      },
+      {
+        path: 'lowongan/:city',
+        loadComponent: () => import('./pages/landing/jobs/job-list').then((m) => m.JobListPage),
+      },
+      {
+        // signed in, these open inside the app (see ':username', 'teams' and 'posts' above)
+        path: ':username',
+        canMatch: [atUsernameMatch],
+        loadComponent: () => import('./pages/landing/public/public-profile').then((m) => m.PublicProfilePage),
+      },
+      {
+        path: 'teams/:username',
+        canMatch: [(_route: Route, segments: UrlSegment[]) => !['new', 'search'].includes(segments[1]?.path ?? '')],
+        loadComponent: () => import('./pages/landing/public/public-team').then((m) => m.PublicTeamPage),
+      },
+      {
+        path: 'posts/:id',
+        canMatch: [(_route: Route, segments: UrlSegment[]) => segments[1]?.path !== 'new'],
+        loadComponent: () => import('./pages/landing/public/public-post').then((m) => m.PublicPostPage),
+      },
+      {
+        // signed in, the same address opens inside the app (see 'jobs' above)
+        path: 'jobs/:ref',
+        canMatch: [(_route: Route, segments: UrlSegment[]) => isJobRef(segments[1]?.path)],
+        loadComponent: () => import('./pages/landing/job/public-job').then((m) => m.PublicJobPage),
       },
     ],
   },

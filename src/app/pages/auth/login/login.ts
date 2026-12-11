@@ -9,7 +9,7 @@ import {
   fluentEyeOff,
 } from '@ng-icons/fluent-ui';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { LoginService } from '../../../core/services/auth/login/login-service';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
@@ -34,6 +34,7 @@ import { OtherLoginService } from '../../../core/services/auth/login/login-servi
 export class LoginPage implements AfterViewInit {
   private fb = inject(FormBuilder);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private loginService = inject(LoginService);
   private gsi = inject(OtherLoginService);
 
@@ -66,7 +67,7 @@ export class LoginPage implements AfterViewInit {
     this.alterErrorMessage.set(null);
     this.loginService.loginWithGoogle({ idToken }).subscribe({
       next: () => {
-        this.router.navigate(['/home']);
+        this.enter();
       },
       error: (err) => {
         this.loading.set(false);
@@ -93,7 +94,7 @@ export class LoginPage implements AfterViewInit {
           this.twoFactorToken.set(res.data.twoFactorToken ?? null);
           return;
         }
-        this.router.navigate(['/home']);
+        this.enter();
       },
       error: (err) => {
         this.loading.set(false);
@@ -104,13 +105,19 @@ export class LoginPage implements AfterViewInit {
     });
   }
 
+  /** Back to the page that asked to sign in, such as a job; only addresses inside the app. */
+  private enter() {
+    const url = this.route.snapshot.queryParamMap.get('returnUrl');
+    void this.router.navigateByUrl(url?.startsWith('/') && !url.startsWith('//') ? url : '/home');
+  }
+
   submitCode() {
     const token = this.twoFactorToken();
     if (!token || !this.code().trim()) return;
     this.loading.set(true);
     this.errorMessage.set(null);
     this.loginService.loginTwoFactor({ twoFactorToken: token, code: this.code().trim() }).subscribe({
-      next: () => this.router.navigate(['/home']),
+      next: () => this.enter(),
       error: (err) => {
         this.loading.set(false);
         this.errorMessage.set(err?.error?.message ?? tr('That code is not valid.'));

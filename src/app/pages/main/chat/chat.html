@@ -77,9 +77,7 @@
         <!-- Messages -->
         <div class="chat__messages" #msgList aria-live="polite" (scroll)="onScroll()">
           @if (loadingMessages()) {
-            <p-skeleton height="2.5rem" width="60%" />
-            <p-skeleton height="2.5rem" width="45%" class="chat__skeleton-mine" />
-            <p-skeleton height="2.5rem" width="55%" />
+            <ng-container [ngTemplateOutlet]="bubbles" />
           } @else if (loadFailed()) {
             <p class="chat__note">{{ 'Could not load messages, try again later.' | t }}</p>
           } @else {
@@ -88,14 +86,20 @@
                 {{ 'Load earlier messages' | t }}
               </button>
             }
-            @for (msg of messages(); track msg.clientId) {
+            @for (item of thread(); track item.msg.clientId) {
+              @let msg = item.msg;
+              @if (item.day) {
+                <span class="chat__day">{{ item.day }}</span>
+              }
               <div
                 class="chat__msg-group"
+                [class.chat__msg-group--follow]="!item.first"
+                [class.chat__msg-group--sent]="sentHere.has(msg.clientId)"
                 [class.chat__msg-group--mine]="onMySide(msg)"
                 [class.chat__msg-group--flash]="flashId() === msg.id"
                 [attr.data-id]="msg.id"
               >
-                @if (onMySide(msg) && !isMine(msg)) {
+                @if (item.first && onMySide(msg) && !isMine(msg)) {
                   <span class="chat__msg-sender">{{ msg.senderName }}</span>
                 }
                 <div
@@ -106,7 +110,24 @@
                   (touchend)="onTouchEnd(msg)"
                   (touchcancel)="swipe.set(null)"
                 >
-                  <div class="chat__bubble" [class.chat__bubble--mine]="onMySide(msg)" (dblclick)="reply(msg)">
+                  @if (!onMySide(msg)) {
+                    <span class="chat__mini" aria-hidden="true">
+                      @if (item.first) {
+                        @if (contact.avatarUrl) {
+                          <img [src]="contact.avatarUrl" alt="" />
+                        } @else {
+                          <span [style.background]="tint(contact.name).background" [style.color]="tint(contact.name).color">{{ initials(contact.name) }}</span>
+                        }
+                      }
+                    </span>
+                  }
+                  <div
+                    class="chat__bubble"
+                    [class.chat__bubble--mine]="onMySide(msg)"
+                    [class.chat__bubble--emoji]="!msg.attachment && !msg.replyTo && isEmojiOnly(msg.content)"
+                    [title]="messageTime(msg.sentAt)"
+                    (dblclick)="reply(msg)"
+                  >
                     @if (msg.replyTo; as quote) {
                       <button type="button" class="chat__quote" (click)="jumpTo(quote.id)">
                         <strong>{{ quoteName(quote) }}</strong>
@@ -119,17 +140,26 @@
                     </button>
                   }
                 </div>
-                <span class="chat__msg-time">
-                  {{ messageTime(msg.sentAt) }}
-                  @if (msg.id === seenId()) {
-                    · {{ 'Seen' | t }}
-                  }
-                </span>
+                @if (item.last || msg.id === seenId()) {
+                  <span class="chat__msg-time">
+                    {{ messageTime(msg.sentAt) }}
+                    @if (isMine(msg)) {
+                      <ng-icon
+                        class="chat__tick"
+                        [class.chat__tick--read]="isRead(msg)"
+                        [name]="isRead(msg) ? 'matDoneAllOutline' : 'matCheckOutline'"
+                        size="12px"
+                        [title]="(isRead(msg) ? 'Seen' : 'Sent') | t"
+                        [attr.aria-label]="(isRead(msg) ? 'Seen' : 'Sent') | t"
+                      />
+                    }
+                  </span>
+                }
               </div>
             }
             @for (p of activePending(); track p.clientId) {
               <div class="chat__msg-group chat__msg-group--mine chat__msg-group--pending">
-                <div class="chat__bubble chat__bubble--mine">
+                <div class="chat__bubble chat__bubble--mine" [class.chat__bubble--emoji]="!p.upload && !p.replyTo && isEmojiOnly(p.content)">
                   @if (p.replyTo; as quote) {
                     <span class="chat__quote"><strong>{{ quoteName(quote) }}</strong><span>{{ quote.content }}</span></span>
                   }@if (p.upload; as up) {
@@ -162,6 +192,20 @@
                     {{ 'Sending…' | t }}
                   }
                 </span>
+              </div>
+            }
+            @if (typing()) {
+              <div class="chat__msg-group">
+                <div class="chat__msg-row">
+                  <span class="chat__mini" aria-hidden="true">
+                    @if (contact.avatarUrl) {
+                      <img [src]="contact.avatarUrl" alt="" />
+                    } @else {
+                      <span [style.background]="tint(contact.name).background" [style.color]="tint(contact.name).color">{{ initials(contact.name) }}</span>
+                    }
+                  </span>
+                  <div class="chat__bubble chat__typing" [attr.aria-label]="'Typing…' | t"><i></i><i></i><i></i></div>
+                </div>
               </div>
             }
             @if (!messages().length && !activePending().length) {
@@ -244,13 +288,27 @@
           </div>
           }
         }
+      } @else if (loadingList() || (activeId() && loadingMessages())) {
+        <div class="chat__conv-header">
+          <div class="chat__conv-user">
+            <p-skeleton shape="circle" size="2.25rem" />
+            <div class="chat__skeleton-name">
+              <p-skeleton height="0.75rem" width="8rem" />
+              <p-skeleton height="0.5rem" width="5rem" />
+            </div>
+          </div>
+        </div>
+        <div class="chat__messages" [attr.aria-label]="'Loading…' | t">
+          <ng-container [ngTemplateOutlet]="bubbles" />
+        </div>
+        <div class="chat__input-bar">
+          <p-skeleton class="chat__skeleton-input" height="2.5rem" borderRadius="12px" />
+        </div>
       } @else {
         <!-- Empty State -->
         <div class="chat__empty">
           <ng-icon name="matChatOutline" class="chat__empty-icon" />
-          @if (activeId() && (loadingMessages() || loadingList())) {
-            <p>{{ 'Loading…' | t }}</p>
-          } @else if (activeId()) {
+          @if (activeId()) {
             <h3>{{ 'Conversation not found.' | t }}</h3>
             <button type="button" class="chat__older" (click)="back()">{{ 'Back to chats' | t }}</button>
           } @else {
@@ -261,6 +319,14 @@
       }
     </div>
   </section>
+
+  <ng-template #bubbles>
+    <div class="chat__skeleton" aria-hidden="true">
+      @for (b of skeletonBubbles; track $index) {
+        <p-skeleton [height]="b.height" [width]="b.width" borderRadius="12px" [class.chat__skeleton-mine]="b.mine" />
+      }
+    </div>
+  </ng-template>
 
   <!-- Right: Contacts Widget -->
   <app-main-contacts

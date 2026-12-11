@@ -92,6 +92,24 @@
   }
 }
 
+// The buttons come in one wrapper, so the footer's own gap does not reach them. :where keeps
+// this the weakest rule: a wrapper that sets its own layout still wins.
+::ng-deep :where(.modal__footer > [modal-footer]) {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.6rem;
+
+  @media (max-width: 480px) {
+    > button,
+    > a {
+      flex: 1 1 auto;
+    }
+  }
+}
+
 .modal__backdrop--plain {
   background: rgba(16, 35, 71, 0.6);
   backdrop-filter: blur(4px);

@@ -9,6 +9,7 @@ const BASE = `${environment.API_URL}api/v1`;
 
 export interface FeaturedJob {
   id: string;
+  slug: string;
   title: string;
   companyName: string;
   logoUrl?: string;

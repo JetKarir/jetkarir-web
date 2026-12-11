@@ -2,6 +2,11 @@ User-agent: *
 Allow: /
 Allow: /about
 Allow: /auth/help
+Allow: /auth/terms
+Allow: /auth/privacy
+Allow: /lowongan
+Allow: /teams/
+Allow: /posts/
 Disallow: /login
 Disallow: /register
 Disallow: /admin
@@ -9,7 +14,14 @@ Disallow: /auth/forgot-password
 Disallow: /auth/verify-email
 Disallow: /auth/reset-password
 Disallow: /home
-Disallow: /jobs
+Disallow: /jobs$
+Disallow: /jobs?
+Disallow: /teams/new
+Disallow: /teams/search
+Disallow: /posts/new
+Disallow: /jobs/new
+Disallow: /jobs/*/manage
+Disallow: /jobs/*/edit
 Disallow: /applications
 Disallow: /profile
 Disallow: /notifications

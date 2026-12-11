@@ -1,6 +1,6 @@
 import { Skeleton } from '../../../../shared/reusables/skeleton/skeleton';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -16,11 +16,12 @@ import { TeamSummary } from '../../../../core/models/interface/team.interface';
 import { MainWidget } from '../../../../shared/reusables/main-widget/main-widget';
 import { TeamAvatar } from '../../../../shared/reusables/team-avatar/team-avatar';
 import { teamSubtitle } from '../team-format';
+import { Back } from '../../../../shared/directives/back';
 
 /** Join Team: find a team by name and join it (or ask to, when it needs an admin's approval). */
 @Component({
   selector: 'app-team-search',
-  imports: [Skeleton, TPipe, RouterLink, ReactiveFormsModule, ToastModule, NgIcon, MainWidget, TeamAvatar],
+  imports: [Back, Skeleton, TPipe, ReactiveFormsModule, ToastModule, NgIcon, MainWidget, TeamAvatar],
   providers: [MessageService, provideIcons({ matArrowBackOutline, matSearchOutline })],
   templateUrl: './team-search.html',
   styleUrl: './team-search.scss',

@@ -16,6 +16,11 @@ export class CatalogService {
     return this.http.get<ApiResponse<Country[]>>(`${API}/countries`).pipe(map((r) => r.data));
   }
 
+  /** The skill a typed name stands for; a new, unverified one when nothing does. */
+  addSkill(name: string) {
+    return this.http.post<ApiResponse<SkillSearchResult>>(`${API}/skills`, { name }).pipe(map((r) => r.data));
+  }
+
   searchSkills(q: string) {
     return this.http
       .get<ApiResponse<{ results: SkillSearchResult[] }>>(`${API}/skills/search`, {

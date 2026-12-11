@@ -8,6 +8,8 @@ export interface SeoConfig {
   canonical?: string;
   ogImage?: string;
   ogType?: string;
+  /** the page is kept out of search results */
+  noindex?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -17,8 +19,11 @@ export class SeoService {
   private document = inject(DOCUMENT);
 
   setPage(config: SeoConfig): void {
+    // a path on this site, or a full address (a company logo, a profile photo)
     const image = config.ogImage
-      ? `https://jetkarir.com${config.ogImage}`
+      ? /^https?:\/\//.test(config.ogImage)
+        ? config.ogImage
+        : `https://jetkarir.com${config.ogImage}`
       : 'https://jetkarir.com/images/foto_landing_hero.jpg';
     const type = config.ogType ?? 'website';
 
@@ -35,6 +40,10 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:image', content: image });
     this.meta.updateTag({ property: 'og:type', content: type });
     this.meta.updateTag({ property: 'og:site_name', content: 'JetKarir' });
+    this.meta.updateTag({ property: 'og:locale', content: 'id_ID' });
+
+    if (config.noindex) this.meta.updateTag({ name: 'robots', content: 'noindex' });
+    else this.meta.updateTag({ name: 'robots', content: 'index, follow' });
 
     if (config.canonical) {
       this.meta.updateTag({ property: 'og:url', content: config.canonical });
@@ -54,7 +63,8 @@ export class SeoService {
     const script = this.document.createElement('script');
     script.type = 'application/ld+json';
     script.id = id;
-    script.text = JSON.stringify({ '@context': 'https://schema.org', ...data });
+    // '<' is escaped so that text written by users cannot close the script element
+    script.text = JSON.stringify({ '@context': 'https://schema.org', ...data }).replace(/</g, '\\u003c');
     this.document.head.appendChild(script);
   }
 
