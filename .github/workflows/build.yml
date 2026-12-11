@@ -1,96 +1,57 @@
-name: Build and push image
+name: Build and publish image
 
 on:
   push:
-    branches: [kpd] # <--- Changed this from main to kpd
+    branches: [dev, prod]
     tags: ["v*"]
   pull_request:
-    branches: [kpd] # <--- Changed this from main to kpd
+    branches: [dev, prod]
   workflow_dispatch:
 
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
-    environment: ${{ github.ref_type == 'tag' && 'kpd' || github.ref_name }}
-    permissions:
-      contents: read
-      packages: write
-
+    environment: ${{ github.ref_name == 'prod' && 'production' || 'development' }}
+    env:
+      REGISTRY: ghcr.io
+      IMAGE_NAME: ghcr.io/jetkarir/jetkarir-web
+      IMAGE_TAG: ${{ github.ref_name }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
       - name: Install Podman
         run: |
           sudo apt-get update
           sudo apt-get install -y podman
-
-      - name: Log in to GHCR
-        run: |
-          echo "${{ secrets.GITHUB_TOKEN }}" | podman login ${{ env.REGISTRY }} \
-            --username ${{ github.actor }} \
-            --password-stdin
-
-      - name: Extract metadata
-        id: meta
-        uses: docker/metadata-action@v5
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=ref,event=branch
-            type=sha,prefix=sha-
-            type=semver,pattern={{version}}
-            type=raw,value=latest,enable={{is_default_branch}}
-
-      - name: Generate environment.ts
+      - name: Install web dependencies
+        run: npm ci
+      - name: Generate environment configuration
         env:
           API_URL: ${{ secrets.API_URL }}
           OAUTH_GOOGLE_CLIENT_ID: ${{ secrets.OAUTH_GOOGLE_CLIENT_ID }}
         run: node src/env/set-env.js ci
-
-      - name: Build image
-        run: |
-          IFS=',' read -ra TAGS <<< "${{ steps.meta.outputs.tags }}"
-          TAG_ARGS=""
-          for tag in "${TAGS[@]}"; do
-            TAG_ARGS="$TAG_ARGS --tag $tag"
-          done
-
-          LABEL_ARGS=""
-          IFS=',' read -ra LABELS <<< "${{ steps.meta.outputs.labels }}"
-          for label in "${LABELS[@]}"; do
-            LABEL_ARGS="$LABEL_ARGS --label $label"
-          done
-
-          podman build \
-            --file .dockerfile \
-            $TAG_ARGS \
-            $LABEL_ARGS \
-            .
-
-      - name: Push image
+      - name: Log in to GHCR
         if: github.event_name != 'pull_request'
         run: |
-          IFS=',' read -ra TAGS <<< "${{ steps.meta.outputs.tags }}"
-          for tag in "${TAGS[@]}"; do
-            podman push "$tag"
-          done
-          
-      - name: Notify infra repo to deploy
-        if: github.ref == 'refs/heads/kpd' && github.event_name != 'pull_request'
-        uses: peter-evans/repository-dispatch@v3
-        with:
-          token: ${{ secrets.DEPLOY_TOKEN }}
-          repository: jetkarir/jetkarir-infra
-          event-type: deploy
-          client-payload: |
-            {
-              "service": "${{ github.event.repository.name }}",
-              "image": "${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest",
-              "sha": "${{ github.sha }}"
-            }
+          echo "${{ secrets.GITHUB_TOKEN }}" | podman login "$REGISTRY" \
+            --username "${{ github.actor }}" --password-stdin
+      - name: Build image
+        run: |
+          podman build --file .dockerfile \
+            --tag "$IMAGE_NAME:$IMAGE_TAG" \
+            --tag "$IMAGE_NAME:sha-${{ github.sha }}" .
+      - name: Push environment and immutable tags
+        if: github.event_name != 'pull_request'
+        run: |
+          podman push "$IMAGE_NAME:$IMAGE_TAG"
+          podman push "$IMAGE_NAME:sha-${{ github.sha }}"
 
+      # The environment-aware infra workflow is run manually for now. This avoids
+      # accidentally dispatching a dev build into production before promotion logic exists.
