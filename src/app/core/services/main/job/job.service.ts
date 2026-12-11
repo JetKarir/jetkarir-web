@@ -3,10 +3,22 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { catchError, throwError } from 'rxjs';
 import { environment } from '../../../../../env/environment';
 import { ApiResponse } from '../../../models/interface/api-response.interface';
-import { JobListItem, JobDetail, JobSearchParams } from '../../../models/interface/job.interface';
-import { ApplyRequest } from '../../../models/interface/application.interface';
+import {
+  JobListItem,
+  JobDetail,
+  JobStats,
+  Region,
+  JobSearchParams,
+  JobCreateRequest,
+  Applicant,
+  ApplicantStatus,
+  MasterItem,
+  SavedJob,
+} from '../../../models/interface/job.interface';
+import { Ad, AdInput } from '../../../models/interface/post.interface';
+import { Application, ApplyRequest } from '../../../models/interface/application.interface';
 
-const BASE = `${environment.API_URL}api`;
+const BASE = `${environment.API_URL}api/v1`;
 
 @Injectable({ providedIn: 'root' })
 export class JobService {
@@ -15,12 +27,14 @@ export class JobService {
   searchJobs(params: JobSearchParams = {}) {
     let httpParams = new HttpParams();
     if (params.q) httpParams = httpParams.set('q', params.q);
+    if (params.following) httpParams = httpParams.set('following', true);
     if (params.categoryId) httpParams = httpParams.set('categoryId', params.categoryId);
     if (params.city) httpParams = httpParams.set('city', params.city);
     if (params.province) httpParams = httpParams.set('province', params.province);
     if (params.salaryMin) httpParams = httpParams.set('salaryMin', params.salaryMin);
     if (params.salaryMax) httpParams = httpParams.set('salaryMax', params.salaryMax);
     if (params.sort) httpParams = httpParams.set('sort', params.sort);
+    if (params.hideActed) httpParams = httpParams.set('hideActed', true);
     if (params.page) httpParams = httpParams.set('page', params.page);
     if (params.limit) httpParams = httpParams.set('limit', params.limit);
     if (params.fieldIds?.length) {
@@ -39,7 +53,7 @@ export class JobService {
     }
 
     return this.http
-      .get<ApiResponse<JobListItem[]>>(`${BASE}/jobs/search`, { params: httpParams })
+      .get<ApiResponse<JobListItem[]>>(`${BASE}/jobs`, { params: httpParams })
       .pipe(catchError((err) => throwError(() => err)));
   }
 
@@ -51,13 +65,105 @@ export class JobService {
 
   applyJob(jobId: string, body: ApplyRequest) {
     return this.http
-      .post<ApiResponse<unknown>>(`${BASE}/jobs/${jobId}/applications`, body)
+      .post<ApiResponse<Application>>(`${BASE}/jobs/${jobId}/applications`, body)
       .pipe(catchError((err) => throwError(() => err)));
   }
 
+  createJob(body: JobCreateRequest) {
+    return this.http
+      .post<ApiResponse<JobDetail>>(`${BASE}/jobs`, body)
+      .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  teamJobs(username: string) {
+    return this.http
+      .get<ApiResponse<JobListItem[]>>(`${BASE}/teams/${username}/jobs`)
+      .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  /** The jobs a person posted in their own name. */
+  profileJobs(username: string) {
+    return this.http.get<ApiResponse<JobListItem[]>>(`${BASE}/profiles/${username}/jobs`);
+  }
+
+  /** Provinces and cities of Indonesia; without a query the provinces. */
+  regions(q: string) {
+    return this.http.get<ApiResponse<Region[]>>(`${BASE}/regions`, { params: q ? { q } : {} });
+  }
+
+  jobStats(jobId: string) {
+    return this.http.get<ApiResponse<JobStats>>(`${BASE}/jobs/${jobId}/stats`);
+  }
+
+  saveJob(jobId: string) {
+    return this.http
+      .put<ApiResponse<unknown>>(`${BASE}/jobs/${jobId}/save`, {})
+      .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  unsaveJob(jobId: string) {
+    return this.http
+      .delete<ApiResponse<unknown>>(`${BASE}/jobs/${jobId}/save`)
+      .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  savedJobs() {
+    return this.http
+      .get<ApiResponse<SavedJob[]>>(`${BASE}/me/saved-jobs`)
+      .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  myApplications() {
+    return this.http
+      .get<ApiResponse<Application[]>>(`${BASE}/me/applications`)
+      .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  /** type: employment-types | work-modes | career-levels | categories */
   getMasterData(type: string) {
     return this.http
-      .get<ApiResponse<{ id: number; code: string; name: string }[]>>(`${BASE}/master/${type}`)
+      .get<ApiResponse<MasterItem[]>>(`${BASE}/master/${type}`)
+      .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  updateJob(jobId: string, body: Omit<JobCreateRequest, 'teamUsername'>) {
+    return this.http
+      .put<ApiResponse<JobDetail>>(`${BASE}/jobs/${jobId}`, body)
+      .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  setJobStatus(jobId: string, status: 'PUBLISHED' | 'CLOSED') {
+    return this.http
+      .patch<ApiResponse<JobDetail>>(`${BASE}/jobs/${jobId}/status`, { status })
+      .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  /** Opens the payment for promoting a job; the answer carries the payment page. */
+  buyAd(jobId: string, input: AdInput) {
+    return this.http.post<ApiResponse<Ad>>(`${BASE}/jobs/${jobId}/ads`, input);
+  }
+
+  deleteJob(jobId: string) {
+    return this.http
+      .delete<ApiResponse<unknown>>(`${BASE}/jobs/${jobId}`)
+      .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  jobApplicants(jobId: string) {
+    return this.http
+      .get<ApiResponse<Applicant[]>>(`${BASE}/jobs/${jobId}/applications`)
+      .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  setApplicantStatus(jobId: string, applicationId: string, status: ApplicantStatus) {
+    return this.http
+      .patch<ApiResponse<Applicant>>(`${BASE}/jobs/${jobId}/applications/${applicationId}`, { status })
+      .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  withdrawApplication(applicationId: string) {
+    return this.http
+      .delete<ApiResponse<unknown>>(`${BASE}/me/applications/${applicationId}`)
       .pipe(catchError((err) => throwError(() => err)));
   }
 }

@@ -1,0 +1,119 @@
+@let p = view();
+<article class="post">
+  <header class="post__head">
+    <a class="post__avatar" [routerLink]="link()" [style.background]="tint(name()).background" [style.color]="tint(name()).color" tabindex="-1" aria-hidden="true">
+      @if (avatar()) {
+        <img [src]="avatar()" alt="" />
+      } @else {
+        {{ initials(name()) }}
+      }
+    </a>
+    <div class="post__who">
+      <a class="post__name" [routerLink]="link()">{{ name() }}</a>
+      <span class="post__meta">
+        @if (p.team) {
+          {{ 'by {name}' | t: { name: p.author.name } }} ·
+        }
+        {{ date() }}
+        @if (p.audience === 'CLOSE_FRIENDS') {
+          · {{ 'Close Friends' | t }}
+        }
+        @if (p.promoted) {
+          · <strong>{{ 'Promoted' | t }}</strong>
+        }
+        @if (p.status === 'DRAFT') {
+          · <strong>{{ 'Draft' | t }}</strong>
+        } @else if (expired()) {
+          · <strong>{{ 'Expired' | t }}</strong>
+        }
+      </span>
+    </div>
+
+    <div class="post__menu-wrap">
+      <button type="button" class="post__icon-btn" (click)="menu.set(menu() === 'closed' ? 'open' : 'closed')" [attr.aria-expanded]="menu() !== 'closed'" [attr.aria-label]="'Post menu' | t" [title]="'Post menu' | t">
+        <ng-icon name="matMoreVertOutline" size="20px" />
+      </button>
+      @if (menu() !== 'closed') {
+        <div class="post__menu" role="menu">
+          @if (menu() === 'delete') {
+            <p>{{ 'Delete this post? This cannot be undone.' | t }}</p>
+            <button type="button" role="menuitem" class="post__danger" (click)="remove()">{{ 'Delete' | t }}</button>
+            <button type="button" role="menuitem" (click)="menu.set('closed')">{{ 'Cancel' | t }}</button>
+          } @else if (menu() === 'report') {
+            <p>{{ 'Why are you reporting this post?' | t }}</p>
+            <button type="button" role="menuitem" (click)="report('Spam')">{{ 'Spam' | t }}</button>
+            <button type="button" role="menuitem" (click)="report('Scam')">{{ 'Scam or fraud' | t }}</button>
+            <button type="button" role="menuitem" (click)="report('Offensive')">{{ 'Offensive content' | t }}</button>
+          } @else if (p.mine) {
+            <button type="button" role="menuitem" (click)="manage()"><ng-icon name="matBarChartOutline" size="16px" /> {{ 'Manage' | t }}</button>
+            <button type="button" role="menuitem" (click)="edit()"><ng-icon name="matEditOutline" size="16px" /> {{ 'Edit' | t }}</button>
+            <button type="button" role="menuitem" class="post__danger" (click)="menu.set('delete')"><ng-icon name="matDeleteOutline" size="16px" /> {{ 'Delete' | t }}</button>
+          } @else {
+            <button type="button" role="menuitem" (click)="menu.set('report')">{{ 'Report post' | t }}</button>
+            <button type="button" role="menuitem" class="post__danger" (click)="block()">{{ 'Block {name}' | t: { name: p.author.name } }}</button>
+          }
+        </div>
+      }
+    </div>
+  </header>
+
+  @if (p.banner) {
+    <div class="post__images">
+      <img [src]="p.banner.url" [alt]="p.title" loading="lazy" draggable="false" />
+    </div>
+  }
+  @if (p.images.length) {
+    <div class="post__images" [class.post__images--many]="p.images.length > 1">
+      @for (image of p.images; track image.key) {
+        <img [src]="image.url" [alt]="p.title" loading="lazy" draggable="false" />
+      }
+    </div>
+  }
+
+  <h2 class="post__title">{{ p.title }}</h2>
+  <div class="post__body" [innerHTML]="body()"></div>
+
+  @for (file of p.attachments; track file.key) {
+    @if (file.kind === 'VIDEO') {
+      <video class="post__video" [src]="file.url" controls preload="metadata" [attr.aria-label]="file.name"></video>
+    } @else {
+      <a class="post__file" [href]="file.url" target="_blank" rel="noopener" [download]="file.name">
+        <ng-icon name="matAttachFileOutline" size="16px" /> {{ file.name }}
+      </a>
+    }
+  }
+  @if (p.music) {
+    <p class="post__music"><ng-icon name="matMusicNoteOutline" size="14px" /> {{ p.music }}</p>
+  }
+
+  @if (p.hashtags.length) {
+    <p class="post__tags">
+      @for (tag of p.hashtags; track tag) {
+        <span>#{{ tag }}</span>
+      }
+    </p>
+  }
+  @if (p.linkUrl) {
+    <a class="post__link" [href]="p.linkUrl" target="_blank" rel="noopener noreferrer nofollow">{{ p.linkLabel }}</a>
+  }
+  @if (p.buttonUrl) {
+    <a class="post__button" [href]="p.buttonUrl" target="_blank" rel="noopener noreferrer nofollow">{{ p.buttonLabel }}</a>
+  }
+
+  @if (actions() && p.status === 'PUBLISHED') {
+    <footer class="post__actions">
+      <button type="button" [class.is-on]="p.liked" [disabled]="busy()" (click)="toggle('LIKE')" [attr.aria-pressed]="p.liked" [attr.aria-label]="'Like' | t" [title]="'Like' | t">
+        <ng-icon [name]="p.liked ? 'matFavoriteFillOutline' : 'matFavoriteOutline'" size="19px" /> {{ p.likes }}
+      </button>
+      <a [routerLink]="['/posts', p.id]" [attr.aria-label]="'Comments' | t" [title]="'Comments' | t">
+        <ng-icon name="matChatBubbleOutline" size="19px" /> {{ p.comments }}
+      </a>
+      <button type="button" (click)="share()" [attr.aria-label]="'Share' | t" [title]="'Share' | t">
+        <ng-icon name="matShareOutline" size="19px" />
+      </button>
+      <button type="button" class="post__save" [class.is-on]="p.saved" [disabled]="busy()" (click)="toggle('SAVE')" [attr.aria-pressed]="p.saved" [attr.aria-label]="'Save' | t" [title]="'Save' | t">
+        <ng-icon [name]="p.saved ? 'matBookmarkFillOutline' : 'matBookmarkOutline'" size="19px" />
+      </button>
+    </footer>
+  }
+</article>

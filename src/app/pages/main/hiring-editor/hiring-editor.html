@@ -1,0 +1,292 @@
+<p-toast position="top-center" />
+
+<div class="pe edit-page">
+  <section class="edit-page__feed">
+    <div class="edit-page__panel pe__card">
+      @if (paying()) {
+        <app-ad-payment heading="Hiring Ad Payment" subtitle="Complete payment to promote this role" [by]="team()?.name ?? userName()" [title]="title" [ad]="ad" [config]="adConfig()" [saving]="!!saving()" [agreed]="agreed()" (agreedChange)="agreed.set($event)" (back)="paying.set(false)" (pay)="pay()" />
+      } @else {
+        <header class="pe__head">
+          <button type="button" class="pe__icon-btn" (click)="back()" [attr.aria-label]="'Back' | t">
+            <ng-icon name="matArrowBackOutline" size="18px" />
+          </button>
+          <h1>{{ (draft() ? 'Create Hiring' : 'Edit Hiring') | t }}</h1>
+          <div class="pe__head-actions">
+            @if (draft()) {
+              <button type="button" class="pe__ghost he__draft" [disabled]="!!saving() || uploading() || loading()" (click)="save('DRAFT')">
+                {{ (saving() === 'DRAFT' ? 'Saving…' : 'Save Draft') | t }}
+              </button>
+            }
+            <button type="button" class="pe__primary he__publish" [disabled]="!!saving() || uploading() || loading()" (click)="publish()">
+              {{ (saving() === 'PUBLISHED' ? 'Saving…' : draft() ? 'Publish' : 'Save') | t }}
+            </button>
+          </div>
+        </header>
+
+        @if (loading()) {
+          <div class="pe__body" aria-busy="true">
+            <p-skeleton height="2.75rem" />
+            <p-skeleton height="2.75rem" />
+            <p-skeleton height="10rem" />
+          </div>
+        } @else if (failed()) {
+          <div class="pe__body">
+            <p>{{ 'Could not load the job, try again later.' | t }}</p>
+            <button type="button" class="pe__ghost" (click)="load()">{{ 'Try again' | t }}</button>
+          </div>
+        } @else {
+          <div class="pe__body">
+            <label class="pe__field">
+              <span>{{ 'Job Title' | t }} *</span>
+              <input type="text" name="title" maxlength="120" [(ngModel)]="title" [placeholder]="'Example: Senior Product Designer' | t" />
+              <small>{{ title.length }}/120</small>
+            </label>
+
+            <div class="pe__field pe__author">
+              <span id="hiring-by">{{ 'Hiring By' | t }} *</span>
+              <button type="button" class="pe__identity pe__identity--current" aria-haspopup="listbox" [attr.aria-expanded]="authorOpen()" [disabled]="!!id()" (click)="toggleAuthor()">
+                @if (team(); as current) {
+                  <span class="pe__avatar">
+                    @if (current.avatarUrl) {
+                      <img [src]="current.avatarUrl" alt="" />
+                    } @else {
+                      <ng-icon name="matApartmentOutline" size="18px" />
+                    }
+                  </span>
+                  <span class="pe__who"><strong>{{ current.name }}</strong><small>&#64;{{ current.username }}</small></span>
+                } @else {
+                  <span class="pe__avatar" [style.background]="tint(userName()).background" [style.color]="tint(userName()).color">{{ initials(userName()) }}</span>
+                  <span class="pe__who"><strong>{{ userName() }}</strong><small>&#64;{{ userHandle() }}</small></span>
+                }
+                @if (!id()) {
+                  <ng-icon [name]="authorOpen() ? 'matKeyboardArrowUpOutline' : 'matKeyboardArrowDownOutline'" size="18px" />
+                }
+              </button>
+              @if (authorOpen()) {
+                <div class="pe__list" role="listbox" aria-labelledby="hiring-by">
+                  <input type="search" class="pe__list-search" autocomplete="off" [value]="authorQuery()" (input)="authorQuery.set($any($event.target).value)" [placeholder]="'Cari…' | t" [attr.aria-label]="'Cari…' | t" />
+                  @if (matches(userName(), userHandle())) {
+                    <button type="button" class="pe__identity" role="option" [attr.aria-selected]="!teamUsername()" (click)="pickTeam('')">
+                    <span class="pe__avatar" [style.background]="tint(userName()).background" [style.color]="tint(userName()).color">{{ initials(userName()) }}</span>
+                    <span class="pe__who"><strong>{{ userName() }}</strong><small>&#64;{{ userHandle() }}</small></span>
+                    @if (!teamUsername()) {
+                      <ng-icon name="matCheckOutline" size="17px" />
+                    }
+                  </button>
+                  }
+                  @for (option of shownTeams(); track option.id) {
+                    <button type="button" class="pe__identity" role="option" [attr.aria-selected]="teamUsername() === option.username" (click)="pickTeam(option.username)">
+                      <span class="pe__avatar">
+                        @if (option.avatarUrl) {
+                          <img [src]="option.avatarUrl" alt="" />
+                        } @else {
+                          <ng-icon name="matApartmentOutline" size="18px" />
+                        }
+                      </span>
+                      <span class="pe__who"><strong>{{ option.name }}</strong><small>&#64;{{ option.username }}</small></span>
+                      @if (teamUsername() === option.username) {
+                        <ng-icon name="matCheckOutline" size="17px" />
+                      }
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="pe__box">
+              <label class="pe__switch">
+                <span class="pe__tile"><ng-icon name="matImageOutline" size="18px" /></span>
+                <span>{{ 'Change Banner' | t }}</span>
+                <input type="checkbox" role="switch" [checked]="changeBanner()" (change)="toggleBanner($any($event.target).checked)" />
+              </label>
+              @if (changeBanner()) {
+                @if (banner(); as b) {
+                  <div class="pe__banner">
+                    <img [src]="b.url" alt="" />
+                    <button type="button" (click)="banner.set(null)" [attr.aria-label]="'Remove banner' | t"><ng-icon name="matCloseOutline" size="14px" /></button>
+                  </div>
+                } @else if (uploading()) {
+                  <p-skeleton height="5rem" />
+                } @else {
+                  <label class="pe__drop">
+                    <ng-icon name="matAddPhotoAlternateOutline" size="20px" />
+                    <span><strong>{{ 'Upload banner image' | t }}</strong></span>
+                    <input class="pe__file-input" type="file" accept="image/jpeg,image/png,image/gif,image/webp" (change)="onBanner($event)" />
+                  </label>
+                }
+              }
+            </div>
+
+            <div class="pe__box">
+              <h2><span class="pe__tile"><ng-icon name="matApartmentOutline" size="18px" /></span> {{ 'Job Details' | t }}</h2>
+              <div class="he__grid">
+                <div class="pe__field">
+                  <label for="job-workmode">{{ 'Workplace Type' | t }}</label>
+                  <app-select inputId="job-workmode" name="workMode" [searchable]="true" [options]="workModeOptions()" [(ngModel)]="workModeId" />
+                </div>
+                <div class="pe__field">
+                  <label for="job-type">{{ 'Job Type' | t }}</label>
+                  <app-select inputId="job-type" name="employmentType" [searchable]="true" [options]="employmentOptions()" [(ngModel)]="employmentTypeId" />
+                </div>
+                @if (abroad()) {
+                  <div class="pe__field">
+                    <label for="job-country">{{ 'Country' | t }}</label>
+                    <app-select inputId="job-country" name="countryCode" [searchable]="true" [options]="countryOptions()" [ngModel]="countryCode" (ngModelChange)="pickCountry($event)" />
+                  </div>
+                }
+                <div class="pe__field" [class.he__wide]="!abroad()">
+                  <label for="job-city">{{ 'Job Location' | t }} @if (remote()) { <em>({{ 'Optional' | t }})</em> } @else { * }</label>
+                  @if (countryCode === 'ID') {
+                    <app-select inputId="job-city" name="regionCode" [searchable]="true" [external]="true" (searched)="searchRegions($event)" [options]="regionOptions()" [selectedText]="locationText()" [ngModel]="regionCode" (ngModelChange)="pickRegion($event)" [placeholder]="'Search a city or province' | t" />
+                  } @else {
+                    <input id="job-city" type="text" name="city" maxlength="120" [(ngModel)]="city" [placeholder]="'City' | t" />
+                  }
+                  @if (!abroad()) {
+                    <button type="button" class="he__abroad" (click)="showCountry.set(true)">{{ 'Job outside Indonesia?' | t }}</button>
+                  }
+                </div>
+                <label class="pe__field">
+                  <span>{{ 'Minimum Salary (IDR/month)' | t }} *</span>
+                  <input type="number" name="salaryMin" min="0" [(ngModel)]="salaryMin" placeholder="8,000,000" />
+                </label>
+                <label class="pe__field">
+                  <span>{{ 'Maximum Salary (IDR/month)' | t }} *</span>
+                  <input type="number" name="salaryMax" min="0" [(ngModel)]="salaryMax" placeholder="15,000,000" />
+                </label>
+                <label class="pe__field">
+                  <span>{{ 'Minimum Age' | t }} <em>({{ 'Optional' | t }})</em></span>
+                  <input type="number" name="ageMin" min="18" max="80" [(ngModel)]="ageMin" />
+                </label>
+                <label class="pe__field">
+                  <span>{{ 'Maximum Age' | t }} <em>({{ 'Optional' | t }})</em></span>
+                  <input type="number" name="ageMax" min="18" max="80" [(ngModel)]="ageMax" />
+                </label>
+                <label class="pe__field">
+                  <span>{{ 'Minimum Experience (Years)' | t }} <em>({{ 'Optional' | t }})</em></span>
+                  <input type="number" name="experienceMin" min="0" [(ngModel)]="experienceMin" />
+                </label>
+                <label class="pe__field">
+                  <span>{{ 'Maximum Experience (Years)' | t }} <em>({{ 'Optional' | t }})</em></span>
+                  <input type="number" name="experienceMax" min="0" [(ngModel)]="experienceMax" />
+                </label>
+                <div class="pe__field he__wide">
+                  <label for="job-skills">{{ 'Skills' | t }} <em>({{ 'Optional' | t }})</em></label>
+                  <app-select #skillBox inputId="job-skills" [searchable]="true" [external]="true" [allowCustom]="true" (searched)="searchSkills($event)" [options]="skillOptions()" (changed)="addSkill($event); skillBox.value.set('')" [placeholder]="'Type to add a skill' | t" />
+                  @if (skillList().length) {
+                    <div class="he__skills">
+                      @for (skill of skillList(); track skill) {
+                        <button type="button" (click)="removeSkill(skill)" [attr.aria-label]="('Remove' | t) + ' ' + skill">{{ skill }} <ng-icon name="matCloseOutline" size="13px" /></button>
+                      }
+                    </div>
+                  }
+                  <em>{{ 'Used to match this job with the right people.' | t }}</em>
+                </div>
+                <label class="pe__field he__wide">
+                  <span>{{ 'Registration Ends' | t }} <em>({{ 'Optional' | t }})</em></span>
+                  <input type="date" name="registrationEnds" [min]="today" [max]="hiringEnds" [(ngModel)]="registrationEnds" />
+                  <em>{{ 'The final date candidates can apply for this job.' | t }}</em>
+                </label>
+                <label class="pe__field he__wide">
+                  <span>{{ 'Hiring Ends' | t }} *</span>
+                  <input type="date" name="hiringEnds" [min]="registrationEnds || today" [(ngModel)]="hiringEnds" />
+                </label>
+              </div>
+            </div>
+
+            <div class="pe__field">
+              <span id="job-description-label">{{ 'Description' | t }} *</span>
+              <div class="pe__editor">
+                <div class="pe__toolbar">
+                  @for (f of formats; track f.label) {
+                    <button type="button" (mousedown)="format($event, f.command, f.value)" [title]="f.label | t" [attr.aria-label]="f.label | t">
+                      <ng-icon [name]="f.icon" size="17px" />
+                    </button>
+                  }
+                  <button type="button" (mousedown)="openLink($event)" [title]="'Add text link' | t" [attr.aria-label]="'Add text link' | t">
+                    <ng-icon name="matLinkOutline" size="17px" />
+                  </button>
+                </div>
+                @if (linkBox()) {
+                  <form class="pe__linkbox" (submit)="applyLink($event)">
+                    <input type="url" name="inlineUrl" [(ngModel)]="inlineUrl" placeholder="https://" [attr.aria-label]="'Link address' | t" />
+                    <button type="submit" class="pe__ghost">{{ 'Apply link' | t }}</button>
+                    <button type="button" class="pe__icon-btn" (click)="linkBox.set(false)" [attr.aria-label]="'Cancel' | t"><ng-icon name="matCloseOutline" size="14px" /></button>
+                  </form>
+                }
+                <div #bodyBox class="pe__content" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="job-description-label" [attr.data-placeholder]="'Describe the role, team, and opportunity…' | t" [class.is-empty]="!description()" (input)="syncBody()" (paste)="paste($event)"></div>
+              </div>
+            </div>
+
+            @for (box of listBoxes; track box.name) {
+              <div class="pe__box">
+                <h2><span class="pe__tile"><ng-icon name="matChecklistOutline" size="18px" /></span> {{ box.title | t }} *</h2>
+                <div class="he__add">
+                  <input type="text" maxlength="300" [name]="box.name" [(ngModel)]="adding[box.name]" (keydown.enter)="addItem(box.name, $event)" [placeholder]="box.placeholder | t" [attr.aria-label]="box.placeholder | t" />
+                  <button type="button" class="he__square" (click)="addItem(box.name)" [attr.aria-label]="box.placeholder | t"><ng-icon name="matAddOutline" size="17px" /></button>
+                </div>
+                @if (lists[box.name].length) {
+                  <ul class="he__items">
+                    @for (item of lists[box.name]; track $index) {
+                      <li>
+                        <ng-icon name="matCheckCircleOutline" size="14px" />
+                        <span>{{ item }}</span>
+                        <button type="button" (click)="removeItem(box.name, $index)" [attr.aria-label]="'Remove {item}' | t: { item: item }"><ng-icon name="matCloseOutline" size="14px" /></button>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            }
+
+            <div class="pe__box">
+              <h2>{{ 'Recruitment Flow' | t }}</h2>
+              <p class="pe__hint">{{ 'Add each hiring stage, then drag to set the candidate journey order.' | t }}</p>
+              @for (flow of flows; track $index) {
+                <div class="he__flow" [class.is-dragging]="dragging() === $index" (dragover)="$event.preventDefault()" (drop)="dropFlow($index, $event)">
+                  <button type="button" class="he__handle" draggable="true" (dragstart)="dragging.set($index)" (dragend)="dragging.set(null)" (keydown.arrowup)="$event.preventDefault(); moveFlow($index, $index - 1)" (keydown.arrowdown)="$event.preventDefault(); moveFlow($index, $index + 1)" [title]="'Drag to reorder' | t" [attr.aria-label]="'Drag to reorder' | t">
+                    <ng-icon name="matDragIndicatorOutline" size="17px" />
+                  </button>
+                  <app-select class="he__flow-select" [name]="'flow' + $index" [allowCustom]="true" [options]="flowOptions" [ngModel]="flow" (ngModelChange)="flows[$index] = $event" [placeholder]="'Flow {n}, type or choose a common flow' | t: { n: $index + 1 }" />
+                  <button type="button" class="he__delete" (click)="removeFlow($index)" [attr.aria-label]="'Delete recruitment flow {n}' | t: { n: $index + 1 }"><ng-icon name="matDeleteOutline" size="16px" /></button>
+                </div>
+              }
+              <button type="button" class="he__add-flow" (click)="addFlow()"><ng-icon name="matAddOutline" size="16px" /> {{ 'Add Flow' | t }}</button>
+            </div>
+
+            <div class="pe__box">
+              <h2><span class="pe__tile"><ng-icon name="matTuneOutline" size="18px" /></span> {{ 'More Options' | t }}</h2>
+              <div class="pe__field">
+                <label for="job-music">{{ 'Add audio' | t }}</label>
+                <app-select inputId="job-music" name="music" [searchable]="true" [options]="trackOptions" [(ngModel)]="music" />
+              </div>
+              <label class="pe__switch">
+                <span>{{ 'Turn off comments' | t }}<small>{{ 'Disable comments on this hiring post.' | t }}</small></span>
+                <input type="checkbox" role="switch" name="commentsOff" [(ngModel)]="commentsOff" />
+              </label>
+            </div>
+
+            <div class="pe__box">
+              <h2><span class="pe__tile"><ng-icon name="matVisibilityOutline" size="18px" /></span> {{ 'Audience' | t }}</h2>
+              <div class="pe__pair">
+                <button type="button" class="pe__choice" [class.is-on]="audience() === 'PUBLIC'" [attr.aria-pressed]="audience() === 'PUBLIC'" (click)="setAudience('PUBLIC')">
+                  <ng-icon name="matPublicOutline" size="16px" /> {{ 'Everyone' | t }}
+                </button>
+                <button type="button" class="pe__choice" [class.is-on]="audience() === 'CLOSE_FRIENDS'" [attr.aria-pressed]="audience() === 'CLOSE_FRIENDS'" (click)="setAudience('CLOSE_FRIENDS')">
+                  <ng-icon name="matGroupOutline" size="16px" /> {{ 'Close Friends' | t }}
+                </button>
+              </div>
+              @if (audience() === 'CLOSE_FRIENDS') {
+                <p class="pe__hint">{{ 'Close Friends hiring posts cannot be promoted as ads.' | t }}</p>
+              }
+            </div>
+
+            @if (audience() === 'PUBLIC' && status() !== 'CLOSED' && !adRunning()) {
+              <app-ad-box [industries]="adIndustries" [jobLevels]="adLevels" [ad]="ad" [config]="adConfig()" [promote]="promote()" (promoteChange)="promote.set($event)" />
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+  <app-main-widget />
+</div>

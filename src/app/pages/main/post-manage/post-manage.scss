@@ -1,0 +1,282 @@
+.pm {
+  &__card {
+    overflow: visible;
+  }
+
+  &__head {
+    padding: 1rem 1rem 0;
+    border-bottom: 1px solid #e5e7ed;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    > div {
+      flex: 1;
+      min-width: 0;
+    }
+
+    small {
+      font-size: 0.625rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #697086;
+    }
+
+    h1 {
+      margin: 0;
+      overflow: hidden;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #021541;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__back {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    color: #021541;
+
+    &:hover {
+      background: #eff4ff;
+    }
+  }
+
+  &__state {
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    background: #fff1c7;
+    color: #6c5000;
+    font-size: 0.625rem;
+    font-weight: 600;
+  }
+
+  &__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 1rem;
+
+    button,
+    a {
+      padding: 0 0 0.75rem;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: none;
+      color: #697086;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    button[aria-selected='true'] {
+      border-bottom-color: #fdc003;
+      color: #021541;
+    }
+
+    a:first-of-type {
+      margin-left: auto;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0;
+    padding: 1rem;
+  }
+
+  &__numbers {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+
+    article {
+      display: flex;
+      flex-direction: column;
+      padding: 0.75rem;
+      border-radius: 12px;
+      background: #eff4ff;
+    }
+
+    small {
+      font-size: 0.625rem;
+      color: #697086;
+    }
+
+    strong {
+      font-size: 1.125rem;
+      color: #021541;
+    }
+  }
+
+  &__box {
+    padding: 1rem;
+    border: 1px solid #d8dde8;
+    border-radius: 12px;
+
+    h2 {
+      margin: 0;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: #021541;
+    }
+
+    > small {
+      font-size: 0.625rem;
+      color: #697086;
+    }
+  }
+
+  &__chart {
+    display: flex;
+    gap: 0.75rem;
+    height: 11rem;
+    margin-top: 1rem;
+  }
+
+  &__bar {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.25rem;
+    height: 100%;
+
+    span {
+      width: 100%;
+      min-height: 2px;
+      border-radius: 6px 6px 0 0;
+      background: #345bba;
+
+      &:hover {
+        background: #fdc003;
+      }
+    }
+
+    small {
+      font-size: 0.625rem;
+      color: #8993a7;
+    }
+  }
+
+  &__ad p {
+    margin: 0.5rem 0 0;
+    font-size: 0.75rem;
+    color: #596171;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+
+    a,
+    button {
+      padding: 0.5rem 0.875rem;
+      border: 1px solid #021541;
+      border-radius: 8px;
+      background: #fff;
+      color: #021541;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    a {
+      background: #021541;
+      color: #fff;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+    }
+  }
+
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid #b8c9ee;
+    border-radius: 12px;
+    background: #f8faff;
+
+    input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      outline: none;
+      font-size: 0.75rem;
+    }
+  }
+
+  &__person {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid #d8dde8;
+    border-radius: 12px;
+    text-decoration: none;
+
+    > span:last-child {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    strong {
+      font-size: 0.75rem;
+      color: #021541;
+    }
+
+    small {
+      overflow: hidden;
+      font-size: 0.6875rem;
+      color: #697086;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  &__avatar {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    overflow: hidden;
+    border-radius: 50%;
+    font-size: 0.6875rem;
+    font-weight: 700;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__note {
+    margin: 0;
+    padding: 1.5rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: #697086;
+  }
+}

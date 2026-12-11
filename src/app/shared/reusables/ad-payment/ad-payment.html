@@ -1,0 +1,51 @@
+<header class="pe__head">
+  <button type="button" class="pe__icon-btn" (click)="back.emit()" [attr.aria-label]="'Back to ad settings' | t">
+    <ng-icon name="matArrowBackOutline" size="18px" />
+  </button>
+  <div>
+    <h1>{{ heading() | t }}</h1>
+    <p class="pe__hint">{{ subtitle() | t }}</p>
+  </div>
+</header>
+<div class="pe__body">
+  <div class="pe__summary">
+    <div class="pe__row">
+      <span class="pe__badge"><ng-icon name="matCampaignOutline" size="20px" /></span>
+      <small>{{ '{price} / day' | t: { price: money(config().pricePerDay) } }}</small>
+    </div>
+    <strong>{{ title() }}</strong>
+    <small>@if (by()) {
+        {{ by() }} · {{ '{days} days' | t: { days: ad().days } }}
+      } @else {
+        {{ '{days} days' | t: { days: ad().days } }} · {{ ad().location }}
+      }</small>
+  </div>
+
+  <div class="pe__box">
+    <h2>{{ 'Cost summary' | t }}</h2>
+    <div class="pe__row"><span>{{ 'Daily rate' | t }}</span><strong>{{ money(config().pricePerDay) }}</strong></div>
+    <div class="pe__row"><span>{{ 'Campaign duration' | t }}</span><strong>{{ '{days} days' | t: { days: ad().days } }}</strong></div>
+    <div class="pe__row pe__row--total"><strong>{{ 'Total payment' | t }}</strong><strong>{{ money(total) }}</strong></div>
+  </div>
+
+  <fieldset class="pe__methods">
+    <legend>{{ 'Payment method' | t }}</legend>
+    @for (m of methods; track m.value) {
+      <button type="button" class="pe__choice" [class.is-on]="ad().method === m.value" [attr.aria-pressed]="ad().method === m.value" (click)="ad().method = m.value">
+        <ng-icon [name]="m.icon" size="18px" /> {{ m.label | t }}
+      </button>
+    }
+  </fieldset>
+
+  <label class="pe__check">
+    <input type="checkbox" [checked]="agreed()" (change)="agreed.set($any($event.target).checked)" />
+    <span>{{ 'I agree to the campaign cost and targeting.' | t }}</span>
+  </label>
+  @if (!config().available) {
+    <p class="pe__warn" role="alert">{{ "Online payment is not set up yet, so ads can't be bought." | t }}</p>
+  }
+  <button type="button" class="pe__primary pe__pay" [disabled]="!agreed() || !config().available || saving()" (click)="pay.emit()">
+    {{ saving() ? ('Saving…' | t) : ('Pay {total} & Publish' | t: { total: money(total) }) }}
+  </button>
+  <p class="pe__hint pe__center"><ng-icon name="matLockOutline" size="12px" /> {{ 'You will finish the payment on Midtrans.' | t }}</p>
+</div>

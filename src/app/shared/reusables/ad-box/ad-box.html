@@ -1,0 +1,51 @@
+<div class="pe__box" [class.pe__box--ads]="promote()">
+  <label class="pe__switch">
+    <span class="pe__tile"><ng-icon name="matCampaignOutline" size="18px" /></span>
+    <span>{{ 'Activation Ads' | t }}</span>
+    <input type="checkbox" role="switch" [checked]="promote()" (change)="promote.set($any($event.target).checked)" />
+  </label>
+  @if (promote()) {
+    <div class="pe__row pe__row--duration">
+      <span><strong>{{ 'Ad duration' | t }}</strong><small>{{ '{price} × {days} days' | t: { price: money(config().pricePerDay), days: ad().days } }}</small></span>
+      <span class="pe__stepper">
+        <button type="button" (click)="days(-1)" [attr.aria-label]="'Fewer days' | t"><ng-icon name="matRemoveOutline" size="15px" /></button>
+        <strong>{{ ad().days }}</strong>
+        <button type="button" (click)="days(1)" [attr.aria-label]="'More days' | t"><ng-icon name="matAddOutline" size="15px" /></button>
+      </span>
+    </div>
+    <label class="pe__field">
+      <span>{{ 'Geography' | t }}</span>
+      <input type="text" maxlength="120" [ngModel]="ad().location" (ngModelChange)="ad().location = $event" [placeholder]="'City, province, or Indonesia' | t" />
+    </label>
+    <div class="pe__pair">
+      <label class="pe__field">
+        <span>{{ 'Minimum age' | t }}</span>
+        <input type="number" min="18" max="65" [ngModel]="ad().ageMin" (change)="setAge('ageMin', $event)" />
+      </label>
+      <label class="pe__field">
+        <span>{{ 'Maximum age' | t }}</span>
+        <input type="number" min="18" max="65" [ngModel]="ad().ageMax" (change)="setAge('ageMax', $event)" />
+      </label>
+      <div class="pe__field">
+        <label for="ad-gender">{{ 'Gender' | t }}</label>
+        <app-select inputId="ad-gender" [searchable]="true" [options]="genders" [ngModel]="ad().gender" (ngModelChange)="ad().gender = $event" />
+      </div>
+      <div class="pe__field">
+        <label for="ad-level">{{ 'Career level' | t }}</label>
+        <app-select inputId="ad-level" [searchable]="true" [options]="levelOptions()" [ngModel]="ad().jobLevel" (ngModelChange)="ad().jobLevel = $event" />
+      </div>
+    </div>
+    <div class="pe__field">
+      <label for="ad-industry">{{ 'Industry' | t }}</label>
+      <app-select inputId="ad-industry" [searchable]="true" [options]="industryOptions()" [ngModel]="ad().industry" (ngModelChange)="ad().industry = $event" />
+    </div>
+    <label class="pe__field">
+      <span>{{ 'Interests & keywords' | t }}</span>
+      <input type="text" maxlength="200" [ngModel]="ad().interests" (ngModelChange)="ad().interests = $event" [placeholder]="'Example: UI/UX, technology, job seekers' | t" />
+    </label>
+    <div class="pe__total">
+      <span>{{ 'Estimated total' | t }}</span>
+      <strong>{{ money(ad().days * config().pricePerDay) }}</strong>
+    </div>
+  }
+</div>

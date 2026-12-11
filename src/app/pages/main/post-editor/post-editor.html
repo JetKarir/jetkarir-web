@@ -1,0 +1,275 @@
+<p-toast position="top-center" />
+
+<div class="pe edit-page">
+  <section class="edit-page__feed">
+    <div class="edit-page__panel pe__card">
+      @if (paying()) {
+        <app-ad-payment [title]="title" [ad]="ad" [config]="adConfig()" [saving]="!!saving()" [agreed]="agreed()" (agreedChange)="agreed.set($event)" (back)="paying.set(false)" (pay)="pay()" />
+      } @else {
+        <header class="pe__head">
+          <button type="button" class="pe__icon-btn" (click)="back()" [attr.aria-label]="'Back' | t">
+            <ng-icon name="matArrowBackOutline" size="18px" />
+          </button>
+          <h1>{{ (id() ? 'Edit Posting' : 'Create Posting') | t }}</h1>
+          <div class="pe__head-actions">
+            <button type="button" class="pe__ghost" [disabled]="!!saving() || uploading() || loading()" (click)="save('DRAFT')">
+              {{ (saving() === 'DRAFT' ? 'Saving…' : published() ? 'Unpublish' : 'Save Draft') | t }}
+            </button>
+            <button type="button" class="pe__primary" [disabled]="!!saving() || uploading() || loading()" (click)="publish()">
+              {{ (saving() === 'PUBLISHED' ? 'Saving…' : published() ? 'Save' : 'Publish') | t }}
+            </button>
+          </div>
+        </header>
+
+        @if (loading()) {
+          <div class="pe__body">
+            <p-skeleton height="2.75rem" />
+            <p-skeleton height="2.75rem" />
+            <p-skeleton height="10rem" />
+          </div>
+        } @else if (failed()) {
+          <p class="pe__body">{{ 'Post not found.' | t }}</p>
+        } @else {
+          <div class="pe__body">
+            <label class="pe__field">
+              <span>{{ 'Post title' | t }} *</span>
+              <input type="text" maxlength="120" [(ngModel)]="title" [placeholder]="'Example: Behind the scenes of my portfolio redesign' | t" />
+              <small>{{ title.length }}/120</small>
+            </label>
+
+            <div class="pe__field pe__author">
+              <span id="posting-by">{{ 'Posting By' | t }} *</span>
+              <button type="button" class="pe__identity pe__identity--current" aria-haspopup="listbox" [attr.aria-expanded]="authorOpen()" (click)="toggleAuthor()">
+                @if (selectedTeam(); as team) {
+                  <span class="pe__avatar">
+                    @if (team.avatarUrl) {
+                      <img [src]="team.avatarUrl" alt="" />
+                    } @else {
+                      <ng-icon name="matApartmentOutline" size="18px" />
+                    }
+                  </span>
+                  <span class="pe__who"><strong>{{ team.name }}</strong><small>&#64;{{ team.username }}</small></span>
+                } @else {
+                  <span class="pe__avatar" [style.background]="tint(userName()).background" [style.color]="tint(userName()).color">{{ initials(userName()) }}</span>
+                  <span class="pe__who"><strong>{{ userName() }}</strong><small>&#64;{{ userHandle() }}</small></span>
+                }
+                <ng-icon [name]="authorOpen() ? 'matKeyboardArrowUpOutline' : 'matKeyboardArrowDownOutline'" size="18px" />
+              </button>
+              @if (authorOpen()) {
+                <div class="pe__list" role="listbox" aria-labelledby="posting-by">
+                  <input type="search" class="pe__list-search" autocomplete="off" [value]="authorQuery()" (input)="authorQuery.set($any($event.target).value)" [placeholder]="'Cari…' | t" [attr.aria-label]="'Cari…' | t" />
+                  @if (matches(userName(), userHandle())) {
+                    <button type="button" class="pe__identity" role="option" [attr.aria-selected]="!teamUsername()" (click)="pickAuthor('')">
+                    <span class="pe__avatar" [style.background]="tint(userName()).background" [style.color]="tint(userName()).color">{{ initials(userName()) }}</span>
+                    <span class="pe__who"><strong>{{ userName() }}</strong><small>&#64;{{ userHandle() }}</small></span>
+                    @if (!teamUsername()) {
+                      <ng-icon name="matCheckOutline" size="17px" />
+                    }
+                  </button>
+                  }
+                  @for (team of shownTeams(); track team.id) {
+                    <button type="button" class="pe__identity" role="option" [attr.aria-selected]="teamUsername() === team.username" (click)="pickAuthor(team.username)">
+                      <span class="pe__avatar">
+                        @if (team.avatarUrl) {
+                          <img [src]="team.avatarUrl" alt="" />
+                        } @else {
+                          <ng-icon name="matApartmentOutline" size="18px" />
+                        }
+                      </span>
+                      <span class="pe__who"><strong>{{ team.name }}</strong><small>&#64;{{ team.username }}</small></span>
+                      @if (teamUsername() === team.username) {
+                        <ng-icon name="matCheckOutline" size="17px" />
+                      }
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="pe__box">
+              <label class="pe__switch">
+                <span class="pe__tile"><ng-icon name="matImageOutline" size="18px" /></span>
+                <span>{{ 'Change Banner' | t }}</span>
+                <input type="checkbox" role="switch" [checked]="changeBanner()" (change)="toggleBanner($any($event.target).checked)" />
+              </label>
+              @if (changeBanner()) {
+                @if (banner(); as b) {
+                  <div class="pe__banner">
+                    <img [src]="b.url" alt="" />
+                    <button type="button" (click)="banner.set(null)" [attr.aria-label]="'Remove banner' | t"><ng-icon name="matCloseOutline" size="14px" /></button>
+                  </div>
+                } @else {
+                  <label class="pe__drop">
+                    <ng-icon name="matAddPhotoAlternateOutline" size="20px" />
+                    <span><strong>{{ 'Upload banner image' | t }}</strong><small>{{ 'JPG, PNG, GIF or WEBP, at most 5 MB' | t }}</small></span>
+                    <input class="pe__file-input" type="file" accept="image/jpeg,image/png,image/gif,image/webp" (change)="onBanner($event)" />
+                  </label>
+                }
+              }
+            </div>
+
+            <div class="pe__field">
+              <label for="post-hashtags">Hashtags</label>
+              <div class="pe__tags">
+                @for (tag of hashtags(); track tag) {
+                  <button type="button" class="pe__tag" (click)="removeHashtag(tag)" [title]="'Remove hashtag' | t">#{{ tag }} ×</button>
+                }
+                <input id="post-hashtags" type="text" maxlength="41" autocomplete="off" [(ngModel)]="hashtagInput" (ngModelChange)="onHashtagInput()" (keydown.enter)="addHashtag($event)" (keydown.space)="addHashtag($event)" (keydown.,)="addHashtag($event)" [placeholder]="'Search or create a hashtag, then press Enter' | t" />
+              </div>
+              @if (typedTag()) {
+                <div class="pe__suggest">
+                  @for (tag of freeSuggestions(); track tag) {
+                    <button type="button" (click)="addHashtag(undefined, tag)">#{{ tag }}</button>
+                  }
+                  <button type="button" class="pe__suggest-new" (click)="addHashtag()">{{ 'Create #{tag}' | t: { tag: typedTag() } }}</button>
+                </div>
+              }
+            </div>
+
+            <div class="pe__field">
+              <span id="post-body-label">{{ 'Description' | t }} *</span>
+              <div class="pe__editor">
+                <div class="pe__toolbar">
+                  @for (f of formats; track f.label) {
+                    <button type="button" (mousedown)="format($event, f.command, f.value)" [title]="f.label | t" [attr.aria-label]="f.label | t">
+                      <ng-icon [name]="f.icon" size="17px" />
+                    </button>
+                  }
+                  <span class="pe__divider"></span>
+                  <button type="button" (mousedown)="openLink($event)" [title]="'Add text link' | t" [attr.aria-label]="'Add text link' | t">
+                    <ng-icon name="matLinkOutline" size="17px" />
+                  </button>
+                  <label class="pe__tool" [title]="'Upload {kind}' | t: { kind: ('Image' | t) }">
+                    <ng-icon name="matImageOutline" size="17px" />
+                    <input class="pe__file-input" type="file" multiple accept="image/jpeg,image/png,image/gif,image/webp" [attr.aria-label]="'Upload {kind}' | t: { kind: ('Image' | t) }" (change)="onImages($event)" />
+                  </label>
+                  <label class="pe__tool" [title]="'Upload {kind}' | t: { kind: ('Video' | t) }">
+                    <ng-icon name="matVideocamOutline" size="17px" />
+                    <input class="pe__file-input" type="file" multiple accept=".mp4,.webm,.mov" [attr.aria-label]="'Upload {kind}' | t: { kind: ('Video' | t) }" (change)="onFiles($event)" />
+                  </label>
+                  <label class="pe__tool" [title]="'Upload {kind}' | t: { kind: ('File' | t) }">
+                    <ng-icon name="matAttachFileOutline" size="17px" />
+                    <input class="pe__file-input" type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.txt,.csv" [attr.aria-label]="'Upload {kind}' | t: { kind: ('File' | t) }" (change)="onFiles($event)" />
+                  </label>
+                  <button type="button" class="pe__toggle" [class.is-on]="showButton()" [attr.aria-pressed]="showButton()" (click)="showButton.set(!showButton())">
+                    <ng-icon name="matAdsClickOutline" size="16px" /> {{ 'Button' | t }}
+                  </button>
+                  <button type="button" class="pe__toggle" [class.is-on]="showText()" [attr.aria-pressed]="showText()" (click)="showText.set(!showText())">
+                    <ng-icon name="matLinkOutline" size="16px" /> {{ 'Text' | t }}
+                  </button>
+                </div>
+                @if (linkBox()) {
+                  <form class="pe__linkbox" (submit)="applyLink($event)">
+                    <input type="url" name="inlineUrl" [(ngModel)]="inlineUrl" placeholder="https://" [attr.aria-label]="'Link address' | t" />
+                    <button type="submit" class="pe__ghost">{{ 'Apply link' | t }}</button>
+                    <button type="button" class="pe__icon-btn" (click)="linkBox.set(false)" [attr.aria-label]="'Cancel' | t"><ng-icon name="matCloseOutline" size="14px" /></button>
+                  </form>
+                }
+                <div #bodyBox class="pe__content" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="post-body-label" [attr.data-placeholder]="'Share your process, insights, or results…' | t" [class.is-empty]="!body()" (input)="syncBody()" (paste)="paste($event)"></div>
+                @if (images().length || attachments().length || uploading()) {
+                  <div class="pe__files">
+                    @for (image of images(); track image.key) {
+                      <div class="pe__image">
+                        <img [src]="image.url" alt="" />
+                        <button type="button" (click)="removeImage(image.key)" [attr.aria-label]="'Remove file' | t"><ng-icon name="matCloseOutline" size="14px" /></button>
+                      </div>
+                    }
+                    @for (file of attachments(); track file.key) {
+                      <span class="pe__chip">
+                        <ng-icon [name]="file.kind === 'VIDEO' ? 'matVideocamOutline' : 'matAttachFileOutline'" size="13px" />
+                        <span>{{ file.name }}</span>
+                        <button type="button" (click)="removeAttachment(file.key)" [attr.aria-label]="'Remove file' | t"><ng-icon name="matCloseOutline" size="12px" /></button>
+                      </span>
+                    }
+                    @if (uploading()) {
+                      <p-skeleton height="3rem" width="5.5rem" />
+                    }
+                  </div>
+                }
+              </div>
+              <small>{{ body().length }}/{{ maxBody }}</small>
+
+              @if (showButton() || showText()) {
+                <div class="pe__box">
+                  @if (showButton()) {
+                    <h2>{{ 'Button' | t }}</h2>
+                    <div class="pe__pair">
+                      <input type="text" maxlength="40" [(ngModel)]="buttonLabel" [placeholder]="'Button label' | t" [attr.aria-label]="'Button label' | t" />
+                      <input type="url" maxlength="500" [(ngModel)]="buttonUrl" placeholder="https://" [attr.aria-label]="'Button address' | t" />
+                    </div>
+                  }
+                  @if (showText()) {
+                    <h2>{{ 'Text link' | t }}</h2>
+                    <div class="pe__pair">
+                      <input type="text" maxlength="80" [(ngModel)]="linkLabel" [placeholder]="'Link text' | t" [attr.aria-label]="'Link text' | t" />
+                      <input type="url" maxlength="500" [(ngModel)]="linkUrl" placeholder="https://" [attr.aria-label]="'Link address' | t" />
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+
+            <div class="pe__box">
+              <h2><span class="pe__tile"><ng-icon name="matTuneOutline" size="18px" /></span> {{ 'More Options' | t }}</h2>
+              <div class="pe__field">
+                <label for="post-music">{{ 'Add audio' | t }}</label>
+                <app-select inputId="post-music" name="music" [searchable]="true" [options]="trackOptions" [(ngModel)]="music" />
+              </div>
+              <label class="pe__switch">
+                <span>{{ 'Turn off comments' | t }}<small>{{ 'Disable comments on this post.' | t }}</small></span>
+                <input type="checkbox" role="switch" [(ngModel)]="commentsOff" />
+              </label>
+              <label class="pe__switch">
+                <span>{{ 'Post time limit' | t }}<small>{{ 'Set when this post should expire.' | t }}</small></span>
+                <input type="checkbox" role="switch" [checked]="expires()" (change)="expires.set($any($event.target).checked)" />
+              </label>
+              @if (expires()) {
+                <label class="pe__field pe__end">
+                  <span>{{ 'Post end date' | t }}</span>
+                  <input type="datetime-local" [min]="minEnd" [(ngModel)]="endDate" />
+                </label>
+              }
+            </div>
+
+            <div class="pe__box">
+              <h2><span class="pe__tile"><ng-icon name="matVisibilityOutline" size="18px" /></span> {{ 'Audience' | t }}</h2>
+              <div class="pe__pair">
+                <button type="button" class="pe__choice" [class.is-on]="audience() === 'PUBLIC'" [attr.aria-pressed]="audience() === 'PUBLIC'" (click)="setAudience('PUBLIC')">
+                  <ng-icon name="matPublicOutline" size="16px" /> {{ 'Everyone' | t }}
+                </button>
+                <button type="button" class="pe__choice" [class.is-on]="audience() === 'CLOSE_FRIENDS'" [attr.aria-pressed]="audience() === 'CLOSE_FRIENDS'" (click)="setAudience('CLOSE_FRIENDS')">
+                  <ng-icon name="matGroupOutline" size="16px" /> {{ 'Close Friends' | t }}
+                </button>
+              </div>
+              @if (audience() === 'CLOSE_FRIENDS') {
+                <p class="pe__hint">{{ 'Close Friends posts are private and cannot be promoted as ads.' | t }}</p>
+                @if (friends(); as list) {
+                  @if (list.length) {
+                    <p class="pe__hint">{{ 'Choose who is a close friend' | t }}</p>
+                    <div class="pe__friends">
+                      @for (friend of list; track friend.userId) {
+                        <label class="pe__check">
+                          <input type="checkbox" [checked]="friend.close" (change)="toggleFriend(friend)" />
+                          <span>{{ friend.name }} <small>&#64;{{ friend.username }}</small></span>
+                        </label>
+                      }
+                    </div>
+                  } @else {
+                    <p class="pe__hint">{{ 'You have no followers yet.' | t }}</p>
+                  }
+                } @else {
+                  <p-skeleton height="2rem" />
+                }
+              }
+            </div>
+
+            @if (audience() === 'PUBLIC') {
+              <app-ad-box [ad]="ad" [config]="adConfig()" [promote]="promote()" (promoteChange)="promote.set($event)" />
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+  <app-main-widget />
+</div>

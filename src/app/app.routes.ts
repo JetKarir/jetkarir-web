@@ -22,9 +22,121 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
       {
+        path: 'explore',
+        loadComponent: () => import('./pages/main/explore/explore').then((m) => m.ExplorePage),
+      },
+      { path: 'notifications', redirectTo: 'notif', pathMatch: 'full' },
+      {
+        path: 'jobs',
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./pages/main/jobs/jobs').then((m) => m.JobsPage),
+          },
+          {
+            path: 'new',
+            loadComponent: () => import('./pages/main/hiring-editor/hiring-editor').then((m) => m.HiringEditorPage),
+          },
+          {
+            path: ':id/edit',
+            loadComponent: () => import('./pages/main/hiring-editor/hiring-editor').then((m) => m.HiringEditorPage),
+          },
+          {
+            path: ':id/manage',
+            loadComponent: () => import('./pages/main/job-manage/job-manage').then((m) => m.JobManagePage),
+          },
+          {
+            path: ':id/applicants',
+            loadComponent: () => import('./pages/main/job-applicants/job-applicants').then((m) => m.JobApplicantsPage),
+          },
+          {
+            path: ':id',
+            loadComponent: () =>
+              import('./pages/main/job-detail/job-detail').then((m) => m.JobDetailPage),
+          },
+        ],
+      },
+      {
+        path: 'posts/new',
+        loadComponent: () => import('./pages/main/post-editor/post-editor').then((m) => m.PostEditorPage),
+      },
+      {
+        path: 'teams/:username/posts/new',
+        loadComponent: () => import('./pages/main/post-editor/post-editor').then((m) => m.PostEditorPage),
+      },
+      {
+        path: 'posts/:id/edit',
+        loadComponent: () => import('./pages/main/post-editor/post-editor').then((m) => m.PostEditorPage),
+      },
+      {
+        path: 'posts/:id/manage',
+        loadComponent: () => import('./pages/main/post-manage/post-manage').then((m) => m.PostManagePage),
+      },
+      {
+        path: 'posts/:id',
+        loadComponent: () => import('./pages/main/post-detail/post-detail').then((m) => m.PostDetailPage),
+      },
+      {
+        path: 'saved',
+        loadComponent: () => import('./pages/main/saved/saved').then((m) => m.SavedPage),
+      },
+      {
+        path: 'applications',
+        loadComponent: () =>
+          import('./pages/main/applications/applications').then((m) => m.ApplicationsPage),
+      },
+      {
         path: 'notif',
         loadComponent: () =>
           import('./pages/main/notif/notif').then((m) => m.NotificationsPage),
+      },
+      {
+        path: 'edit-profile',
+        loadComponent: () =>
+          import('./pages/main/edit-profile/edit-profile').then((m) => m.EditProfilePage),
+      },
+      {
+        path: 'setting',
+        children: [
+          { path: '', redirectTo: 'account', pathMatch: 'full' },
+          {
+            path: ':category',
+            loadComponent: () => import('./pages/main/setting/setting').then((m) => m.SettingPage),
+          },
+        ],
+      },
+      {
+        path: 'teams',
+        children: [
+          {
+            path: '',
+            loadComponent: () => import('./pages/main/teams/team-list/team-list').then((m) => m.TeamListPage),
+          },
+          {
+            path: 'new',
+            loadComponent: () => import('./pages/main/teams/team-form/team-form').then((m) => m.TeamFormPage),
+          },
+          {
+            path: 'search',
+            loadComponent: () => import('./pages/main/teams/team-search/team-search').then((m) => m.TeamSearchPage),
+          },
+          {
+            path: 'invite/:token',
+            loadComponent: () => import('./pages/main/teams/team-invite/team-invite').then((m) => m.TeamInvitePage),
+          },
+          {
+            path: ':username/hiring/new',
+            loadComponent: () => import('./pages/main/hiring-editor/hiring-editor').then((m) => m.HiringEditorPage),
+          },
+          {
+            path: ':username/edit',
+            loadComponent: () => import('./pages/main/teams/team-form/team-form').then((m) => m.TeamFormPage),
+          },
+          {
+            path: ':username',
+            loadComponent: () => import('./pages/main/teams/team-profile/team-profile').then((m) => m.TeamProfilePage),
+          },
+        ],
       },
       {
         path: ':username',

@@ -2,220 +2,345 @@
   <!-- Center Column -->
   <section class="profile-page__feed">
     <div class="profile__panel">
-
-    <!-- Cover -->
-    <div class="profile__cover">
-      <div class="profile__cover-img"></div>
-      <div class="profile__cover-overlay"></div>
-    </div>
-
-    <!-- White body -->
-    <div class="profile__body">
-
-      <!-- Avatar + action row -->
-      <div class="profile__top-row">
-        <div class="profile__avatar-wrap">
-          <img
-            class="profile__avatar"
-            src="https://i.pravatar.cc/128"
-            alt="Profile photo"
-          />
-        </div>
-        <div class="profile__actions">
-          <button class="profile__icon-btn" title="More">
-            <ng-icon name="fluentMoreVertical" />
-          </button>
-          <button class="profile__icon-btn" title="Download CV">
-            <ng-icon name="fluentArrowDownload" />
-          </button>
-          <button class="profile__edit-btn">Edit Profile</button>
-        </div>
-      </div>
-
-      <!-- Identity -->
-      <div class="profile__identity">
-        <h2 class="profile__name">Rafi Ananda</h2>
-        <p class="profile__title">Senior Product Designer</p>
-        <p class="profile__handle">&#64;rafiananda</p>
-        <p class="profile__meta">
-          <ng-icon name="fluentLocation" class="profile__meta-icon" />
-          Jakarta, Indonesia &bull;
-          <span class="profile__contact-link">Contact Info</span>
-        </p>
-        <p class="profile__meta">
-          <ng-icon name="fluentGlobe" class="profile__meta-icon" />
-          <a href="#" class="profile__website-link">rafiananda.com</a>
-        </p>
-
-        <div class="profile__stats">
-          <div class="profile__stat">
-            <span class="profile__stat-value">1,284</span>
-            <span class="profile__stat-label">Followers</span>
-          </div>
-          <div class="profile__stat">
-            <span class="profile__stat-value">842</span>
-            <span class="profile__stat-label">Following</span>
-          </div>
-          <div class="profile__stat">
-            <span class="profile__stat-value">12</span>
-            <span class="profile__stat-label">Posting</span>
-          </div>
-          <div class="profile__stat">
-            <span class="profile__stat-value">15</span>
-            <span class="profile__stat-label">Hiring</span>
+      @if (loading()) {
+        <div aria-busy="true" aria-label="Loading profile">
+          <p-skeleton height="9rem" borderRadius="0" />
+          <div style="padding: 0 1.5rem 1.5rem">
+            <p-skeleton shape="circle" size="7rem" styleClass="sk-avatar" />
+            <p-skeleton height="1.6rem" width="40%" styleClass="mt-3" />
+            <p-skeleton height="1rem" width="60%" styleClass="mt-2" />
+            <p-skeleton height="1rem" width="30%" styleClass="mt-2" />
+            <p-skeleton height="6rem" styleClass="mt-4" />
+            <p-skeleton height="6rem" styleClass="mt-3" />
           </div>
         </div>
-      </div>
+      } @else if (!profile()) {
+        <div class="profile__state">
+          <ng-icon name="matPersonOutline" class="profile__empty-icon" />
+          <p>{{ notFound() ? ('Profil tidak ditemukan.' | t) : ('Profil gagal dimuat, coba lagi nanti.' | t) }}</p>
+        </div>
+      } @else {
+        @let p = profile()!;
 
-      <!-- Tabs -->
-      <div class="profile__tabs">
-        <button
-          class="profile__tab"
-          [class.profile__tab--active]="activeTab() === 'about'"
-          (click)="activeTab.set('about')"
-        >About</button>
-        <button
-          class="profile__tab"
-          [class.profile__tab--active]="activeTab() === 'posting'"
-          (click)="activeTab.set('posting')"
-        >Posting</button>
-        <button
-          class="profile__tab"
-          [class.profile__tab--active]="activeTab() === 'hiring'"
-          (click)="activeTab.set('hiring')"
-        >Hiring</button>
-      </div>
+        <!-- Cover -->
+        <div class="profile__cover">
+          @if (p.coverUrl) {
+            <img class="profile__cover-img" [src]="p.coverUrl" alt="" />
+          }
+          <div class="profile__cover-overlay"></div>
+        </div>
 
-      <!-- Tab content -->
-      @if (activeTab() === 'about') {
-        <div class="profile__content">
-
-          <!-- About -->
-          <section class="profile__section">
-            <div class="profile__section-header">
-              <h3 class="profile__section-title">About</h3>
-              <button class="profile__edit-icon-btn" title="Edit">
-                <ng-icon name="fluentEdit" />
-              </button>
-            </div>
-            <p class="profile__about-text">
-              Senior Product Designer with 7+ years of experience specializing in design systems
-              and product strategy. I focus on scaling high-growth interfaces and bridging the gap
-              between business objectives and user needs to elevate the professional ecosystem in
-              Southeast Asia.
-            </p>
-          </section>
-
-          <!-- Experience -->
-          <section class="profile__section profile__section--bordered">
-            <div class="profile__section-header">
-              <h3 class="profile__section-title">Experience</h3>
-              <button class="profile__edit-icon-btn" title="Edit">
-                <ng-icon name="fluentEdit" />
-              </button>
-            </div>
-            <div class="profile__timeline">
-
-              <div class="profile__timeline-item">
-                <div class="profile__timeline-icon">
-                  <ng-icon name="fluentBuilding" />
-                </div>
-                <div class="profile__timeline-body">
-                  <div class="profile__timeline-top">
-                    <div>
-                      <h4 class="profile__exp-title">Senior Product Designer</h4>
-                      <p class="profile__exp-company">Gojek &bull; Full-time</p>
-                      <p class="profile__exp-location">Jakarta, Indonesia</p>
-                    </div>
-                    <span class="profile__exp-badge">Present</span>
-                  </div>
-                  <p class="profile__exp-duration">Jan 2021 - Present &bull; 3 yrs 4 mos</p>
-                  <p class="profile__exp-desc">
-                    Leading the Transport &amp; Logistics design team to optimize booking flows
-                    and driver efficiency across 5 markets. Implemented a new design system
-                    component library that reduced developer handoff time by 40%.
-                  </p>
-                </div>
-              </div>
-
-              <div class="profile__timeline-item">
-                <div class="profile__timeline-icon">
-                  <ng-icon name="fluentBuilding" />
-                </div>
-                <div class="profile__timeline-body">
-                  <div class="profile__timeline-top">
-                    <div>
-                      <h4 class="profile__exp-title">Product Designer</h4>
-                      <p class="profile__exp-company">Traveloka &bull; Full-time</p>
-                      <p class="profile__exp-location">Jakarta, Indonesia</p>
-                    </div>
-                  </div>
-                  <p class="profile__exp-duration">Aug 2018 - Dec 2020 &bull; 2 yrs 5 mos</p>
-                  <p class="profile__exp-desc">
-                    Designed end-to-end flight booking experiences for mobile web and native
-                    platforms. Focused on localization and multi-currency accessibility features.
-                  </p>
-                </div>
-              </div>
-
-            </div>
-          </section>
-
-          <!-- Education -->
-          <section class="profile__section profile__section--bordered">
-            <div class="profile__section-header">
-              <h3 class="profile__section-title">Education</h3>
-              <button class="profile__edit-icon-btn" title="Edit">
-                <ng-icon name="fluentEdit" />
-              </button>
-            </div>
-            <div class="profile__edu">
-              <div class="profile__timeline-icon">
-                <ng-icon name="fluentBook" />
-              </div>
-              <div>
-                <h4 class="profile__exp-title">University of Indonesia</h4>
-                <p class="profile__exp-company">Bachelor of Information Technology</p>
-                <p class="profile__exp-location">Depok, Indonesia</p>
-                <p class="profile__exp-duration">2014 - 2018</p>
-              </div>
-            </div>
-          </section>
-
-          <!-- Skills -->
-          <section class="profile__section profile__section--bordered">
-            <div class="profile__section-header">
-              <h3 class="profile__section-title">Skills</h3>
-              <button class="profile__edit-icon-btn" title="Edit">
-                <ng-icon name="fluentEdit" />
-              </button>
-            </div>
-            <div class="profile__skills">
-              @for (skill of ['Figma','Product Strategy','Design Systems','User Research','Prototyping','Data Analysis','Interaction Design','Typography','UX Writing']; track skill) {
-                <span class="profile__skill-tag">{{ skill }}</span>
+        <!-- White body -->
+        <div class="profile__body">
+          <!-- Avatar + action row -->
+          <div class="profile__top-row">
+            <div class="profile__avatar-wrap">
+              @if (p.avatarUrl) {
+                <img class="profile__avatar" [src]="p.avatarUrl" [attr.alt]="'Foto profil' | t" />
+              } @else {
+                <div class="profile__avatar profile__avatar--initials">{{ initials() }}</div>
               }
             </div>
-          </section>
+            <div class="profile__actions">
+              @if (isOwner()) {
+                <a class="profile__edit-btn profile__edit-btn--outline" routerLink="/teams">{{ 'My Teams' | t }}</a>
+                <a class="profile__edit-btn" routerLink="/edit-profile">{{ 'Edit profile' | t }}</a>
+              } @else {
+                <button
+                  type="button"
+                  class="profile__edit-btn"
+                  [class.profile__edit-btn--outline]="p.isFollowing"
+                  [disabled]="followBusy()"
+                  (click)="toggleFollow()"
+                >
+                  {{ p.isFollowing ? ('Mengikuti' | t) : p.followsMe ? ('Follow back' | t) : ('Ikuti' | t) }}
+                </button>
+                <button type="button" class="profile__edit-btn profile__edit-btn--outline" [disabled]="messageBusy()" (click)="message()">
+                  {{ 'Send message' | t }}
+                </button>
+              }
+            </div>
+          </div>
 
+          <!-- Identity -->
+          <div class="profile__identity">
+            <h2 class="profile__name">{{ p.fullName }}</h2>
+            @if (p.headline) {
+              <p class="profile__title">{{ p.headline }}</p>
+            }
+            <p class="profile__handle">
+              &#64;{{ p.username }}
+              @if (p.followsMe) {
+                <span class="profile__follows-you">{{ 'Follows you' | t }}</span>
+              }
+            </p>
+            @if (location() || p.contacts.length) {
+              <p class="profile__meta">
+                @if (location()) {
+                  <ng-icon name="matLocationOnOutline" class="profile__meta-icon" />
+                  {{ location() }}
+                }
+                @if (location() && p.contacts.length) {
+                  &bull;
+                }
+                @if (p.contacts.length) {
+                  <button type="button" class="profile__contact-link" (click)="dialog.set('contacts')">{{ 'Contact Info' | t }}</button>
+                }
+              </p>
+            }
+            @if (p.website) {
+              <p class="profile__meta">
+                <ng-icon name="matPublicOutline" class="profile__meta-icon" />
+                <a [href]="p.website" target="_blank" rel="noopener noreferrer" class="profile__website-link">{{ p.website.replace('https://', '').replace('http://', '') }}</a>
+              </p>
+            }
+
+            <div class="profile__stats">
+              <div class="profile__stat">
+                <span class="profile__stat-value">{{ p.followersCount }}</span>
+                <span class="profile__stat-label">{{ 'Followers' | t }}</span>
+              </div>
+              <div class="profile__stat">
+                <span class="profile__stat-value">{{ p.followingCount }}</span>
+                <span class="profile__stat-label">{{ 'Following' | t }}</span>
+              </div>
+              @if (counts(); as c) {
+                <div class="profile__stat">
+                  <span class="profile__stat-value">{{ c.posts }}</span>
+                  <span class="profile__stat-label">{{ 'Posting' | t }}</span>
+                </div>
+                <div class="profile__stat">
+                  <span class="profile__stat-value">{{ c.jobs }}</span>
+                  <span class="profile__stat-label">{{ 'Hiring' | t }}</span>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Tabs -->
+          <div class="profile__tabs">
+            <button class="profile__tab" [class.profile__tab--active]="activeTab() === 'about'" (click)="activeTab.set('about')">{{ 'About' | t }}</button>
+            <button class="profile__tab" [class.profile__tab--active]="activeTab() === 'posting'" (click)="activeTab.set('posting')">{{ 'Posting' | t }}</button>
+            <button class="profile__tab" [class.profile__tab--active]="activeTab() === 'hiring'" (click)="activeTab.set('hiring')">{{ 'Hiring' | t }}</button>
+          </div>
+
+          <!-- Tab content -->
+          @if (activeTab() === 'about') {
+            <div class="profile__content">
+              @for (section of p.sections; track section.key) {
+                @if (shows(section.key)) {
+                  <section class="profile__section" [class.profile__section--bordered]="!$first">
+                    <div class="profile__section-header">
+                      <h3 class="profile__section-title">{{ labels[section.key] | t }}</h3>
+                      @if (isOwner() && section.key !== 'recommendations') {
+                        <button type="button" class="profile__edit-icon-btn" [attr.aria-label]="('Edit {name}' | t: { name: (labels[section.key] | t) })" (click)="dialog.set(section.key)">
+                          <ng-icon name="matEditOutline" />
+                        </button>
+                      }
+                    </div>
+
+                    @switch (section.key) {
+                      @case ('about') {
+                        @if (p.summary) {
+                          <p class="profile__about-text">{{ p.summary }}</p>
+                        } @else {
+                          <p class="profile__placeholder">{{ 'Ceritakan tentang dirimu.' | t }}</p>
+                        }
+                      }
+                      @case ('experiences') {
+                        <div class="profile__timeline">
+                          @for (e of p.experiences; track e.id) {
+                            <div class="profile__timeline-item">
+                              <div class="profile__timeline-icon"><ng-icon name="matApartmentOutline" /></div>
+                              <div class="profile__timeline-body">
+                                <div class="profile__timeline-top">
+                                  <div>
+                                    <h4 class="profile__exp-title">{{ e.position }}</h4>
+                                    <p class="profile__exp-company">
+                                      {{ e.companyName }}@if (e.employmentType) { &bull; {{ employmentTypes[e.employmentType] | t }} }
+                                    </p>
+                                    @if (e.location) {
+                                      <p class="profile__exp-location">{{ e.location }}</p>
+                                    }
+                                  </div>
+                                  @if (e.isCurrent) {
+                                    <span class="profile__exp-badge">{{ 'Sekarang' | t }}</span>
+                                  }
+                                </div>
+                                <p class="profile__exp-duration">{{ formatPeriod(e.startDate, e.endDate, e.isCurrent) }}</p>
+                                @if (e.description) {
+                                  <p class="profile__exp-desc">{{ e.description }}</p>
+                                }
+                              </div>
+                            </div>
+                          } @empty {
+                            <p class="profile__placeholder">{{ 'Belum ada pengalaman.' | t }}</p>
+                          }
+                        </div>
+                      }
+                      @case ('educations') {
+                        @for (e of p.educations; track e.id) {
+                          <div class="profile__edu">
+                            <div class="profile__timeline-icon"><ng-icon name="matBookOutline" /></div>
+                            <div>
+                              <h4 class="profile__exp-title">{{ e.institution }}</h4>
+                              @if (e.degree || e.fieldOfStudy) {
+                                <p class="profile__exp-company">{{ joinText(e.degree, e.fieldOfStudy) }}</p>
+                              }
+                              @if (e.location) {
+                                <p class="profile__exp-location">{{ e.location }}</p>
+                              }
+                              @if (e.startDate || e.endDate) {
+                                <p class="profile__exp-duration">{{ formatPeriod(e.startDate, e.endDate, e.isCurrent) }}</p>
+                              }
+                              @if (e.grade) {
+                                <p class="profile__exp-location">{{ 'Nilai: {value}' | t: { value: e.grade } }}</p>
+                              }
+                              @if (e.description) {
+                                <p class="profile__exp-desc">{{ e.description }}</p>
+                              }
+                            </div>
+                          </div>
+                        } @empty {
+                          <p class="profile__placeholder">{{ 'Belum ada pendidikan.' | t }}</p>
+                        }
+                      }
+                      @case ('skills') {
+                        <div class="profile__skills">
+                          @for (s of p.skills; track s.skillId) {
+                            <span class="profile__skill-tag">{{ s.customName || s.name }}</span>
+                          } @empty {
+                            <p class="profile__placeholder">{{ 'Belum ada skill.' | t }}</p>
+                          }
+                        </div>
+                      }
+                      @case ('certifications') {
+                        @for (c of p.certifications; track c.id) {
+                          <div class="profile__item">
+                            <h4 class="profile__exp-title">{{ c.name }}</h4>
+                            @if (c.issuer) {
+                              <p class="profile__exp-company">{{ c.issuer }}</p>
+                            }
+                            @if (c.issueDate) {
+                              <p class="profile__exp-duration">
+                                {{ 'Terbit {date}' | t: { date: formatMonth(c.issueDate) } }}@if (c.expiryDate) { &bull; {{ 'Berlaku sampai {date}' | t: { date: formatMonth(c.expiryDate) } }} }
+                              </p>
+                            }
+                            @if (c.credentialId) {
+                              <p class="profile__exp-location">{{ 'ID kredensial: {value}' | t: { value: c.credentialId } }}</p>
+                            }
+                            @if (c.credentialUrl) {
+                              <a class="profile__website-link" [href]="c.credentialUrl" target="_blank" rel="noopener noreferrer">{{ 'Lihat kredensial' | t }}</a>
+                            }
+                            @if (c.description) {
+                              <p class="profile__exp-desc">{{ c.description }}</p>
+                            }
+                          </div>
+                        } @empty {
+                          <p class="profile__placeholder">{{ 'Belum ada sertifikasi.' | t }}</p>
+                        }
+                      }
+                      @case ('projects') {
+                        @for (pr of p.projects; track pr.id) {
+                          <div class="profile__item">
+                            <h4 class="profile__exp-title">{{ pr.title }}</h4>
+                            @if (pr.role) {
+                              <p class="profile__exp-company">{{ pr.role }}</p>
+                            }
+                            @if (pr.startDate) {
+                              <p class="profile__exp-duration">{{ formatPeriod(pr.startDate, pr.endDate, pr.isCurrent) }}</p>
+                            }
+                            @if (pr.url) {
+                              <a class="profile__website-link" [href]="pr.url" target="_blank" rel="noopener noreferrer">{{ pr.url }}</a>
+                            }
+                            @if (pr.description) {
+                              <p class="profile__exp-desc">{{ pr.description }}</p>
+                            }
+                          </div>
+                        } @empty {
+                          <p class="profile__placeholder">{{ 'Belum ada proyek.' | t }}</p>
+                        }
+                      }
+                      @case ('languages') {
+                        @for (l of p.languages; track l.id) {
+                          <div class="profile__item profile__item--row">
+                            <h4 class="profile__exp-title">{{ l.name }}</h4>
+                            @if (l.proficiency) {
+                              <span class="profile__exp-badge">{{ languageLevels[l.proficiency] | t }}</span>
+                            }
+                          </div>
+                        } @empty {
+                          <p class="profile__placeholder">{{ 'Belum ada bahasa.' | t }}</p>
+                        }
+                      }
+                      @case ('recommendations') {
+                        <p class="profile__placeholder">{{ 'Rekomendasi dari rekan kerja akan tampil di sini.' | t }}</p>
+                      }
+                    }
+                  </section>
+                }
+              }
+
+              @if (isOwner()) {
+                <div class="profile__section profile__section--bordered">
+                  <button type="button" class="profile__add-section" (click)="openAddSection()">
+                    <ng-icon name="matAddOutline" /> {{ 'Add Section' | t }}
+                  </button>
+                </div>
+              }
+            </div>
+          }
+
+          @if (activeTab() === 'posting') {
+            <div class="profile__content">
+              <app-post-list [author]="p.username" [manage]="isOwner()" />
+            </div>
+          }
+
+          @if (activeTab() === 'hiring') {
+            <div class="profile__content">
+              <app-hiring-list [author]="p.username" [manage]="isOwner()" />
+            </div>
+          }
         </div>
-      }
 
-      @if (activeTab() === 'posting') {
-        <div class="profile__content profile__content--empty">
-          <ng-icon name="fluentPerson" class="profile__empty-icon" />
-          <p>No posts yet.</p>
-        </div>
+        <!-- Dialogs (owner only; opened from the edit icons) -->
+        @switch (dialog()) {
+          @case ('about') {
+            <app-about-dialog [summary]="p.summary" [aiProfile]="aiProfile()" (saved)="reload()" (closed)="dialog.set(null)" />
+          }
+          @case ('skills') {
+            <app-skills-dialog [skills]="p.skills" [aiProfile]="aiProfile()" (saved)="reload()" (closed)="dialog.set(null)" />
+          }
+          @case ('add-section') {
+            <app-add-section-dialog [sections]="allSections()" (saved)="reload()" (closed)="dialog.set(null)" />
+          }
+          @case ('contacts') {
+            <app-modal title="Contact Info" width="440px" (closed)="dialog.set(null)">
+              <ul class="profile__contacts">
+                @for (c of p.contacts; track $index) {
+                  <li>
+                    <span class="profile__contacts-label">{{ c.type === 'social' ? c.label || ('Social' | t) : c.type === 'email' ? ('Email' | t) : ('Telepon' | t) }}</span>
+                    <a [href]="contactHref(c)" target="_blank" rel="noopener noreferrer">{{ c.value }}</a>
+                  </li>
+                }
+              </ul>
+            </app-modal>
+          }
+          @default {
+            @if (listConfig(); as config) {
+              <app-section-list-dialog
+                [config]="config"
+                [items]="listItems()"
+                [aiProfile]="aiProfile()"
+                (saved)="reload()"
+                (closed)="dialog.set(null)"
+              />
+            }
+          }
+        }
       }
-
-      @if (activeTab() === 'hiring') {
-        <div class="profile__content profile__content--empty">
-          <ng-icon name="fluentPerson" class="profile__empty-icon" />
-          <p>No job listings yet.</p>
-        </div>
-      }
-
     </div>
-    </div><!-- /profile__panel -->
   </section>
 
   <!-- Right Widgets -->

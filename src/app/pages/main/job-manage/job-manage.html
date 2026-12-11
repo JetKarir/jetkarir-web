@@ -1,0 +1,82 @@
+<div class="pm edit-page">
+  <section class="edit-page__feed">
+    <div class="edit-page__panel pm__card">
+      @if (loading()) {
+        <div class="pm__body">
+          <p-skeleton height="3rem" />
+          <p-skeleton height="12rem" />
+        </div>
+      } @else if (failed()) {
+        <p class="pm__body">{{ 'Job not found.' | t }} <a routerLink="/jobs">{{ 'Browse jobs' | t }}</a></p>
+      } @else if (job() && stats()) {
+        @let j = job()!;
+        @let s = stats()!;
+        <header class="pm__head">
+          <div class="pm__title">
+            <a class="pm__back" [routerLink]="['/jobs', j.id]" [attr.aria-label]="'Back' | t"><ng-icon name="matArrowBackOutline" size="18px" /></a>
+            <div>
+              <small>{{ 'Manage Hiring' | t }}</small>
+              <h1>{{ j.title }}</h1>
+            </div>
+            <span class="pm__state">{{ state() | t }}</span>
+          </div>
+          <div class="pm__tabs" role="tablist">
+            <button type="button" role="tab" [attr.aria-selected]="tab() === 'dashboard'" (click)="tab.set('dashboard')">{{ 'Dashboard' | t }}</button>
+            <button type="button" role="tab" [attr.aria-selected]="tab() === 'applied'" (click)="tab.set('applied')">{{ 'Applied' | t }}</button>
+            <a [routerLink]="['/jobs', j.id]">{{ 'View job' | t }}</a>
+            <a [routerLink]="['/jobs', j.id, 'edit']">{{ 'Edit' | t }}</a>
+          </div>
+        </header>
+
+        @if (tab() === 'dashboard') {
+          <div class="pm__body">
+            <div class="pm__numbers">
+              <article><small>{{ 'Views' | t }}</small><strong>{{ s.views }}</strong></article>
+              <article><small>{{ 'Applied' | t }}</small><strong>{{ s.applied }}</strong></article>
+              <article><small>{{ 'Shortlisted' | t }}</small><strong>{{ s.shortlisted }}</strong></article>
+            </div>
+
+            <article class="pm__box">
+              <h2>{{ 'Application growth' | t }}</h2>
+              <small>{{ 'Last 7 days' | t }}</small>
+              <div class="pm__chart">
+                @for (day of chart(); track day.date) {
+                  <div class="pm__bar">
+                    <span [style.height.%]="day.height" role="img" [title]="'Views {views}, applications {applications}' | t: { views: day.views, applications: day.applications }" [attr.aria-label]="day.label + ': ' + ('Views {views}, applications {applications}' | t: { views: day.views, applications: day.applications })"></span>
+                    <small>{{ day.label }}</small>
+                  </div>
+                }
+              </div>
+            </article>
+          </div>
+        } @else {
+          <div class="pm__body">
+            <label class="pm__search">
+              <ng-icon name="matSearchOutline" size="17px" />
+              <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="'Search by name or headline' | t" [attr.aria-label]="'Search by name or headline' | t" />
+            </label>
+            @for (person of people(); track person.id) {
+              <a class="pm__person" [routerLink]="['/jobs', j.id, 'applicants']">
+                <span class="pm__avatar" [style.background]="tint(person.fullName).background" [style.color]="tint(person.fullName).color">
+                  @if (person.avatarUrl) {
+                    <img [src]="person.avatarUrl" alt="" />
+                  } @else {
+                    {{ initials(person.fullName) }}
+                  }
+                </span>
+                <span>
+                  <strong>{{ person.fullName }}</strong>
+                  <small>{{ person.headline || (person.username ? '@' + person.username : '') }}</small>
+                  <small>{{ person.status }}@if (person.matchScore != null) { · {{ person.matchScore }}% {{ 'match' | t }} }</small>
+                </span>
+              </a>
+            } @empty {
+              <p class="pm__note">{{ (applicants().length ? 'No match.' : 'Nobody has applied yet.') | t }}</p>
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+  <app-main-widget />
+</div>

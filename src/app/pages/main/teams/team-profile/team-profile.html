@@ -1,0 +1,237 @@
+<p-toast position="top-center" />
+
+<div class="edit-page">
+  <section class="edit-page__feed">
+    <div class="edit-page__panel">
+      @if (loading()) {
+        <div aria-busy="true" aria-label="Loading team">
+          <p-skeleton height="9rem" borderRadius="0" />
+          <div style="padding: 1.5rem; display: grid; gap: 0.75rem">
+            <p-skeleton shape="circle" size="5rem" />
+            <p-skeleton height="1.5rem" width="45%" />
+            <p-skeleton height="1rem" width="65%" />
+            <p-skeleton height="6rem" />
+          </div>
+        </div>
+      } @else if (!team()) {
+        <div class="edit-page__state">
+          <p>{{ notFound() ? ('Team not found.' | t) : ('Could not load the team, try again later.' | t) }}</p>
+          <a routerLink="/teams">{{ 'Go to Teams' | t }}</a>
+        </div>
+      } @else {
+        @let t_ = team()!;
+
+        <!-- Cover -->
+        <div class="edit-page__cover">
+          @if (t_.coverUrl) {
+            <img [src]="t_.coverUrl" alt="" />
+          }
+          <button type="button" class="tp__float tp__float--left" [attr.aria-label]="'Back' | t" (click)="back()">
+            <ng-icon name="matArrowBackOutline" size="18px" />
+          </button>
+          @if (isMember()) {
+            <div class="tp__menu">
+              <button type="button" class="tp__float" [attr.aria-label]="'More' | t" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
+                <ng-icon name="matMoreVertOutline" size="18px" />
+              </button>
+              @if (menuOpen()) {
+                <div class="tp__menu-panel">
+                  <button type="button" [disabled]="busy()" (click)="leave()">{{ 'Leave team' | t }}</button>
+                </div>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Logo + actions -->
+        <div class="edit-page__top-row">
+          <div class="edit-page__avatar-wrap">
+            <app-team-avatar class="edit-page__avatar edit-page__avatar--team" [url]="t_.avatarUrl" [size]="96" />
+          </div>
+          <div class="edit-page__actions">
+            @if (isAdmin()) {
+              <a class="tp__btn tp__btn--dark" [routerLink]="['/teams', t_.username, 'edit']">{{ 'Edit profile' | t }}</a>
+            } @else if (t_.myStatus === 'PENDING') {
+              <button type="button" class="tp__btn tp__btn--outline" [disabled]="busy()" (click)="leave()" [class.is-loading]="busy()">{{ 'Cancel request' | t }}</button>
+            } @else if (!isMember()) {
+              <button type="button" class="tp__btn tp__btn--dark" [disabled]="busy()" (click)="join()" [class.is-loading]="busy()">
+                {{ t_.joinPolicy === 'APPROVAL' ? ('Request to join' | t) : ('Join' | t) }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <!-- Identity -->
+        <div class="tp__identity">
+          <h1 class="tp__name">{{ t_.name }}</h1>
+          @if (t_.tagline) {
+            <p class="tp__tagline">{{ t_.tagline }}</p>
+          }
+          <p class="tp__handle">&#64;{{ t_.username }}</p>
+          @if (location() || t_.contacts.length) {
+            <p class="tp__meta">
+              @if (location()) {
+                <ng-icon name="matLocationOnOutline" size="14px" /> {{ location() }}
+              }
+              @if (location() && t_.contacts.length) {
+                <span>•</span>
+              }
+              @if (t_.contacts.length) {
+                <button type="button" class="tp__link" (click)="contactsOpen.set(true)">{{ 'Contact Info' | t }}</button>
+              }
+            </p>
+          }
+          @if (t_.website) {
+            <p class="tp__meta">
+              <ng-icon name="matPublicOutline" size="14px" />
+              <a [href]="t_.website" target="_blank" rel="noopener noreferrer">{{ t_.website.replace('https://', '').replace('http://', '') }}</a>
+            </p>
+          }
+          <div class="tp__stats">
+            <span><strong>{{ t_.memberCount }}</strong> {{ 'Members' | t }}</span>
+            @if (counts(); as c) {
+              <span><strong>{{ c.posts }}</strong> {{ 'Posting' | t }}</span>
+              <span><strong>{{ c.jobs }}</strong> {{ 'Hiring' | t }}</span>
+            }
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <nav class="tp__tabs" role="tablist">
+          <button type="button" role="tab" class="tp__tab" [class.tp__tab--on]="tab() === 'about'" [attr.aria-selected]="tab() === 'about'" (click)="tab.set('about')">{{ 'About' | t }}</button>
+          <button type="button" role="tab" class="tp__tab" [class.tp__tab--on]="tab() === 'posting'" [attr.aria-selected]="tab() === 'posting'" (click)="tab.set('posting')">{{ 'Posting' | t }}</button>
+          <button type="button" role="tab" class="tp__tab" [class.tp__tab--on]="tab() === 'jobs'" [attr.aria-selected]="tab() === 'jobs'" (click)="tab.set('jobs')">{{ 'Hiring' | t }}</button>
+        </nav>
+
+        @if (tab() === 'posting') {
+          <div class="tp__sections tp__sections--list">
+            <app-post-list [team]="t_.username" [manage]="isMember()" [canCreate]="canPost()" />
+          </div>
+        } @else if (tab() === 'jobs') {
+          <div class="tp__sections tp__sections--list">
+            @if (jobsLoading()) {
+              <p-skeleton height="5rem" />
+              <p-skeleton height="5rem" />
+            } @else {
+              <app-hiring-grid [jobs]="jobs()" [manage]="canPost()" [createLink]="canPost() ? ['/teams', t_.username, 'hiring', 'new'] : null" />
+            }
+          </div>
+        } @else {
+        <!-- About tab -->
+        <div class="tp__sections">
+          @for (section of shownSections(); track section.key) {
+            <section class="tp__section">
+              <h2>{{ sectionLabels[section.key] | t }}</h2>
+              @switch (section.key) {
+                @case ('about') {
+                  @if (t_.about) {
+                    <p class="tp__about">{{ t_.about }}</p>
+                  } @else {
+                    <p class="tp__empty">{{ 'No description yet.' | t }}</p>
+                  }
+                }
+                @case ('award') {
+                  @for (award of t_.awards; track $index) {
+                    <div class="tp__item"><span class="tp__item-icon"><ng-icon name="matWorkspacePremiumOutline" size="18px" /></span><strong>{{ award }}</strong></div>
+                  } @empty {
+                    <p class="tp__empty">{{ 'No awards yet.' | t }}</p>
+                  }
+                }
+                @case ('facility') {
+                  @for (facility of t_.facilities; track $index) {
+                    <div class="tp__item"><span class="tp__item-icon"><ng-icon name="matApartmentOutline" size="18px" /></span><strong>{{ facility }}</strong></div>
+                  } @empty {
+                    <p class="tp__empty">{{ 'No facilities yet.' | t }}</p>
+                  }
+                }
+              }
+            </section>
+          } @empty {
+            <p class="tp__empty tp__empty--page">{{ 'This team has not shared anything yet.' | t }}</p>
+          }
+        </div>
+        }
+      }
+    </div>
+  </section>
+
+  <!-- Members panel -->
+  @if (team(); as t_) {
+    <aside class="members">
+      <header class="members__head">
+        <div>
+          <h2>{{ 'Members' | t }}</h2>
+          <p>{{ '{n} people in {name}' | t: { n: t_.memberCount, name: t_.name } }}</p>
+        </div>
+        @if (isAdmin()) {
+          <button type="button" class="members__invite" (click)="inviteOpen.set(true)">
+            <ng-icon name="matPersonAddOutline" size="16px" /> {{ 'Invite' | t }}
+          </button>
+        }
+      </header>
+
+      <div class="members__search">
+        <ng-icon name="matSearchOutline" size="16px" />
+        <input [formControl]="memberQuery" [placeholder]="'Search members…' | t" [attr.aria-label]="'Search members…' | t" autocomplete="off" />
+      </div>
+
+      @if (requests().length) {
+        <h3 class="members__label">{{ 'Join requests' | t }}</h3>
+        @for (request of requests(); track request.userId) {
+          <article class="member">
+            <span class="member__avatar">{{ initials(request.fullName) }}</span>
+            <div class="member__text">
+              <strong>{{ request.fullName }}</strong>
+              <span>&#64;{{ request.username }}</span>
+            </div>
+            <button type="button" class="member__icon member__icon--ok" [attr.aria-label]="'Accept' | t" [disabled]="busy()" (click)="accept(request)"><ng-icon name="matCheckOutline" size="16px" /></button>
+            <button type="button" class="member__icon member__icon--no" [attr.aria-label]="'Decline' | t" [disabled]="busy()" (click)="decline(request)"><ng-icon name="matCloseOutline" size="16px" /></button>
+          </article>
+        }
+      }
+
+      @for (member of members(); track member.userId) {
+        <article class="member">
+          @if (member.avatarUrl) {
+            <img class="member__avatar" [src]="member.avatarUrl" alt="" />
+          } @else {
+            <span class="member__avatar">{{ initials(member.fullName) }}</span>
+          }
+          <div class="member__text">
+            <strong>{{ member.fullName }}</strong>
+            <span>&#64;{{ member.username }}</span>
+            @if (isAdmin()) {
+              <app-select class="member__role" [options]="roleOptions" [value]="member.role" (changed)="changeRole(member, $event)" />
+            } @else {
+              <span class="member__pill" [class]="'member__pill member__pill--' + member.role.toLowerCase()">{{ roleLabels[member.role] | t }}</span>
+            }
+          </div>
+          @if (isAdmin()) {
+            <button type="button" class="member__icon member__icon--no" [attr.aria-label]="'Remove member' | t" [disabled]="busy()" (click)="removeMember(member)"><ng-icon name="matDeleteOutline" size="16px" /></button>
+          }
+        </article>
+      } @empty {
+        <p class="members__empty">{{ 'No members found.' | t }}</p>
+      }
+    </aside>
+  } @else {
+    <app-main-widget />
+  }
+</div>
+
+@if (inviteOpen() && team(); as t_) {
+  <app-invite-dialog [username]="t_.username" [teamName]="t_.name" (closed)="inviteOpen.set(false)" />
+}
+
+@if (contactsOpen() && team(); as t_) {
+  <app-modal title="Contact Info" width="440px" (closed)="contactsOpen.set(false)">
+    <ul class="tp__contacts">
+      @for (c of t_.contacts; track $index) {
+        <li>
+          <span>{{ c.type === 'email' ? ('Email' | t) : c.type === 'phone' ? ('Phone' | t) : ('Social' | t) }}</span>
+          <a [href]="contactHref(c)" target="_blank" rel="noopener noreferrer">{{ c.value }}</a>
+        </li>
+      }
+    </ul>
+  </app-modal>
+}

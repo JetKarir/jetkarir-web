@@ -1,0 +1,132 @@
+<div class="ex edit-page">
+  <section class="edit-page__feed">
+    <div class="ex__toolbar">
+      <label class="ex__search">
+        <ng-icon name="matSearchOutline" size="17px" />
+        <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="'Search jobs, people, companies...' | t" [attr.aria-label]="'Search jobs, people, companies...' | t" />
+      </label>
+      <button type="button" class="ex__filter" [class.is-on]="filtered()" (click)="openFilter()" [attr.aria-label]="'Search filter' | t" [title]="'Search filter' | t">
+        <ng-icon name="matTuneOutline" size="18px" />
+      </button>
+    </div>
+
+    <div class="edit-page__panel ex__panel">
+      <div class="ex__tabs" role="tablist">
+        @for (item of tabs; track item.id) {
+          <button type="button" role="tab" [attr.aria-selected]="tab() === item.id" (click)="tab.set(item.id)">{{ item.label | t }}</button>
+        }
+      </div>
+
+      <div class="ex__body">
+        @if (loading()) {
+          <div class="ex__grid" aria-busy="true">
+            @for (i of [1, 2, 3]; track i) {
+              <p-skeleton height="11rem" />
+            }
+          </div>
+        } @else if (failed()) {
+          <p class="ex__state">{{ 'Something went wrong' | t }} <button type="button" (click)="retry()">{{ 'Try again' | t }}</button></p>
+        } @else if (tab() === 'people') {
+          <div class="ex__list">
+            @for (person of found().people; track person.userId) {
+              <a class="ex__entity" [routerLink]="['/@' + person.username]">
+                <span class="ex__face" [style.background]="tint(person.name).background" [style.color]="tint(person.name).color">
+                  @if (person.avatarUrl) {
+                    <img [src]="person.avatarUrl" alt="" (error)="person.avatarUrl = ''" />
+                  } @else {
+                    {{ initials(person.name) }}
+                  }
+                </span>
+                <span><strong>{{ person.name }}</strong><small>&#64;{{ person.username }}</small></span>
+              </a>
+            } @empty {
+              <p class="ex__state">{{ 'No match.' | t }}</p>
+            }
+          </div>
+        } @else if (tab() === 'companies') {
+          <div class="ex__list">
+            @for (team of found().teams; track team.id) {
+              <a class="ex__entity" [routerLink]="['/teams', team.username]">
+                <span class="ex__face">
+                  @if (team.avatarUrl) {
+                    <img [src]="team.avatarUrl" alt="" />
+                  } @else {
+                    <ng-icon name="matApartmentOutline" size="18px" />
+                  }
+                </span>
+                <span><strong>{{ team.name }}</strong><small>&#64;{{ team.username }}</small></span>
+              </a>
+            } @empty {
+              <p class="ex__state">{{ 'No match.' | t }}</p>
+            }
+          </div>
+        } @else {
+          <div class="ex__grid">
+            @for (card of found().cards; track card.key) {
+              @if (card.job; as job) {
+                <a class="ex__card" [routerLink]="['/jobs', job.id]">
+                  <span class="ex__cover">
+                    @if (job.bannerUrl) {
+                      <img class="ex__banner" [src]="job.bannerUrl" alt="" loading="lazy" />
+                    }
+                    <span class="ex__badge">
+                      @if (job.company?.logoUrl) {
+                        <img [src]="job.company!.logoUrl" alt="" />
+                      } @else {
+                        <ng-icon name="matApartmentOutline" size="17px" />
+                      }
+                    </span>
+                  </span>
+                  <span class="ex__info">
+                    <strong class="ex__title">{{ job.title }}</strong>
+                    <span class="ex__who">{{ job.companyName }}</span>
+                    @if (job.city) {
+                      <span class="ex__line"><ng-icon name="matLocationOnOutline" size="12px" />{{ job.city }}</span>
+                    }
+                    <span class="ex__line"><ng-icon name="matScheduleOutline" size="12px" />{{ job.employmentType }}</span>
+                  </span>
+                </a>
+              } @else if (card.post; as post) {
+                <a class="ex__card" [routerLink]="['/posts', post.id]">
+                  <span class="ex__cover">
+                    @if (cover(post)) {
+                      <img class="ex__banner" [src]="cover(post)" alt="" loading="lazy" />
+                    }
+                    <span class="ex__badge ex__badge--face">
+                      @if (face(post)) {
+                        <img [src]="face(post)" alt="" />
+                      } @else {
+                        {{ initials(who(post)) }}
+                      }
+                    </span>
+                  </span>
+                  <span class="ex__info">
+                    <strong class="ex__title">{{ post.title }}</strong>
+                    <span class="ex__who">{{ who(post) }}</span>
+                    <span class="ex__text">{{ excerpt(post) }}</span>
+                  </span>
+                </a>
+              }
+            }
+          </div>
+          @if (!found().cards.length) {
+            <p class="ex__state">{{ (tab() === 'following' && !query() ? 'Nothing yet from the people you follow.' : 'No match.') | t }}</p>
+          }
+        }
+      </div>
+    </div>
+  </section>
+  <app-main-widget />
+</div>
+
+@if (filterOpen()) {
+  <app-modal title="Filter opportunities" width="448px" [plain]="true" (closed)="filterOpen.set(false)">
+    <div class="ex__fields">
+      <label for="explore-place">{{ 'Location' | t }}</label>
+      <app-select inputId="explore-place" [searchable]="true" [external]="true" [clearable]="true" (searched)="searchRegions($event)" [options]="regionOptions()" [selectedText]="placeText()" [value]="draftPlace?.code ?? ''" (changed)="pickPlace($event)" [placeholder]="'All locations' | t" />
+      <label for="explore-mode">{{ 'Workplace Type' | t }}</label>
+      <app-select inputId="explore-mode" [options]="modes()" [value]="draftMode" (changed)="draftMode = $event" [placeholder]="'All types' | t" />
+      <button type="button" class="ex__apply" (click)="applyFilter()">{{ 'Apply filter' | t }}</button>
+    </div>
+  </app-modal>
+}

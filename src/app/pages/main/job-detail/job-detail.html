@@ -1,0 +1,234 @@
+<p-toast position="top-center" />
+
+<div class="jp">
+  <section class="jp__feed">
+    <a routerLink="/jobs" class="jd__back"><ng-icon name="matArrowBackOutline" size="16px" />{{ 'Back to jobs' | t }}</a>
+
+    @if (loading()) {
+      <div aria-busy="true" class="jd__card">
+        <p-skeleton shape="circle" size="3.5rem" />
+        <p-skeleton height="1.5rem" width="65%" />
+        <p-skeleton height="1rem" width="40%" />
+        <p-skeleton height="7rem" />
+      </div>
+    } @else if (!job()) {
+      <p class="jp__state">
+        {{ notFound() ? ('Job not found.' | t) : ('Could not load the job, try again later.' | t) }}
+        <br /><a routerLink="/jobs">{{ 'Browse jobs' | t }}</a>
+      </p>
+    } @else {
+      @let j = job()!;
+      <article class="jd__card">
+        @if (j.bannerUrl) {
+          <img class="jd__banner" [src]="j.bannerUrl" alt="" />
+        }
+        @if (j.promoted || j.audience === 'CLOSE_FRIENDS') {
+          <div class="jd__tags">
+            @if (j.promoted) {
+              <span>{{ 'Promoted' | t }}</span>
+            }
+            @if (j.audience === 'CLOSE_FRIENDS') {
+              <span>{{ 'Close Friends' | t }}</span>
+            }
+          </div>
+        }
+        <header class="jd__header">
+          <div class="jd__logo">
+            @if (j.company?.logoUrl) {
+              <img [src]="j.company!.logoUrl" [alt]="j.companyName" />
+            } @else {
+              <span>{{ (j.companyName ?? '?').charAt(0) }}</span>
+            }
+          </div>
+          <div class="jd__titles">
+            <h1>{{ j.title }}</h1>
+            <a [routerLink]="companyLink(j)" class="jd__company">{{ j.companyName }}</a>
+          </div>
+          @if (j.matchScore != null) {
+            <span class="jd__match">{{ j.matchScore }}% {{ 'match' | t }}</span>
+          }
+        </header>
+
+        <div class="jd__tags">
+          @if (where()) {
+            <span><ng-icon name="matLocationOnOutline" size="13px" />{{ where() }}</span>
+          }
+          <span>{{ j.workMode }}</span>
+          <span>{{ j.employmentType }}</span>
+          @if (j.careerLevel) {
+            <span>{{ j.careerLevel }}</span>
+          }
+          @if (j.primaryCategory) {
+            <span>{{ j.primaryCategory }}</span>
+          }
+        </div>
+
+        @if (salary()) {
+          <p class="jd__salary">{{ salary() }}</p>
+        }
+
+        <div class="jd__actions">
+          @if (!j.canManage) {
+          <button
+            type="button"
+            class="jd__apply"
+            [disabled]="j.hasApplied || j.status !== 'PUBLISHED'"
+            (click)="openApply()"
+          >
+            {{ j.hasApplied ? ('Applied' | t) : j.status !== 'PUBLISHED' ? ('Closed' | t) : ('Apply now' | t) }}
+          </button>
+          }
+          <button
+            type="button"
+            class="jd__save"
+            [class.is-loading]="saving()"
+            [disabled]="saving()"
+            [attr.aria-pressed]="j.isSaved"
+            (click)="toggleSave()"
+          >
+            <ng-icon [name]="j.isSaved ? 'matBookmarkFillOutline' : 'matBookmarkOutline'" size="16px" />
+            {{ j.isSaved ? ('Saved' | t) : ('Save' | t) }}
+          </button>
+        </div>
+
+        @if (j.canManage) {
+          <div class="jd__manage">
+            <strong>{{ 'Manage this job' | t }}</strong>
+            <span>{{ (j.status === 'DRAFT' ? 'Draft' : j.status === 'PUBLISHED' ? 'Open' : 'Closed') | t }} · {{ '{n} applicants' | t: { n: j.applicantCount ?? 0 } }}</span>
+            @if (j.ad; as ad) {
+              <span class="jd__ad">
+                {{ 'Ad' | t }}: {{ (ad.status === 'PENDING' ? 'Waiting for payment' : ad.status === 'ACTIVE' ? 'Running' : ad.status === 'ENDED' ? 'Ended' : 'Cancelled') | t }}
+                @if (ad.status === 'ACTIVE' && ad.endsAt) {
+                  · {{ 'until' | t }} {{ ad.endsAt | date: 'dd MMM yyyy' }}
+                }
+              </span>
+            }
+            <div class="jd__manage-actions">
+              <a class="jd__save" [routerLink]="['/jobs', j.id, 'applicants']">{{ 'Applicants' | t }}</a>
+              <a class="jd__save" [routerLink]="['/jobs', j.id, 'edit']">{{ 'Edit' | t }}</a>
+              @if (j.ad?.status === 'PENDING') {
+                @if (j.ad?.redirectUrl) {
+                  <a class="jd__save" [href]="j.ad!.redirectUrl">{{ 'Continue payment' | t }}</a>
+                }
+                <button type="button" class="jd__save" [disabled]="managing()" (click)="checkPayment(true)">{{ 'Check payment' | t }}</button>
+              }
+              <button type="button" class="jd__save" [class.is-loading]="managing()" [disabled]="managing()" (click)="toggleStatus()">
+                {{ (j.status === 'PUBLISHED' ? 'Close job' : j.status === 'DRAFT' ? 'Publish' : 'Reopen job') | t }}
+              </button>
+              <button type="button" class="jd__save jd__danger" [disabled]="managing()" (click)="deleteOpen.set(true)">{{ 'Delete' | t }}</button>
+            </div>
+          </div>
+        }
+
+        <section class="jd__section">
+          <h2>{{ 'About the role' | t }}</h2>
+          <div class="jd__body" [innerHTML]="format(j.description)"></div>
+        </section>
+
+        @if (lines(j.responsibilities).length) {
+          <section class="jd__section">
+            <h2>{{ 'Key responsibilities' | t }}</h2>
+            <ul>
+              @for (line of lines(j.responsibilities); track $index) {
+                <li>{{ line }}</li>
+              }
+            </ul>
+          </section>
+        }
+        @if (lines(j.requirements).length) {
+          <section class="jd__section">
+            <h2>{{ 'Requirements' | t }}</h2>
+            <ul>
+              @for (line of lines(j.requirements); track $index) {
+                <li>{{ line }}</li>
+              }
+            </ul>
+          </section>
+        }
+        @if (lines(j.benefits).length) {
+          <section class="jd__section">
+            <h2>{{ 'Benefits' | t }}</h2>
+            <ul>
+              @for (line of lines(j.benefits); track $index) {
+                <li>{{ line }}</li>
+              }
+            </ul>
+          </section>
+        }
+        @if (j.recruitmentFlow.length) {
+          <section class="jd__section">
+            <h2>{{ 'Recruitment Flow' | t }}</h2>
+            <ol>
+              @for (step of j.recruitmentFlow; track $index) {
+                <li>{{ step }}</li>
+              }
+            </ol>
+          </section>
+        }
+        @if (j.ageMin || j.ageMax || j.minimumExperienceYears != null || j.maximumExperienceYears != null) {
+          <section class="jd__section">
+            <h2>{{ 'Candidate criteria' | t }}</h2>
+            <ul>
+              @if (j.ageMin || j.ageMax) {
+                <li>{{ 'Age' | t }}: {{ j.ageMin ?? 18 }}{{ j.ageMax ? '–' + j.ageMax : '+' }}</li>
+              }
+              @if (j.minimumExperienceYears != null || j.maximumExperienceYears != null) {
+                <li>{{ 'Experience' | t }}: {{ j.minimumExperienceYears ?? 0 }}{{ j.maximumExperienceYears != null ? '–' + j.maximumExperienceYears : '+' }} {{ 'years' | t }}</li>
+              }
+            </ul>
+          </section>
+        }
+        @if (j.music) {
+          <p class="jd__meta">♪ {{ j.music }}</p>
+        }
+        @if (j.skills?.length) {
+          <section class="jd__section">
+            <h2>{{ 'Skills' | t }}</h2>
+            <div class="jd__skills">
+              @for (skill of j.skills; track skill.skillName) {
+                <span>{{ skill.skillName }}</span>
+              }
+            </div>
+          </section>
+        }
+
+        <p class="jd__meta">
+          {{ 'Posted by' | t }} {{ j.postedByUser?.displayName }}
+          @if (j.publishedAt) {
+            · {{ j.publishedAt | date: 'dd MMM yyyy' }}
+          }
+          @if (j.applicationDeadline) {
+            · {{ 'Apply before' | t }} {{ j.applicationDeadline | date: 'dd MMM yyyy' }}
+          }
+          @if (j.hiringEnds) {
+            · {{ 'Hiring ends' | t }} {{ j.hiringEnds | date: 'dd MMM yyyy' }}
+          }
+        </p>
+      </article>
+    }
+  </section>
+  <app-main-widget />
+</div>
+
+@if (applyOpen() && job(); as j) {
+  <app-modal [title]="'Apply to {title}' | t: { title: j.title }" width="480px" (closed)="applyOpen.set(false)">
+    <div class="pf-field">
+      <label class="pf-label" for="ap-cover">{{ 'Cover letter (optional)' | t }}</label>
+      <textarea id="ap-cover" class="pf-textarea" rows="6" maxlength="5000" [ngModel]="coverLetter()" (ngModelChange)="coverLetter.set($event)" [placeholder]="'Tell the team why you are a good fit.' | t"></textarea>
+    </div>
+    <div modal-footer>
+      <button type="button" class="jd__save" (click)="applyOpen.set(false)">{{ 'Cancel' | t }}</button>
+      <button type="button" class="jd__apply" [class.is-loading]="applying()" [disabled]="applying()" (click)="apply()">{{ 'Send application' | t }}</button>
+    </div>
+  </app-modal>
+}
+
+@if (deleteOpen() && job(); as j) {
+  <app-modal [title]="'Delete this job?' | t" width="420px" (closed)="deleteOpen.set(false)">
+    <p>{{ 'This permanently deletes {title} and all of its applications. This cannot be undone.' | t: { title: j.title } }}</p>
+    <div modal-footer>
+      <button type="button" class="jd__save" (click)="deleteOpen.set(false)">{{ 'Cancel' | t }}</button>
+      <button type="button" class="jd__apply jd__danger-fill" [class.is-loading]="managing()" [disabled]="managing()" (click)="remove()">{{ 'Delete' | t }}</button>
+    </div>
+  </app-modal>
+}

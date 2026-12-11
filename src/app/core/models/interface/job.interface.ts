@@ -6,6 +6,7 @@ export interface MasterItem {
 
 export interface JobCompany {
   id: string;
+  username?: string;
   name: string;
   logoUrl?: string;
   verificationStatus?: string;
@@ -33,9 +34,50 @@ export interface JobListItem {
   status: string;
   tags?: string[];
   responsibilities?: string;
+  audience?: 'PUBLIC' | 'CLOSE_FRIENDS';
+  promoted?: boolean;
+  hiringEnds?: string;
+  bannerUrl?: string;
+  isSaved?: boolean;
+  hasApplied?: boolean;
+}
+
+export interface JobAd {
+  id: string;
+  days: number;
+  amount: number;
+  status: 'PENDING' | 'ACTIVE' | 'CANCELLED' | 'ENDED';
+  redirectUrl?: string;
+  endsAt?: string;
+}
+
+/** A province or regency/city of the location master. */
+export interface Region {
+  code: string;
+  name: string;
+  /** Empty for a province itself. */
+  province: string;
+}
+
+export interface JobStats {
+  views: number;
+  applied: number;
+  shortlisted: number;
+  days: { date: string; views: number; applications: number }[];
 }
 
 export interface JobDetail extends JobListItem {
+  regionCode?: string;
+  countryCode?: string;
+  ageMin?: number;
+  ageMax?: number;
+  maximumExperienceYears?: number;
+  recruitmentFlow: string[];
+  /** Storage key of the banner, sent back when the job is saved again. */
+  banner?: string;
+  music?: string;
+  commentsOff: boolean;
+  ad?: JobAd;
   description: string;
   responsibilities?: string;
   requirements?: string;
@@ -44,8 +86,14 @@ export interface JobDetail extends JobListItem {
   minimumEducationLevel?: string;
   salaryPeriod?: string;
   vacancyCount: number;
-  skills?: { skillId: number; skillName: string; requirementLevel: string }[];
+  skills?: { skillName: string; requirementLevel: string }[];
   postedByUser?: { displayName: string; headline?: string };
+  canManage?: boolean;
+  employmentTypeId?: number;
+  workModeId?: number;
+  careerLevelId?: number;
+  categoryId?: number;
+  applicantCount?: number;
 }
 
 export interface JobSearchParams {
@@ -61,6 +109,9 @@ export interface JobSearchParams {
   salaryMin?: number;
   salaryMax?: number;
   sort?: 'relevance' | 'newest' | 'salary' | 'match_score';
+  hideActed?: boolean;
+  /** Only what people I follow posted. */
+  following?: boolean;
   page?: number;
   limit?: number;
 }
@@ -69,4 +120,55 @@ export interface SavedJob {
   jobId: string;
   savedAt: string;
   job: JobListItem;
+}
+
+export interface JobCreateRequest {
+  regionCode?: string;
+  countryCode?: string;
+  /** Left out to hire in your own name. */
+  teamUsername?: string;
+  title: string;
+  description?: string;
+  responsibilities?: string;
+  requirements?: string;
+  benefits?: string;
+  categoryId?: number;
+  careerLevelId?: number;
+  employmentTypeId: number;
+  workModeId: number;
+  city?: string;
+  province?: string;
+  salaryMin?: number;
+  salaryMax?: number;
+  salaryPeriod?: 'HOURLY' | 'DAILY' | 'MONTHLY' | 'YEARLY';
+  isSalaryVisible?: boolean;
+  minimumExperienceYears?: number;
+  vacancyCount?: number;
+  skills?: string[];
+  applicationDeadline?: string;
+  status?: 'DRAFT' | 'PUBLISHED';
+  ageMin?: number;
+  ageMax?: number;
+  maximumExperienceYears?: number;
+  hiringEnds?: string;
+  recruitmentFlow?: string[];
+  banner?: string;
+  music?: string;
+  commentsOff?: boolean;
+  audience?: 'PUBLIC' | 'CLOSE_FRIENDS';
+}
+
+export type ApplicantStatus = 'APPLIED' | 'PROCESSING' | 'SCREENING' | 'ASSESSMENT' | 'INTERVIEW' | 'OFFERED' | 'HIRED' | 'REJECTED';
+
+export interface Applicant {
+  id: string;
+  userId: string;
+  username?: string;
+  fullName: string;
+  avatarUrl?: string;
+  headline?: string;
+  status: ApplicantStatus;
+  matchScore?: number;
+  coverLetter?: string;
+  appliedAt: string;
 }

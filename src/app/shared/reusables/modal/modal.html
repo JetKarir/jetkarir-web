@@ -1,0 +1,20 @@
+<div class="modal__backdrop" [class.modal__backdrop--plain]="plain()" (mousedown)="onBackdrop($event)">
+  <section class="modal" [class.modal--plain]="plain()" role="dialog" aria-modal="true" [attr.aria-label]="title() | t" [style.max-width]="width()">
+    <header class="modal__header">
+      @if (icon()) {
+        <span class="modal__icon"><ng-icon [name]="icon()" size="20px" /></span>
+      }
+      <div class="modal__heading">
+        <h2 class="modal__title">{{ title() | t }}</h2>
+        @if (subtitle()) {
+          <p class="modal__subtitle">{{ subtitle() | t }}</p>
+        }
+      </div>
+      <button type="button" class="modal__close" [attr.aria-label]="'Tutup' | t" (click)="closed.emit()">
+        <ng-icon name="matCloseOutline" size="20px" />
+      </button>
+    </header>
+    <div class="modal__body"><ng-content /></div>
+    <footer class="modal__footer"><ng-content select="[modal-footer]" /></footer>
+  </section>
+</div>

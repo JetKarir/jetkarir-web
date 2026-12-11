@@ -1,0 +1,794 @@
+.pe {
+  &__card {
+    overflow: visible;
+  }
+
+  &__head {
+    // Save and Publish stay in reach while the feed column scrolls
+    @media (min-width: 900px) {
+      position: sticky;
+      top: -21px; // the feed's own top padding
+      z-index: 20;
+      border-radius: 16px 16px 0 0;
+      background: #fff;
+    }
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid #e4e7ee;
+
+    h1 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #021541;
+    }
+  }
+
+  &__head-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-left: auto;
+  }
+
+  &__icon-btn {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+
+    &:hover {
+      background: #eff4ff;
+    }
+  }
+
+  &__ghost,
+  &__primary {
+    min-height: 2.25rem;
+    padding: 0 0.875rem;
+    border: 1px solid #c5c6d0;
+    border-radius: 8px;
+    background: #fff;
+    color: #021541;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  &__primary {
+    border-color: #021541;
+    background: #021541;
+    color: #fff;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+    margin: 0;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+
+    > span,
+    > label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #26324a;
+    }
+
+    > small {
+      align-self: flex-end;
+      font-size: 0.625rem;
+      color: #8993a7;
+    }
+  }
+
+  &__box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    border: 1px solid #d8dde8;
+    border-radius: 12px;
+
+    h2 {
+      margin: 0;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #26324a;
+    }
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: 0.6875rem;
+    color: #697086;
+  }
+
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    align-items: center;
+    padding: 0.25rem;
+    border: 1px solid #d8dde8;
+    border-radius: 10px;
+    background: #f8f9ff;
+  }
+
+  &__tag {
+    padding: 0.25rem 0.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: #e5eeff;
+    color: #345bba;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  &__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.375rem;
+    border-bottom: 1px solid #e4e7ee;
+    background: #f8f9ff;
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: #26324a;
+      cursor: pointer;
+
+      &:hover {
+        background: #e5eeff;
+      }
+    }
+  }
+
+  &__pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+
+    @media (max-width: 480px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: #26324a;
+  }
+
+  &__choice {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    border: 1px solid #d8dde8;
+    border-radius: 8px;
+    background: #fff;
+    color: #596171;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &.is-on {
+      border-color: #345bba;
+      background: #eff4ff;
+      color: #021541;
+    }
+  }
+
+  // ---- description ----
+  &__editor {
+    border: 1px solid #d8dde8;
+    border-radius: 10px;
+
+    &:focus-within {
+      border-color: #345bba;
+    }
+  }
+
+  &__divider {
+    width: 1px;
+    height: 1.25rem;
+    margin: 0 0.25rem;
+    background: #d8dde8;
+  }
+
+  &__tool,
+  &__drop {
+    position: relative;
+    cursor: pointer;
+  }
+
+  &__tool {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 8px;
+    color: #26324a;
+
+    &:hover,
+    &:focus-within {
+      background: #e5eeff;
+    }
+  }
+
+  // hidden, but still reachable with the keyboard
+  &__file-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  &__toolbar &__toggle {
+    display: flex;
+    width: auto;
+    gap: 0.25rem;
+    padding: 0 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+
+    &.is-on {
+      background: #e5eeff;
+      color: #345bba;
+    }
+  }
+
+  &__linkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem;
+    border-bottom: 1px solid #e4e7ee;
+  }
+
+  &__content {
+    position: relative; // keeps the placeholder inside the box
+    min-height: 10rem;
+    padding: 0.75rem;
+    color: #26324a;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    outline: none;
+    overflow-wrap: anywhere;
+
+    &.is-empty::before {
+      content: attr(data-placeholder);
+      position: absolute;
+      color: #8993a7;
+      pointer-events: none;
+    }
+
+    // what execCommand and formatBody put inside
+    ::ng-deep {
+      p {
+        margin: 0;
+      }
+
+      ul {
+        margin: 0.25rem 0;
+        padding-left: 1.25rem;
+        list-style: disc;
+      }
+
+      blockquote {
+        margin: 0.25rem 0;
+        padding-left: 0.75rem;
+        border-left: 3px solid #b5c5f9;
+        color: #596171;
+      }
+
+      a {
+        color: #345bba;
+        text-decoration: underline;
+      }
+    }
+  }
+
+  &__files {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-top: 1px solid #e4e7ee;
+  }
+
+  &__image,
+  &__banner {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    button {
+      position: absolute;
+      top: 0.25rem;
+      right: 0.25rem;
+      display: grid;
+      place-items: center;
+      width: 1.375rem;
+      height: 1.375rem;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(2, 21, 65, 0.75);
+      color: #fff;
+      cursor: pointer;
+    }
+  }
+
+  &__image {
+    width: 4rem;
+    height: 4rem;
+  }
+
+  &__banner {
+    height: 8rem;
+  }
+
+  &__drop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 5rem;
+    border: 1px dashed #b8c1d1;
+    border-radius: 10px;
+    background: #f8f9ff;
+    color: #345bba;
+    font-size: 0.6875rem;
+
+    span {
+      display: flex;
+      flex-direction: column;
+    }
+
+    small {
+      color: #8993a7;
+    }
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.375rem 0.5rem;
+    border-radius: 8px;
+    background: #eff4ff;
+    font-size: 0.6875rem;
+    color: #45464f;
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    button {
+      display: grid;
+      border: 0;
+      background: none;
+      cursor: pointer;
+    }
+  }
+
+  // ---- posting by ----
+  &__author {
+    position: relative;
+  }
+
+  &__identity {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    background: #fff;
+    text-align: left;
+    color: #021541;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-selected='true'] {
+      background: #eff4ff;
+    }
+
+    &--current {
+      border: 1px solid #d8dde8;
+      border-radius: 10px;
+      background: #f8f9ff;
+    }
+  }
+
+  &__list {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    inset-inline: 0;
+    z-index: 30;
+    max-height: 16rem;
+    overflow-y: auto;
+    border: 1px solid #d8dde8;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 14px 36px rgba(2, 21, 65, 0.16);
+  }
+
+  &__avatar {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    overflow: hidden;
+    border-radius: 50%;
+    background: #e5eeff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__who {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 0.75rem;
+
+    strong,
+    small {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    small {
+      color: #697086;
+    }
+  }
+
+  // ---- hashtags ----
+  &__suggest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+
+    button {
+      padding: 0.25rem 0.5rem;
+      border: 1px solid #d8dde8;
+      border-radius: 8px;
+      background: #fff;
+      color: #45464f;
+      font-size: 0.6875rem;
+      cursor: pointer;
+    }
+
+    .pe__suggest-new {
+      border: 1px dashed #345bba;
+      color: #345bba;
+      font-weight: 600;
+    }
+  }
+
+  // ---- options and ads ----
+  &__box h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.25rem;
+  }
+
+  &__tile {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 12px;
+    background: #eff4ff;
+    color: #345bba;
+  }
+
+  &__switch > .pe__tile + span {
+    flex: 1;
+    font-weight: 600;
+  }
+
+  &__box--ads &__tile {
+    background: #fdc003;
+    color: #6c5000;
+  }
+
+  &__box--ads {
+    border-color: #f3cf63;
+    background: #fffbef;
+  }
+
+  &__switch,
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.8125rem;
+    color: #26324a;
+
+    > span {
+      min-width: 0;
+    }
+
+    small {
+      display: block;
+      font-size: 0.6875rem;
+      color: #697086;
+    }
+  }
+
+  &__switch input {
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border-radius: 999px;
+    appearance: none;
+    background: radial-gradient(circle at 0.625rem 50%, #fff 0.45rem, transparent 0.5rem), #c5c6d0;
+    cursor: pointer;
+
+    &:checked {
+      background: radial-gradient(circle at 1.625rem 50%, #fff 0.45rem, transparent 0.5rem), #345bba;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #345bba;
+      outline-offset: 2px;
+    }
+  }
+
+  &__end {
+    padding: 0.625rem;
+    border-radius: 8px;
+    background: #fff8e5;
+  }
+
+  &__friends {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    max-height: 12rem;
+    overflow-y: auto;
+  }
+
+  &__stepper {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    button {
+      display: grid;
+      place-items: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      border: 1px solid #d8dde8;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    strong {
+      min-width: 1.5rem;
+      text-align: center;
+    }
+  }
+
+  &__total,
+  &__summary {
+    border-radius: 10px;
+    background: #021541;
+    color: #fff;
+  }
+
+  &__total {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.75rem;
+    font-size: 0.75rem;
+  }
+
+  // ---- payment ----
+  &__summary {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    padding: 1rem;
+    overflow-wrap: anywhere;
+
+    .pe__row,
+    small {
+      color: rgba(255, 255, 255, 0.8);
+    }
+  }
+
+  &__badge {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 10px;
+    background: #fdc003;
+    color: #6c5000;
+  }
+
+  &__row--total {
+    padding-top: 0.5rem;
+    border-top: 1px solid #eceef3;
+  }
+
+  &__methods {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    border: 0;
+
+    legend {
+      margin-bottom: 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .pe__choice {
+      flex-direction: column;
+      min-height: 4rem;
+    }
+  }
+
+  &__warn {
+    margin: 0;
+    padding: 0.625rem 0.75rem;
+    border-radius: 8px;
+    background: #fff4e5;
+    color: #8a5300;
+    font-size: 0.75rem;
+  }
+
+  &__pay {
+    min-height: 2.75rem;
+  }
+
+  &__center {
+    text-align: center;
+  }
+}
+
+// outside .pe so the shared ad box gets them too
+.pe input[type='text'],
+.pe input[type='url'],
+.pe input[type='datetime-local'],
+.pe input[type='date'],
+.pe input[type='number'],
+.pe select,
+.pe textarea,
+.pe__field input:not([type='checkbox']),
+.pe__field select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #d8dde8;
+  border-radius: 10px;
+  background: #f8f9ff;
+  color: #021541;
+  font: inherit;
+  font-size: 0.8125rem;
+  outline: none;
+
+  &:focus {
+    border-color: #345bba;
+  }
+}
+
+.pe .pe__tags input[type='text'] {
+  flex: 1;
+  width: auto;
+  min-width: 8rem;
+  padding: 0.375rem 0.5rem;
+  border: 0;
+  background: transparent;
+}
+
+app-ad-box,
+app-ad-payment {
+  display: block;
+}
+
+// the app's dropdown, sized like the other fields
+.pe__box app-select ::ng-deep .sel__trigger {
+  padding: 0.5625rem 0.75rem;
+  border: 1px solid #d8dde8;
+  border-radius: 10px;
+  background: #f8f9ff;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.pe .pe__list-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.625rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid #e4e7ee;
+  background: #fff;
+  font: inherit;
+  font-size: 0.8125rem;
+  outline: none;
+}
+
+.pe__box--ads .pe__switch {
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #f6e2a0;
+}
+
+.pe__row--duration {
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: #fff;
+
+  .pe__stepper button:last-child {
+    border-color: #021541;
+    background: #021541;
+    color: #fff;
+  }
+}

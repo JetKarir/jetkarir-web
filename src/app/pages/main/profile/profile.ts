@@ -1,42 +1,236 @@
-import { Component, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { map } from 'rxjs';
+import { SkeletonModule } from 'primeng/skeleton';
+import { TPipe } from '../../../core/i18n/t.pipe';
+import { Component, computed, inject, signal } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import {
-  fluentMoreVertical,
-  fluentArrowDownload,
-  fluentEdit,
-  fluentLocation,
-  fluentGlobe,
-  fluentBuilding,
-  fluentBook,
-  fluentPerson,
-} from '@ng-icons/fluent-ui';
+import { matAddOutline, matBookOutline, matApartmentOutline, matEditOutline, matPublicOutline, matLocationOnOutline, matPersonOutline } from '@ng-icons/material-symbols/outline';
 import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
+import { HiringList } from '../../../shared/reusables/hiring-list/hiring-list';
+import { PostList } from '../../../shared/reusables/post-list/post-list';
+import { Modal } from '../../../shared/reusables/modal/modal';
+import { catchError, forkJoin, map, of } from 'rxjs';
+import { JobService } from '../../../core/services/main/job/job.service';
+import { PostService } from '../../../core/services/main/post/post.service';
+import { ChatService } from '../../../core/services/main/chat/chat.service';
+import { ProfileService } from '../../../core/services/main/profile/profile.service';
+import { PublicProfile, SectionKey, SectionPreference } from '../../../core/models/interface/profile.interface';
+import {
+  EMPLOYMENT_TYPES,
+  LANGUAGE_LEVELS,
+  SECTION_LABELS,
+  formatMonth,
+  formatPeriod,
+} from '../../../shared/utils/profile-format';
+import { AboutDialog } from './dialogs/about-dialog/about-dialog';
+import { AddSectionDialog } from './dialogs/add-section-dialog/add-section-dialog';
+import { SectionListDialog } from './dialogs/section-list-dialog/section-list-dialog';
+import { SkillsDialog } from './dialogs/skills-dialog/skills-dialog';
+import {
+  CERTIFICATION_CONFIG,
+  EDUCATION_CONFIG,
+  EXPERIENCE_CONFIG,
+  LANGUAGE_CONFIG,
+  PROJECT_CONFIG,
+  SectionConfig,
+} from './section-configs';
+
+type DialogKey = SectionKey | 'add-section' | 'contacts';
+
+const LIST_CONFIGS: Record<string, SectionConfig> = {
+  experiences: EXPERIENCE_CONFIG,
+  educations: EDUCATION_CONFIG,
+  certifications: CERTIFICATION_CONFIG,
+  projects: PROJECT_CONFIG,
+  languages: LANGUAGE_CONFIG,
+};
 
 @Component({
   selector: 'app-profile',
-  imports: [NgIcon, MainWidget],
+  imports: [TPipe, SkeletonModule, 
+    NgIcon,
+    RouterLink,
+    MainWidget,
+    Modal,
+    PostList,
+    HiringList,
+    AboutDialog,
+    AddSectionDialog,
+    SectionListDialog,
+    SkillsDialog,
+  ],
   providers: [
-    provideIcons({
-      fluentMoreVertical,
-      fluentArrowDownload,
-      fluentEdit,
-      fluentLocation,
-      fluentGlobe,
-      fluentBuilding,
-      fluentBook,
-      fluentPerson,
-    }),
+    provideIcons({ matAddOutline, matBookOutline, matApartmentOutline, matEditOutline, matPublicOutline, matLocationOnOutline, matPersonOutline }),
   ],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })
 export class ProfilePage {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private profileService = inject(ProfileService);
 
-  // segment is "@rafiananda" — strip leading @ for API calls if needed
-  username = toSignal(this.route.paramMap.pipe(map((p) => p.get('username') ?? '')));
+  readonly labels = SECTION_LABELS;
+  readonly employmentTypes = EMPLOYMENT_TYPES;
+  readonly languageLevels = LANGUAGE_LEVELS;
+  readonly formatPeriod = formatPeriod;
+  readonly formatMonth = formatMonth;
+
+  profile = signal<PublicProfile | null>(null);
+  loading = signal(true);
+  notFound = signal(false);
   activeTab = signal<'about' | 'posting' | 'hiring'>('about');
+  dialog = signal<DialogKey | null>(null);
+  /** Every section with its visibility; the public profile lists only the visible ones. */
+  allSections = signal<SectionPreference[]>([]);
+  followBusy = signal(false);
+  messageBusy = signal(false);
+  private chat = inject(ChatService);
+
+  isOwner = computed(() => this.profile()?.isOwner ?? false);
+  initials = computed(() =>
+    (this.profile()?.fullName ?? '')
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((w) => w[0].toUpperCase())
+      .join(''),
+  );
+  location = computed(() => {
+    const p = this.profile();
+    return [p?.city, p?.province, p?.countryName].filter(Boolean).join(', ');
+  });
+  /** The profile as the form the AI sees (sections keep their saved order). */
+  aiProfile = computed<object>(() => this.profile() ?? {});
+
+  listConfig = computed(() => {
+    const key = this.dialog();
+    return key ? LIST_CONFIGS[key] : undefined;
+  });
+  listItems = computed<object[]>(() => {
+    const p = this.profile();
+    const key = this.dialog();
+    if (!p || !key) return [];
+    return ((p as unknown as Record<string, object[]>)[key] ?? []) as object[];
+  });
+
+  constructor() {
+    // The route segment is "@rafiananda"; the API takes the username without the "@".
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      this.load((params.get('username') ?? '').replace(/^@/, ''));
+    });
+  }
+
+  private username = '';
+  private jobService = inject(JobService);
+  private postService = inject(PostService);
+  /** How much the Posting and Hiring tabs hold; null until known. */
+  counts = signal<{ posts: number; jobs: number } | null>(null);
+
+  private count(username: string) {
+    this.counts.set(null);
+    forkJoin({
+      posts: this.postService.byAuthor(username).pipe(map((list) => list.length)),
+      jobs: this.jobService.profileJobs(username).pipe(map((r) => (r.data ?? []).length)),
+    })
+      .pipe(catchError(() => of(null)))
+      .subscribe((counts) => {
+        if (username === this.username) this.counts.set(counts);
+      });
+  }
+
+  private load(username: string) {
+    this.username = username;
+    this.loading.set(true);
+    this.notFound.set(false);
+    this.count(username);
+    this.profileService.getPublic(username).subscribe({
+      next: (profile) => {
+        this.profile.set(profile);
+        this.loading.set(false);
+        this.openRequestedDialog();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.profile.set(null);
+        this.notFound.set(err.status === 404);
+        this.loading.set(false);
+      },
+    });
+  }
+
+  /** Edit Profile links here with ?edit=<section> to open that section's dialog. */
+  private openRequestedDialog() {
+    const key = this.route.snapshot.queryParamMap.get('edit') as SectionKey | null;
+    if (!key || !this.isOwner()) return;
+    this.dialog.set(key);
+    this.router.navigate([], { queryParams: { edit: null }, queryParamsHandling: 'merge', replaceUrl: true });
+  }
+
+  openAddSection() {
+    this.profileService.getMine().subscribe((mine) => {
+      this.allSections.set(mine.sections);
+      this.dialog.set('add-section');
+    });
+  }
+
+  reload() {
+    this.dialog.set(null);
+    this.load(this.username);
+  }
+
+  /** Items of a list section, by key. */
+  countOf(key: SectionKey): number {
+    const p = this.profile() as unknown as Record<string, unknown[]> | null;
+    return p?.[key]?.length ?? 0;
+  }
+
+  /** A section is shown to visitors only when it has content. */
+  shows(key: SectionKey): boolean {
+    if (key === 'recommendations') return this.isOwner();
+    if (this.isOwner()) return true;
+    return key === 'about' ? !!this.profile()?.summary : this.countOf(key) > 0;
+  }
+
+  toggleFollow() {
+    const p = this.profile();
+    if (!p || this.followBusy()) return;
+    this.followBusy.set(true);
+    const request = p.isFollowing ? this.profileService.unfollow(p.userId) : this.profileService.follow(p.userId);
+    request.subscribe({
+      next: () => {
+        this.followBusy.set(false);
+        this.profile.set({
+          ...p,
+          isFollowing: !p.isFollowing,
+          followersCount: p.followersCount + (p.isFollowing ? -1 : 1),
+        });
+      },
+      error: () => this.followBusy.set(false),
+    });
+  }
+
+  /** Open the direct conversation with this person. */
+  message() {
+    const p = this.profile();
+    if (!p || this.messageBusy()) return;
+    this.messageBusy.set(true);
+    this.chat.openDirect(p.userId).subscribe({
+      next: (c) => {
+        this.messageBusy.set(false);
+        this.router.navigate(['/chat'], { queryParams: { c: c.id } });
+      },
+      error: () => this.messageBusy.set(false),
+    });
+  }
+
+  joinText(...parts: (string | null)[]): string {
+    return parts.filter(Boolean).join(', ');
+  }
+
+  contactHref(c: { type: string; value: string }): string {
+    if (c.type === 'email') return `mailto:${c.value}`;
+    if (c.type === 'phone') return `tel:${c.value.replace(/[^\d+]/g, '')}`;
+    return /^https?:\/\//.test(c.value) ? c.value : `https://${c.value}`;
+  }
 }

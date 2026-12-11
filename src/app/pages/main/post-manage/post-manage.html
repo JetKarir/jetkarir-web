@@ -1,0 +1,107 @@
+<p-toast position="top-center" />
+
+<div class="pm edit-page">
+  <section class="edit-page__feed">
+    <div class="edit-page__panel pm__card">
+      @if (loading()) {
+        <div class="pm__body">
+          <p-skeleton height="3rem" />
+          <p-skeleton height="12rem" />
+        </div>
+      } @else if (failed()) {
+        <p class="pm__body">{{ 'Post not found.' | t }} <a routerLink="/">{{ 'Back to Home' | t }}</a></p>
+      } @else if (post() && stats()) {
+        @let p = post()!;
+        @let s = stats()!;
+        <header class="pm__head">
+          <div class="pm__title">
+            <a class="pm__back" [routerLink]="['/@' + p.author.username]" [attr.aria-label]="'Back' | t"><ng-icon name="matArrowBackOutline" size="18px" /></a>
+            <div>
+              <small>{{ 'Manage Posting' | t }}</small>
+              <h1>{{ p.title }}</h1>
+            </div>
+            <span class="pm__state">{{ state() | t }}</span>
+          </div>
+          <div class="pm__tabs" role="tablist">
+            <button type="button" role="tab" [attr.aria-selected]="tab() === 'dashboard'" (click)="tab.set('dashboard')">{{ 'Dashboard' | t }}</button>
+            <button type="button" role="tab" [attr.aria-selected]="tab() === 'likes'" (click)="tab.set('likes')">{{ 'Likes' | t }}</button>
+            <a [routerLink]="['/posts', p.id]">{{ 'View post' | t }}</a>
+            <a [routerLink]="['/posts', p.id, 'edit']">{{ 'Edit' | t }}</a>
+          </div>
+        </header>
+
+        @if (tab() === 'dashboard') {
+          <div class="pm__body">
+            <div class="pm__numbers">
+              <article><small>{{ 'Impressions' | t }}</small><strong>{{ s.impressions }}</strong></article>
+              <article><small>{{ 'Likes' | t }}</small><strong>{{ s.likes }}</strong></article>
+              <article><small>{{ 'Comments' | t }}</small><strong>{{ s.comments }}</strong></article>
+            </div>
+
+            <article class="pm__box">
+              <h2>{{ 'Post performance' | t }}</h2>
+              <small>{{ 'Last 7 days' | t }}</small>
+              <div class="pm__chart">
+                @for (day of chart(); track day.date) {
+                  <div class="pm__bar">
+                    <span [style.height.%]="day.height" role="img" [title]="'Views {views}, likes {likes}, comments {comments}' | t: { views: day.views, likes: day.likes, comments: day.comments }" [attr.aria-label]="day.label + ': ' + ('Views {views}, likes {likes}, comments {comments}' | t: { views: day.views, likes: day.likes, comments: day.comments })"></span>
+                    <small>{{ day.label }}</small>
+                  </div>
+                }
+              </div>
+            </article>
+
+            @if (s.ad; as ad) {
+              <article class="pm__box pm__ad">
+                <h2>{{ 'Ad' | t }} · {{ '{days} days' | t: { days: ad.days } }} · {{ money(ad.amount) }}</h2>
+                @switch (ad.status) {
+                  @case ('PENDING') {
+                    <p>{{ 'Waiting for payment' | t }}</p>
+                    <div class="pm__actions">
+                      <a [href]="ad.redirectUrl">{{ 'Continue payment' | t }}</a>
+                      <button type="button" [disabled]="checking()" (click)="check(ad)">{{ 'Check payment' | t }}</button>
+                    </div>
+                  }
+                  @case ('ACTIVE') {
+                    <p>{{ 'Running until {date}' | t: { date: date(ad.endsAt) } }}</p>
+                  }
+                  @case ('ENDED') {
+                    <p>{{ 'Ad ended' | t }}</p>
+                  }
+                  @default {
+                    <p>{{ 'Payment cancelled or expired' | t }}</p>
+                  }
+                }
+              </article>
+            }
+          </div>
+        } @else {
+          <div class="pm__body">
+            <label class="pm__search">
+              <ng-icon name="matSearchOutline" size="17px" />
+              <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="'Search by name or headline' | t" [attr.aria-label]="'Search by name or headline' | t" />
+            </label>
+            @for (person of people(); track person.userId) {
+              <a class="pm__person" [routerLink]="['/@' + person.username]">
+                <span class="pm__avatar" [style.background]="tint(person.name).background" [style.color]="tint(person.name).color">
+                  @if (person.avatarUrl) {
+                    <img [src]="person.avatarUrl" alt="" />
+                  } @else {
+                    {{ initials(person.name) }}
+                  }
+                </span>
+                <span>
+                  <strong>{{ person.name }}</strong>
+                  <small>{{ person.headline || '@' + person.username }}</small>
+                </span>
+              </a>
+            } @empty {
+              <p class="pm__note">{{ (s.people.length ? 'No match.' : 'Nobody has liked this post yet.') | t }}</p>
+            }
+          </div>
+        }
+      }
+    </div>
+  </section>
+  <app-main-widget />
+</div>
