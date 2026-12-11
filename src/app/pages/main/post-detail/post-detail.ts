@@ -1,10 +1,10 @@
+import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MessageService } from 'primeng/api';
-import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
 import { tr } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -17,7 +17,7 @@ import { PostCard } from '../../../shared/reusables/post-card/post-card';
 /** One post with its comments (/posts/:id). */
 @Component({
   selector: 'app-post-detail',
-  imports: [FormsModule, RouterLink, TPipe, SkeletonModule, ToastModule, MainWidget, PostCard],
+  imports: [Skeleton, FormsModule, RouterLink, TPipe, ToastModule, MainWidget, PostCard],
   providers: [MessageService],
   templateUrl: './post-detail.html',
   styleUrl: './post-detail.scss',

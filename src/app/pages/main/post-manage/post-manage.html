@@ -5,8 +5,7 @@
     <div class="edit-page__panel pm__card">
       @if (loading()) {
         <div class="pm__body">
-          <p-skeleton height="3rem" />
-          <p-skeleton height="12rem" />
+          <app-skeleton type="panel" />
         </div>
       } @else if (failed()) {
         <p class="pm__body">{{ 'Post not found.' | t }} <a routerLink="/">{{ 'Back to Home' | t }}</a></p>
@@ -41,6 +40,7 @@
             <article class="pm__box">
               <h2>{{ 'Post performance' | t }}</h2>
               <small>{{ 'Last 7 days' | t }}</small>
+              <span class="pm__live">{{ 'Live insight' | t }}</span>
               <div class="pm__chart">
                 @for (day of chart(); track day.date) {
                   <div class="pm__bar">
@@ -50,6 +50,8 @@
                 }
               </div>
             </article>
+
+            <app-insight [lines]="insights()" [locked]="!s.suite" />
 
             @if (s.ad; as ad) {
               <article class="pm__box pm__ad">

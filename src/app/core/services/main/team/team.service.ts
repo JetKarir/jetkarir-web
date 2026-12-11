@@ -63,6 +63,11 @@ export class TeamService {
     return this.http.delete<ApiResponse<null>>(this.url(username, `/${kind}`));
   }
 
+  follow(username: string, follow: boolean) {
+    const url = this.url(username, '/follow');
+    return (follow ? this.http.put<ApiResponse<Team>>(url, {}) : this.http.delete<ApiResponse<Team>>(url)).pipe(map((r) => r.data));
+  }
+
   join(username: string) {
     return this.http
       .post<ApiResponse<{ status: MemberStatus }>>(this.url(username, '/join'), {})

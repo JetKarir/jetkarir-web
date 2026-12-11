@@ -1,9 +1,11 @@
+import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
+import { ProfileService } from '../../../core/services/main/profile/profile.service';
 import { Location } from '@angular/common';
 import { Component, DestroyRef, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { RouterLink, ActivatedRoute, Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import {
   matAddOutline, matAddPhotoAlternateOutline, matApartmentOutline, matArrowBackOutline,
@@ -48,7 +50,7 @@ const day = (iso?: string) => (iso ? localDateTime(new Date(iso)).slice(0, 10) :
 /** Create Hiring (/jobs/new, /teams/:username/hiring/new) and editing one (/jobs/:id/edit). */
 @Component({
   selector: 'app-hiring-editor',
-  imports: [FormsModule, NgIcon, TPipe, SkeletonModule, ToastModule, MainWidget, AdBox, AdPayment, Select],
+  imports: [Skeleton, FormsModule, NgIcon, TPipe, SkeletonModule, ToastModule, MainWidget, AdBox, AdPayment, Select, RouterLink],
   providers: [
     MessageService,
     provideIcons({
@@ -94,6 +96,7 @@ export class HiringEditorPage {
   status = signal('');
   draft = computed(() => this.status() === '' || this.status() === 'DRAFT');
 
+  userAvatar = inject(ProfileService).myAvatarUrl;
   userName = computed(() => this.auth.currentUser()?.fullName ?? '');
   userHandle = computed(() => this.auth.currentUser()?.username ?? '');
   readonly initials = initials;
@@ -152,6 +155,9 @@ export class HiringEditorPage {
 
   music = '';
   commentsOff = false;
+  /** Match score that moves an applicant to the first step by itself; '' is off. */
+  autoAdvance = '';
+  readonly autoAdvanceOptions = [{ value: '', label: tr('Off') }, ...[50, 60, 70, 80, 90].map((n) => ({ value: String(n), label: `${n}% Match` }))];
   audience = signal<Audience>('PUBLIC');
 
   // ads
@@ -286,6 +292,7 @@ export class HiringEditorPage {
     this.flows = [...(job.recruitmentFlow ?? [])];
     this.music = job.music ?? '';
     this.commentsOff = job.commentsOff;
+    this.autoAdvance = job.autoAdvanceScore ? String(job.autoAdvanceScore) : '';
     this.adRunning.set(job.ad?.status === 'ACTIVE');
     this.setAudience(job.audience ?? 'PUBLIC');
   }
@@ -534,6 +541,7 @@ export class HiringEditorPage {
       banner: this.banner()?.key,
       music: this.music,
       commentsOff: this.commentsOff,
+      autoAdvanceScore: Number(this.autoAdvance) || 0,
       audience: this.audience(),
       // a closed job stays closed while it is edited
       status: this.status() === 'CLOSED' ? undefined : status,

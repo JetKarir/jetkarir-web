@@ -1,24 +1,128 @@
 @use '../jobs/page';
 
-.saved__tabs {
+.saved {
+  box-sizing: border-box;
+  min-height: 100%;
+  overflow: hidden;
+  border: 1px solid #c5c6d0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.saved__head {
   display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  height: 3.5rem;
+  padding: 0 1rem;
 
-  button {
-    padding: 0.4rem 1rem;
-    border: 1px solid #d8dde8;
-    border-radius: 999px;
-    background: #fff;
-    color: #596171;
-    font-size: 0.75rem;
-    font-weight: 700;
-    cursor: pointer;
+  h1 {
+    margin: 0;
+    color: #021541;
+    font-size: 1rem;
+    font-weight: 600;
+  }
 
-    &.is-on {
-      border-color: #021541;
-      background: #021541;
-      color: #fff;
+  p {
+    margin: 0;
+    color: #697086;
+    font-size: 0.625rem;
+  }
+
+  a {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    color: #021541;
+
+    &:hover {
+      background: #eff4ff;
     }
+  }
+}
+
+.saved__search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  margin: 0 0.75rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  background: #e5eeff;
+  color: #596171;
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #021541;
+    font: inherit;
+    font-size: 0.6875rem;
+  }
+
+  &:focus-within {
+    box-shadow: 0 0 0 2px rgba(2, 21, 65, 0.2);
+  }
+}
+
+.saved__grid {
+  padding: 0.75rem;
+}
+
+.saved__item {
+  position: relative;
+  min-width: 0;
+}
+
+.saved__remove {
+  position: absolute;
+  top: 0.375rem;
+  right: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: #021541;
+  cursor: pointer;
+
+  &:disabled {
+    cursor: progress;
+  }
+}
+
+.empty {
+  padding: 3.5rem 1.5rem;
+  text-align: center;
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: #eff4ff;
+    color: #021541;
+  }
+
+  h2 {
+    margin: 1rem 0 0.25rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #021541;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.75rem;
+    color: #697086;
   }
 }

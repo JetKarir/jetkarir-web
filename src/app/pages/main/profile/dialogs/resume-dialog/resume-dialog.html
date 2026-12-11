@@ -1,0 +1,47 @@
+<app-modal title="ATS Resume Preview" subtitle="CV dibuat otomatis dari informasi profil terbaru Anda." icon="matDescriptionOutline" width="896px" (closed)="closed.emit()">
+  @let cv = resume();
+  <div class="cv__desk">
+    <article class="cv__paper">
+      <header>
+        <h2>{{ cv.name }}</h2>
+        @if (cv.headline) {
+          <p class="cv__headline">{{ cv.headline }}</p>
+        }
+        <p class="cv__contact">{{ cv.contact.join('  |  ') }}</p>
+      </header>
+      @for (section of cv.sections; track section.title) {
+        <section>
+          <h3>{{ section.title }}</h3>
+          @if (section.text) {
+            <p class="cv__text">{{ section.text }}</p>
+          }
+          @for (item of section.entries; track $index) {
+            <div class="cv__entry">
+              <div class="cv__row">
+                <div>
+                  <h4>{{ item.title }}</h4>
+                  @if (item.subtitle) {
+                    <p class="cv__sub">{{ item.subtitle }}</p>
+                  }
+                </div>
+                <strong>{{ item.period }}</strong>
+              </div>
+              @if (item.details) {
+                <p class="cv__text">{{ item.details }}</p>
+              }
+            </div>
+          }
+        </section>
+      } @empty {
+        <p class="cv__empty">{{ 'Profilmu masih kosong. Lengkapi dulu supaya CV-nya terisi.' | t }}</p>
+      }
+    </article>
+  </div>
+
+  <div modal-footer class="cv__footer">
+    <p [class.cv__error]="error()">{{ error() || ('Format A4, ATS-friendly, dan siap dikirim ke recruiter.' | t) }}</p>
+    <button type="button" class="cv__download" [disabled]="busy()" (click)="download()">
+      <ng-icon name="matDownloadOutline" size="17px" />Download PDF
+    </button>
+  </div>
+</app-modal>

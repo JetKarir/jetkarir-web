@@ -56,8 +56,8 @@ export class AuthService {
     setInterval(check, 30_000);
   }
 
-  logout(): void {
-    this.logoutService.logout();
+  logout(to?: string): void {
+    this.logoutService.logout(to);
     this.currentUser.set(null);
   }
 

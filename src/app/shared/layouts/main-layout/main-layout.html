@@ -7,7 +7,7 @@
   <app-main-topbar />
 
   <!-- Page content -->
-  <main id="main-content" tabindex="-1" class="main-layout__content" [class.main-layout__content--no-topbar]="isChat()">
+  <main id="main-content" tabindex="-1" class="main-layout__content" [class.main-layout__content--chat]="isChat()">
     <router-outlet />
   </main>
 
@@ -16,4 +16,5 @@
 
   <p-toast />
   <app-create-menu />
+  <app-detail-dialog />
 </div>

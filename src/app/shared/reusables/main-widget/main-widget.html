@@ -1,16 +1,16 @@
 <aside class="main-widget">
   <!-- Premium Subscribe -->
   <div class="premium-card">
-    <h3 class="premium-card__title">Unlock Your Career Potential</h3>
-    <p class="premium-card__desc">Get AI-powered job matching and smart recruitment features just for you.</p>
-    <button class="premium-card__btn">Upgrade to Premium</button>
+    <h3 class="premium-card__title">{{ 'Upgrade to Premium' | t }}</h3>
+    <p class="premium-card__desc">{{ 'AI Search, 5 auto-applies a day, rejection feedback and priority for your applications.' | t }}</p>
+    <a class="premium-card__btn" routerLink="/premium">{{ 'Upgrade Now' | t }} →</a>
   </div>
 
   <!-- Career Trends -->
   <div class="widget">
     <div class="widget__header">
-      <h3 class="widget__title">Career Trends</h3>
-      <button class="widget__link">View All</button>
+      <h3 class="widget__title">{{ 'Career Trends' | t }}</h3>
+      <a routerLink="/jobs" [queryParams]="{ tab: 'find' }" class="widget__link">{{ 'View All' | t }}</a>
     </div>
     <div class="widget__list">
       @if (loadingApps()) {
@@ -22,10 +22,12 @@
         }
       } @else {
         @for (trend of careerTrends(); track trend.title) {
-          <div class="trend-item">
+          <a class="trend-item" routerLink="/jobs" [queryParams]="{ tab: 'find', q: trend.title }">
             <span class="trend-item__name">{{ trend.title }}</span>
-            <span class="trend-item__count">{{ trend.count }} Applied</span>
-          </div>
+            <span class="trend-item__count">{{ '{n} Applied' | t: { n: trend.count } }}</span>
+          </a>
+        } @empty {
+          <p class="widget__empty">{{ 'No applications yet.' | t }}</p>
         }
       }
     </div>
@@ -34,8 +36,8 @@
   <!-- Recent Activity -->
   <div class="widget">
     <div class="widget__header">
-      <h3 class="widget__title">Recent Activity</h3>
-      <a routerLink="/applications" class="widget__link">View All</a>
+      <h3 class="widget__title">{{ 'Recent Activity' | t }}</h3>
+      <a routerLink="/jobs" [queryParams]="{ tab: 'applied' }" class="widget__link">{{ 'View All' | t }}</a>
     </div>
     <div class="widget__list">
       @if (loadingApps()) {
@@ -58,7 +60,7 @@
             </div>
             <div class="activity-item__info">
               <p class="activity-item__text">
-                Applied to <strong>{{ app.jobTitle }}</strong>
+                {{ 'Applied to' | t }} <strong>{{ app.jobTitle }}</strong>
               </p>
               <p class="activity-item__desc">{{ timeAgo(app.appliedAt) }}</p>
             </div>
@@ -126,3 +128,7 @@
     </div>
   </div>
 </aside>
+
+
+
+

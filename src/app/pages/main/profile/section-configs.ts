@@ -41,9 +41,9 @@ export interface SectionConfig {
   icon: string;
   addLabel: string;
   saveLabel: string;
-  /** Key of the section list in the profile form sent to the AI. */
-  listKey: string;
   aiTarget?: AiTarget;
+  /** Fields that must be filled before the AI is asked. */
+  aiNeeds?: string[];
   fields: FieldDef[];
   /** Start/end date keys with the "still ongoing" checkbox that hides the end date. */
   period?: { start: string; end: string; current: string; currentLabel: string; endRequired: boolean };
@@ -66,8 +66,8 @@ export const EXPERIENCE_CONFIG: SectionConfig = {
   icon: 'matWorkOutline',
   addLabel: 'Tambah pengalaman lain',
   saveLabel: 'Simpan pengalaman',
-  listKey: 'experiences',
   aiTarget: 'experience',
+  aiNeeds: ['position', 'companyName'],
   fields: [
     { key: 'position', label: 'Posisi', type: 'text', required: true, max: 150, placeholder: 'mis. Product Designer' },
     { key: 'companyName', label: 'Perusahaan', type: 'text', required: true, max: 200, placeholder: 'mis. PT Maju Bersama' },
@@ -92,8 +92,8 @@ export const EDUCATION_CONFIG: SectionConfig = {
   icon: 'matSchoolOutline',
   addLabel: 'Tambah pendidikan lain',
   saveLabel: 'Simpan pendidikan',
-  listKey: 'educations',
   aiTarget: 'education',
+  aiNeeds: ['institution'],
   fields: [
     { key: 'institution', label: 'Institusi', type: 'text', required: true, max: 200, placeholder: 'mis. Universitas Indonesia' },
     { key: 'degree', label: 'Gelar', type: 'text', max: 100, half: true, placeholder: 'mis. Sarjana (S1)' },
@@ -117,8 +117,8 @@ export const CERTIFICATION_CONFIG: SectionConfig = {
   icon: 'matWorkspacePremiumOutline',
   addLabel: 'Tambah sertifikasi lain',
   saveLabel: 'Simpan sertifikasi',
-  listKey: 'certifications',
   aiTarget: 'certification',
+  aiNeeds: ['name'],
   fields: [
     { key: 'name', label: 'Nama sertifikasi', type: 'text', required: true, max: 200, placeholder: 'mis. AWS Certified Developer' },
     { key: 'issuer', label: 'Penerbit', type: 'text', max: 200, placeholder: 'mis. Google, AWS' },
@@ -140,8 +140,8 @@ export const PROJECT_CONFIG: SectionConfig = {
   icon: 'matFolderOutline',
   addLabel: 'Tambah proyek lain',
   saveLabel: 'Simpan proyek',
-  listKey: 'projects',
   aiTarget: 'project',
+  aiNeeds: ['title'],
   fields: [
     { key: 'title', label: 'Nama proyek', type: 'text', required: true, max: 200, placeholder: 'mis. Aplikasi Manajemen Tugas' },
     { key: 'role', label: 'Peran', type: 'text', max: 150, half: true, placeholder: 'mis. Frontend Developer' },
@@ -163,7 +163,6 @@ export const LANGUAGE_CONFIG: SectionConfig = {
   icon: 'matTranslateOutline',
   addLabel: 'Tambah bahasa lain',
   saveLabel: 'Simpan bahasa',
-  listKey: 'languages',
   fields: [
     { key: 'name', label: 'Bahasa', type: 'text', required: true, max: 100, half: true, placeholder: 'mis. Inggris' },
     { key: 'proficiency', label: 'Tingkat kemampuan', type: 'select', options: options(LANGUAGE_LEVELS), half: true },

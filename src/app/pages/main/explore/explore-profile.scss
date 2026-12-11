@@ -1,0 +1,269 @@
+:host {
+  display: block;
+}
+
+.xp__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.75rem;
+  color: #021541;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.xp__back {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #021541;
+  cursor: pointer;
+
+  &:hover {
+    background: #eff4ff;
+  }
+}
+
+.xp {
+  overflow: hidden;
+  min-height: calc(var(--jk-app-h, 100vh) - 7.5rem);
+  border: 1px solid #c5c6d0;
+  border-radius: 12px;
+  background: #fff;
+
+  &__pad {
+    display: grid;
+    gap: 0.75rem;
+    padding: 1.25rem;
+  }
+
+  &__link {
+    border: 0;
+    background: none;
+    color: #345bba;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  &__cover {
+    height: 7rem;
+    background: linear-gradient(135deg, #345bba, #021541);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0 1.25rem;
+  }
+
+  &__face {
+    position: relative;
+    display: grid;
+    flex-shrink: 0;
+    width: 5rem;
+    height: 5rem;
+    margin-top: -2.5rem;
+    place-items: center;
+    overflow: hidden;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: #e5eeff;
+    color: #021541;
+    font-size: 1.125rem;
+    font-weight: 700;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  &__btn {
+    min-height: 2.25rem;
+    padding: 0 1.125rem;
+    border: 1px solid #021541;
+    border-radius: 999px;
+    background: #fff;
+    color: #021541;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &--main {
+      background: #021541;
+      color: #fff;
+    }
+
+    &--on {
+      border-color: #a7f3d0;
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    &:disabled {
+      cursor: default;
+    }
+  }
+
+  &__head {
+    padding: 0.75rem 1.25rem 0;
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+
+      a {
+        color: #021541;
+        text-decoration: none;
+      }
+    }
+
+    p {
+      margin: 0.25rem 0 0;
+      color: #596171;
+      font-size: 0.75rem;
+    }
+  }
+
+  &__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-top: 1rem;
+
+    span {
+      display: grid;
+      color: #596171;
+      font-size: 0.625rem;
+      font-weight: 600;
+    }
+
+    strong {
+      color: #021541;
+      font-size: 0.875rem;
+    }
+  }
+
+  &__tab {
+    width: max-content;
+    margin: 1.25rem 1.25rem 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 3px solid #fdc003;
+    color: #021541;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  &__body {
+    border-top: 1px solid #c5c6d0;
+    padding: 0 1.25rem 2rem;
+
+    section {
+      padding-top: 1.5rem;
+
+      + section {
+        margin-top: 1.5rem;
+        border-top: 1px solid #e5e7ed;
+      }
+    }
+
+    h2 {
+      margin: 0;
+      color: #021541;
+      font-size: 0.875rem;
+    }
+  }
+
+  &__text {
+    margin: 0.75rem 0 0;
+    color: #26324a;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    white-space: pre-line;
+  }
+
+  &__item {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 0.875rem;
+
+    > div {
+      display: grid;
+      gap: 0.125rem;
+      min-width: 0;
+      color: #596171;
+      font-size: 0.75rem;
+    }
+
+    strong {
+      color: #021541;
+    }
+
+    small {
+      color: #697086;
+      font-size: 0.625rem;
+    }
+
+    p {
+      margin: 0.25rem 0 0;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+  }
+
+  &__icon {
+    display: grid;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    border-radius: 8px;
+    background: #e5eeff;
+    color: #021541;
+  }
+
+  &__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
+
+    span {
+      padding: 0.375rem 0.75rem;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      background: #dce9ff;
+      color: #021541;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    &--culture span {
+      border-color: #f3cf63;
+      background: #fff1c7;
+      color: #6c5000;
+    }
+  }
+}

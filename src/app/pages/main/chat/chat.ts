@@ -4,6 +4,7 @@ import {
   ElementRef,
   ViewChild,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -14,7 +15,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse, HttpEventType } from '@angular/common/http';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { matSendOutline, matAttachFileOutline, matMicOutline, matVideocamOutline, matCallOutline, matMoreHorizOutline, matArrowBackOutline, matSentimentSatisfiedOutline, matChatOutline, matReplyOutline, matCloseOutline, matSearchOutline, matDescriptionOutline } from '@ng-icons/material-symbols/outline';
+import { matSendOutline, matAttachFileOutline, matMicOutline, matVideocamOutline, matCallOutline, matMoreHorizOutline, matArrowBackOutline, matSentimentSatisfiedOutline, matChatOutline, matReplyOutline, matCloseOutline, matSearchOutline, matDescriptionOutline, matMoreVertOutline } from '@ng-icons/material-symbols/outline';
 import { MessageService } from 'primeng/api';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
@@ -24,6 +25,7 @@ import { ChatEvent, ChatMessage, Conversation, ReplyQuote } from '../../../core/
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { tr } from '../../../core/i18n/i18n.service';
 import { ChatAttachment } from './parts/chat-attachment';
+import { FileCard } from './parts/file-card';
 import { EmojiPicker } from './parts/emoji-picker';
 import { MessageSearch } from './parts/message-search';
 import { Recording, VoiceRecorder } from './parts/voice-recorder';
@@ -36,9 +38,8 @@ interface Pending {
   content: string;
   failed: boolean;
   replyTo?: ReplyQuote;
-  upload?: { file: File; voiceSeconds?: number };
-  /** Percent uploaded. */
-  progress?: number;
+  /** preview is a local address of a picture, shown until the server has it. */
+  upload?: { file: File; voiceSeconds?: number; preview?: string };
 }
 
 const TYPING_SEND_MS = 2500;
@@ -48,10 +49,10 @@ const SWIPE_REPLY_PX = 56;
 
 @Component({
   selector: 'app-chat',
-  imports: [FormsModule, NgIcon, MainContacts, TPipe, RouterLink, SkeletonModule, ToastModule, ChatAttachment, EmojiPicker, MessageSearch, VoiceRecorder],
+  imports: [FormsModule, NgIcon, MainContacts, TPipe, RouterLink, SkeletonModule, ToastModule, ChatAttachment, FileCard, EmojiPicker, MessageSearch, VoiceRecorder],
   providers: [
     MessageService,
-    provideIcons({ matSendOutline, matAttachFileOutline, matMicOutline, matVideocamOutline, matCallOutline, matMoreHorizOutline, matArrowBackOutline, matSentimentSatisfiedOutline, matChatOutline, matReplyOutline, matCloseOutline, matSearchOutline, matDescriptionOutline }),
+    provideIcons({ matSendOutline, matAttachFileOutline, matMicOutline, matVideocamOutline, matCallOutline, matMoreHorizOutline, matArrowBackOutline, matSentimentSatisfiedOutline, matChatOutline, matReplyOutline, matCloseOutline, matSearchOutline, matDescriptionOutline, matMoreVertOutline }),
   ],
   templateUrl: './chat.html',
   styleUrl: './chat.scss',
@@ -97,6 +98,8 @@ export class ChatPage {
   draft = signal<{ file: File; preview?: string } | null>(null);
   emojiOpen = signal(false);
   searchOpen = signal(false);
+  /** The three-dot menu of the open conversation. */
+  moreOpen = signal(false);
   recording = signal(false);
   dragging = signal(false);
   fileAccept = FILE_ACCEPT;
@@ -153,6 +156,18 @@ export class ChatPage {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe((params) => this.show(params.get('c')));
     this.chat.events.pipe(takeUntilDestroyed()).subscribe((event) => this.onEvent(event));
 
+    // Beside the list there is room for a conversation, so the newest one is opened, once.
+    // A message request waits to be picked by hand.
+    let opened = false;
+    effect(() => {
+      const first = this.chat.conversations().find((c) => !c.request);
+      if (opened || !first || !this.wide()) return;
+      opened = true;
+      if (!this.route.snapshot.queryParamMap.get('c')) {
+        this.router.navigate(['/chat'], { queryParams: { c: first.id }, replaceUrl: true });
+      }
+    });
+
     const onVisible = () => this.markReadIfVisible();
     document.addEventListener('visibilitychange', onVisible);
     this.destroyRef.onDestroy(() => {
@@ -162,6 +177,10 @@ export class ChatPage {
       this.setDraft(null);
       this.activeId.set(null);
     });
+  }
+
+  private wide() {
+    return typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches;
   }
 
   /** The URL (?c=id) says which conversation is open. */
@@ -414,7 +433,8 @@ export class ChatPage {
     const content = this.messageInputValue.trim();
     const draft = this.draft();
     if (!content && !draft) return;
-    if (!this.queue(content, draft ? { file: draft.file } : undefined)) return;
+    const preview = draft?.file.type.startsWith('image/') ? URL.createObjectURL(draft.file) : undefined;
+    if (!this.queue(content, draft ? { file: draft.file, preview } : undefined)) return;
     this.messageInputValue = '';
     this.setDraft(null);
     this.emojiOpen.set(false);
@@ -433,7 +453,7 @@ export class ChatPage {
   private queue(content: string, upload?: Pending['upload']) {
     const conversationId = this.activeId();
     if (!conversationId || this.active()?.closed) return false;
-    const p: Pending = { conversationId, clientId: newClientId(), content, failed: false, replyTo: this.replyingTo() ?? undefined, upload, progress: 0 };
+    const p: Pending = { conversationId, clientId: newClientId(), content, failed: false, replyTo: this.replyingTo() ?? undefined, upload };
     this.pending.update((list) => [...list, p]);
     this.replyingTo.set(null);
     this.lastTypingSent = 0;
@@ -454,7 +474,9 @@ export class ChatPage {
   private deliver(p: Pending) {
     const failed = (err: HttpErrorResponse) => {
       this.setFailed(p.clientId, true);
-      this.toast.add({ severity: 'error', summary: tr('Message not sent'), detail: tr(err.error?.message ?? 'Try again later.') });
+      // the field's own message says why; the general one only says that validation failed
+      const reason = err.error?.errors?.[0]?.message ?? err.error?.message ?? 'Try again later.';
+      this.toast.add({ severity: 'error', summary: tr('Message not sent'), detail: tr(reason) });
     };
     const done = (m: ChatMessage) => {
       if (this.activeId() === m.conversationId) {
@@ -479,10 +501,7 @@ export class ChatPage {
       })
       .subscribe({
         next: (event) => {
-          if (event.type === HttpEventType.UploadProgress && event.total) {
-            const progress = Math.round((100 * event.loaded) / event.total);
-            this.pending.update((list) => list.map((x) => (x.clientId === p.clientId ? { ...x, progress } : x)));
-          } else if (event.type === HttpEventType.Response && event.body) {
+          if (event.type === HttpEventType.Response && event.body) {
             done(event.body.data);
           }
         },

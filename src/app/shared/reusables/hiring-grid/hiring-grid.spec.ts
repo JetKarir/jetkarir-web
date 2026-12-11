@@ -28,18 +28,18 @@ describe('HiringGrid', () => {
     expect(jobs.map(jobState)).toEqual(['Active', 'Draft', 'Closed']);
   });
 
-  it('searches, filters by status and opens the manage page for those who run it', () => {
+  it('searches, filters by status and links each card to its pop-up', () => {
     const { fixture, el, links } = setup(true);
-    expect(links()).toEqual(['/jobs/1/manage', '/jobs/2/manage', '/jobs/3/manage']);
+    expect(links()).toEqual(['/jobs/1', '/jobs/2', '/jobs/3']);
     const filter = el.querySelector<HTMLButtonElement>('.lt__filter')!;
     filter.click();
     filter.click();
     fixture.detectChanges();
-    expect(links()).toEqual(['/jobs/2/manage']);
+    expect(links()).toEqual(['/jobs/2']);
     fixture.componentInstance.status.set('All');
     fixture.componentInstance.query.set('writ');
     fixture.detectChanges();
-    expect(links()).toEqual(['/jobs/3/manage']);
+    expect(links()).toEqual(['/jobs/3']);
   });
 
   it('gives visitors plain job links without status or filter', () => {

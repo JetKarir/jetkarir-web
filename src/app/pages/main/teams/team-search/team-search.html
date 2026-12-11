@@ -18,16 +18,7 @@
 
       <section class="teams__body">
         @if (loading()) {
-          @for (_ of [1, 2, 3]; track $index) {
-            <article class="team-card" aria-busy="true">
-              <p-skeleton shape="circle" size="3rem" />
-              <div class="team-card__text">
-                <p-skeleton height="1rem" width="50%" />
-                <p-skeleton height="0.8rem" width="70%" styleClass="mt-2" />
-              </div>
-              <p-skeleton height="2rem" width="5rem" borderRadius="999px" />
-            </article>
-          }
+          <app-skeleton type="rows" />
         } @else {
           @for (team of teams(); track team.id) {
             <article class="team-card">

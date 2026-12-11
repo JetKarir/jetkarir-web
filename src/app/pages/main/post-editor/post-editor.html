@@ -23,9 +23,7 @@
 
         @if (loading()) {
           <div class="pe__body">
-            <p-skeleton height="2.75rem" />
-            <p-skeleton height="2.75rem" />
-            <p-skeleton height="10rem" />
+            <app-skeleton type="form" />
           </div>
         } @else if (failed()) {
           <p class="pe__body">{{ 'Post not found.' | t }}</p>
@@ -50,7 +48,11 @@
                   </span>
                   <span class="pe__who"><strong>{{ team.name }}</strong><small>&#64;{{ team.username }}</small></span>
                 } @else {
-                  <span class="pe__avatar" [style.background]="tint(userName()).background" [style.color]="tint(userName()).color">{{ initials(userName()) }}</span>
+                  @if (userAvatar(); as url) {
+                    <span class="pe__avatar"><img [src]="url" alt="" /></span>
+                  } @else {
+                    <span class="pe__avatar" [style.background]="tint(userName()).background" [style.color]="tint(userName()).color">{{ initials(userName()) }}</span>
+                  }
                   <span class="pe__who"><strong>{{ userName() }}</strong><small>&#64;{{ userHandle() }}</small></span>
                 }
                 <ng-icon [name]="authorOpen() ? 'matKeyboardArrowUpOutline' : 'matKeyboardArrowDownOutline'" size="18px" />
@@ -60,7 +62,11 @@
                   <input type="search" class="pe__list-search" autocomplete="off" [value]="authorQuery()" (input)="authorQuery.set($any($event.target).value)" [placeholder]="'Cari…' | t" [attr.aria-label]="'Cari…' | t" />
                   @if (matches(userName(), userHandle())) {
                     <button type="button" class="pe__identity" role="option" [attr.aria-selected]="!teamUsername()" (click)="pickAuthor('')">
-                    <span class="pe__avatar" [style.background]="tint(userName()).background" [style.color]="tint(userName()).color">{{ initials(userName()) }}</span>
+                    @if (userAvatar(); as url) {
+                      <span class="pe__avatar"><img [src]="url" alt="" /></span>
+                    } @else {
+                      <span class="pe__avatar" [style.background]="tint(userName()).background" [style.color]="tint(userName()).color">{{ initials(userName()) }}</span>
+                    }
                     <span class="pe__who"><strong>{{ userName() }}</strong><small>&#64;{{ userHandle() }}</small></span>
                     @if (!teamUsername()) {
                       <ng-icon name="matCheckOutline" size="17px" />

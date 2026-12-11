@@ -55,3 +55,6 @@ Thumbs.db
 .stitch
 .impeccable
 /docs
+# local logs and caches
+*.log
+__pycache__/

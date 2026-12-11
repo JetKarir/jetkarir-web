@@ -1,4 +1,4 @@
-import { SkeletonModule } from 'primeng/skeleton';
+import { Skeleton } from '../../../../shared/reusables/skeleton/skeleton';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -20,7 +20,7 @@ import { teamSubtitle } from '../team-format';
 /** Join Team: find a team by name and join it (or ask to, when it needs an admin's approval). */
 @Component({
   selector: 'app-team-search',
-  imports: [TPipe, SkeletonModule, RouterLink, ReactiveFormsModule, ToastModule, NgIcon, MainWidget, TeamAvatar],
+  imports: [Skeleton, TPipe, RouterLink, ReactiveFormsModule, ToastModule, NgIcon, MainWidget, TeamAvatar],
   providers: [MessageService, provideIcons({ matArrowBackOutline, matSearchOutline })],
   templateUrl: './team-search.html',
   styleUrl: './team-search.scss',

@@ -1,11 +1,11 @@
-import { SkeletonModule } from 'primeng/skeleton';
+import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { matAddOutline, matBookOutline, matApartmentOutline, matEditOutline, matPublicOutline, matLocationOnOutline, matPersonOutline } from '@ng-icons/material-symbols/outline';
+import { matAddOutline, matBookOutline, matApartmentOutline, matEditOutline, matPublicOutline, matLocationOnOutline, matPersonOutline, matDownloadOutline, matMoreVertOutline } from '@ng-icons/material-symbols/outline';
 import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
 import { HiringList } from '../../../shared/reusables/hiring-list/hiring-list';
 import { PostList } from '../../../shared/reusables/post-list/post-list';
@@ -15,7 +15,7 @@ import { JobService } from '../../../core/services/main/job/job.service';
 import { PostService } from '../../../core/services/main/post/post.service';
 import { ChatService } from '../../../core/services/main/chat/chat.service';
 import { ProfileService } from '../../../core/services/main/profile/profile.service';
-import { PublicProfile, SectionKey, SectionPreference } from '../../../core/models/interface/profile.interface';
+import { MyProfile, PublicProfile, SectionKey, SectionPreference } from '../../../core/models/interface/profile.interface';
 import {
   EMPLOYMENT_TYPES,
   LANGUAGE_LEVELS,
@@ -27,6 +27,7 @@ import { AboutDialog } from './dialogs/about-dialog/about-dialog';
 import { AddSectionDialog } from './dialogs/add-section-dialog/add-section-dialog';
 import { SectionListDialog } from './dialogs/section-list-dialog/section-list-dialog';
 import { SkillsDialog } from './dialogs/skills-dialog/skills-dialog';
+import { ResumeDialog } from './dialogs/resume-dialog/resume-dialog';
 import {
   CERTIFICATION_CONFIG,
   EDUCATION_CONFIG,
@@ -36,7 +37,7 @@ import {
   SectionConfig,
 } from './section-configs';
 
-type DialogKey = SectionKey | 'add-section' | 'contacts';
+type DialogKey = SectionKey | 'add-section' | 'contacts' | 'resume';
 
 const LIST_CONFIGS: Record<string, SectionConfig> = {
   experiences: EXPERIENCE_CONFIG,
@@ -48,7 +49,7 @@ const LIST_CONFIGS: Record<string, SectionConfig> = {
 
 @Component({
   selector: 'app-profile',
-  imports: [TPipe, SkeletonModule, 
+  imports: [Skeleton, TPipe, 
     NgIcon,
     RouterLink,
     MainWidget,
@@ -59,9 +60,10 @@ const LIST_CONFIGS: Record<string, SectionConfig> = {
     AddSectionDialog,
     SectionListDialog,
     SkillsDialog,
+    ResumeDialog,
   ],
   providers: [
-    provideIcons({ matAddOutline, matBookOutline, matApartmentOutline, matEditOutline, matPublicOutline, matLocationOnOutline, matPersonOutline }),
+    provideIcons({ matMoreVertOutline, matAddOutline, matBookOutline, matApartmentOutline, matEditOutline, matPublicOutline, matLocationOnOutline, matPersonOutline, matDownloadOutline }),
   ],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
@@ -69,6 +71,13 @@ const LIST_CONFIGS: Record<string, SectionConfig> = {
 export class ProfilePage {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+
+  menuOpen = signal(false);
+  copied = signal(false);
+
+  copyLink(username: string) {
+    navigator.clipboard?.writeText(`${location.origin}/@${username}`).then(() => this.copied.set(true), () => {});
+  }
   private profileService = inject(ProfileService);
 
   readonly labels = SECTION_LABELS;
@@ -102,7 +111,7 @@ export class ProfilePage {
     return [p?.city, p?.province, p?.countryName].filter(Boolean).join(', ');
   });
   /** The profile as the form the AI sees (sections keep their saved order). */
-  aiProfile = computed<object>(() => this.profile() ?? {});
+  aiProfile = computed<Partial<MyProfile>>(() => this.profile() ?? {});
 
   listConfig = computed(() => {
     const key = this.dialog();

@@ -9,7 +9,8 @@ import { matCheckOutline, matCloseOutline, matStarsOutline } from '@ng-icons/mat
 import { Modal } from '../../../../../shared/reusables/modal/modal';
 import { ProfileService } from '../../../../../core/services/main/profile/profile.service';
 import { CatalogService } from '../../../../../core/services/main/catalog/catalog.service';
-import { Skill, SkillSearchResult } from '../../../../../core/models/interface/profile.interface';
+import { MyProfile, Skill, SkillSearchResult } from '../../../../../core/models/interface/profile.interface';
+import { aiError } from '../../ai-suggest';
 
 const MAX_SKILLS = 50;
 
@@ -26,7 +27,8 @@ export class SkillsDialog {
   private query$ = new Subject<string>();
 
   skills = input.required<Skill[]>();
-  aiProfile = input<object>({});
+  /** Saved profile, to tell whether the AI has anything to go on. */
+  aiProfile = input<Partial<MyProfile>>({});
 
   saved = output<void>();
   closed = output<void>();
@@ -87,10 +89,14 @@ export class SkillsDialog {
   }
 
   suggest() {
-    this.aiBusy.set(true);
     this.error.set('');
-    const profile = { ...this.aiProfile(), skills: this.selected() };
-    this.profileService.suggest('skills', profile).subscribe({
+    const profile = this.aiProfile();
+    if (!profile.headline && !profile.experiences?.length && !profile.educations?.length) {
+      this.error.set(tr('Isi title, pengalaman, atau pendidikan dulu.'));
+      return;
+    }
+    this.aiBusy.set(true);
+    this.profileService.suggest('skills').subscribe({
       next: (res) => {
         this.aiBusy.set(false);
         this.suggestions.set(
@@ -99,7 +105,7 @@ export class SkillsDialog {
       },
       error: (err: HttpErrorResponse) => {
         this.aiBusy.set(false);
-        this.error.set(err.error?.message ?? tr('Saran AI belum tersedia, coba lagi nanti.'));
+        this.error.set(aiError(err));
       },
     });
   }

@@ -1,0 +1,20 @@
+<label class="aif">
+  <span class="aif__label"><ng-icon name="jkAutoAwesome" size="15px" />{{ label() | t }}</span>
+  <span class="aif__box">
+    <ng-icon name="matSearchOutline" size="17px" />
+    <input type="search" maxlength="200" [placeholder]="placeholder() | t" [disabled]="!!locked()" (input)="type($any($event.target).value)" />
+  </span>
+</label>
+<p class="aif__note" aria-live="polite">
+  @if (locked()) {
+    {{ '{plan} feature.' | t: { plan: locked() } }} <a routerLink="/premium">{{ 'See plans' | t }}</a>
+  } @else if (failed()) {
+    {{ 'The filter could not run. Try again.' | t }}
+  } @else if (!result()) {
+    {{ 'Write what you need, such as age, years of experience or a skill.' | t }}
+  } @else if (!result()!.criteria.length) {
+    {{ 'No criteria found in that sentence. Try an age, years of experience or a skill.' | t }}
+  } @else {
+    {{ ordered() | t }}
+  }
+</p>

@@ -5,7 +5,7 @@
   @media (min-width: 1280px) {
     display: flex;
     flex-direction: column;
-    height: 100dvh;
+    height: var(--jk-app-h, 100dvh);
     position: sticky;
     top: 0;
   }
@@ -331,4 +331,12 @@
   font-size: 0.6875rem;
   line-height: 1rem;
   color: #45464f;
+}
+
+.contacts-card__filter-btn--add {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
 }

@@ -38,18 +38,27 @@
       </div>
     }
     @default {
-      <button type="button" class="att-file" (click)="save()" [disabled]="loading()" [title]="'Download' | t">
-        <ng-icon name="matDescriptionOutline" size="22px" />
-        <span class="att-file__info">
-          <strong>{{ file.name }}</strong>
-          <small>{{ failed() ? ('Could not load. Tap to retry' | t) : size(file.size) }}</small>
-        </span>
-        @if (loading()) {
-          <span class="att-spinner"></span>
-        } @else {
+      <div class="att-doc">
+        <button type="button" class="att-doc__open" (click)="open()" [disabled]="loading()" [title]="(isPdf() ? 'Open file' : 'Download') | t">
+          <app-file-card [name]="file.name" [bytes]="file.size" [busy]="loading()" [note]="failed() ? ('Could not load. Tap to retry' | t) : ''" />
+        </button>
+        <button type="button" class="att-doc__save" (click)="save()" [disabled]="loading()" [attr.aria-label]="'Download' | t" [title]="'Download' | t">
           <ng-icon name="matDownloadOutline" size="18px" />
-        }
-      </button>
+        </button>
+      </div>
+      @if (zoomed() && url(); as src) {
+        <div class="att-viewer att-viewer--doc" role="dialog" [attr.aria-label]="file.name" (click)="zoomed.set(false)">
+          <iframe [src]="trusted(src)" [title]="file.name"></iframe>
+          <div class="att-viewer__bar">
+            <button type="button" (click)="$event.stopPropagation(); save()" [attr.aria-label]="'Download' | t">
+              <ng-icon name="matDownloadOutline" size="20px" />
+            </button>
+            <button type="button" (click)="zoomed.set(false)" [attr.aria-label]="'Close' | t">
+              <ng-icon name="matCloseOutline" size="20px" />
+            </button>
+          </div>
+        </div>
+      }
     }
   }
 }

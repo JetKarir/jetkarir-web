@@ -124,11 +124,18 @@
         [class.contacts-card__filter-btn--active]="activeFilter() === 'groups'"
         (click)="activeFilter.set('groups')"
       >{{ 'Groups' | t }}</button>
-      <button
-        class="contacts-card__filter-btn"
-        [class.contacts-card__filter-btn--active]="activeFilter() === 'requests'"
-        (click)="activeFilter.set('requests')"
-      >{{ 'Requests' | t }}@if (requestCount()) { ({{ requestCount() }})}</button>
+      @if (moreFilters() || requestCount() || activeFilter() === 'requests') {
+        <button
+          type="button"
+          class="contacts-card__filter-btn"
+          [class.contacts-card__filter-btn--active]="activeFilter() === 'requests'"
+          (click)="activeFilter.set('requests')"
+        >{{ 'Requests' | t }}@if (requestCount()) { ({{ requestCount() }})}</button>
+      } @else {
+        <button type="button" class="contacts-card__filter-btn contacts-card__filter-btn--add" [attr.aria-label]="'More filters' | t" [title]="'More filters' | t" (click)="moreFilters.set(true)">
+          <ng-icon name="matAddOutline" size="12px" />
+        </button>
+      }
     </div>
 
     <!-- Contact List -->

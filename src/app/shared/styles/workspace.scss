@@ -2,7 +2,7 @@
  * Signed-in workspace shell, as in the Figma prototype (Figma/src/App.tsx):
  *   < 1024px    one column, top bar and scrollable bottom nav
  *   >= 1024px   sidebar 300 + column 436, centred
- *   >= 1280px   sidebar 300 | column (flexible) | rail 300, at most 1.5 x screen height wide
+ *   >= 1280px   sidebar 300 | column (flexible) | rail 300, in a 3:2 frame
  * The selectors are deliberately specific so they win over each page's own layout.
  */
 @media (min-width: 1024px) {
@@ -21,14 +21,29 @@
 }
 
 @media (min-width: 1280px) {
+  // A 3:2 frame in the middle of the screen: as tall as the screen unless that
+  // would be wider than the screen allows.
   html .main-layout.main-layout {
-    width: calc(100% - 4rem);
-    max-width: max(1100px, 150dvh);
+    --jk-app-h: min(100dvh, calc((100vw - 4rem) * 2 / 3));
+    width: calc(var(--jk-app-h) * 1.5);
+    max-width: none;
+    height: var(--jk-app-h);
+    min-height: 0;
+    margin: calc((100dvh - var(--jk-app-h)) / 2) auto;
+    overflow: hidden;
+  }
+
+  html .main-layout .main-layout__content {
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
   }
 
   .main-layout .main-layout__content :is(.main-widget, .main-contacts) {
     width: 300px;
     flex-shrink: 0;
     padding: 1.25rem 0 0.75rem 0.75rem;
+    scrollbar-width: none;
   }
 }

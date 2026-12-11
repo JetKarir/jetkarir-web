@@ -169,15 +169,15 @@
     border-radius: 6px;
     background: #eff4ff;
     color: #0b1c30;
-    font-size: 0.625rem;
-    line-height: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
   }
 }
 
 .summary {
   color: #45464f;
-  font-size: 0.6875rem;
-  line-height: 1rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
 
   // the description is written as HTML
   ::ng-deep p {
@@ -194,10 +194,10 @@ section {
   h3 {
     margin: 0 0 0.25rem;
     color: #021541;
-    font-size: 0.625rem;
+    font-size: 0.6875rem;
     font-weight: 600;
     letter-spacing: 0.05em;
-    line-height: 0.75rem;
+    line-height: 1rem;
     text-transform: uppercase;
   }
 
@@ -206,8 +206,8 @@ section {
     padding-left: 1rem;
     list-style: disc;
     color: #45464f;
-    font-size: 0.625rem;
-    line-height: 0.9375rem;
+    font-size: 0.75rem;
+    line-height: 1.125rem;
   }
 
   li + li {
@@ -256,30 +256,30 @@ section {
 
     span {
       padding: 0.25rem 0.625rem;
-      font-size: 0.75rem;
+      font-size: 0.8125rem;
       line-height: 1rem;
     }
   }
 
   .summary {
     color: #596171;
-    font-size: 0.75rem;
-    line-height: 1.25rem;
+    font-size: 0.875rem;
+    line-height: 1.375rem;
   }
 
   section {
     margin-top: 1.25rem;
 
     h3 {
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       line-height: 1rem;
     }
 
     ul {
       margin-top: 0.5rem;
       color: #596171;
-      font-size: 0.75rem;
-      line-height: 1.25rem;
+      font-size: 0.875rem;
+      line-height: 1.375rem;
     }
   }
 }

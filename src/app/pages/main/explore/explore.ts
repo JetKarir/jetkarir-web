@@ -1,9 +1,9 @@
+import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
 import { Component, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matApartmentOutline, matLocationOnOutline, matScheduleOutline, matSearchOutline, matTuneOutline } from '@ng-icons/material-symbols/outline';
-import { SkeletonModule } from 'primeng/skeleton';
 import { Observable, Subject, catchError, combineLatest, debounceTime, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { JobListItem, JobSearchParams, Region } from '../../../core/models/interface/job.interface';
@@ -16,6 +16,8 @@ import { TeamService } from '../../../core/services/main/team/team.service';
 import { initials, tint } from '../../../shared/reusables/main-contacts/main-contacts';
 import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
 import { OpportunityChoice, OpportunityFilter, choiceParams } from '../../../shared/reusables/opportunity-filter/opportunity-filter';
+import { OpenDetail } from '../../../shared/reusables/detail-dialog/open-detail';
+import { ExploreProfile } from './explore-profile';
 
 export type ExploreTab = 'forYou' | 'following' | 'jobs' | 'people' | 'companies';
 type Card = { key: string; job?: JobListItem; post?: Post };
@@ -40,7 +42,7 @@ export function mix(jobs: JobListItem[], posts: Post[]): Card[] {
 /** Explore (/explore): jobs, posts, people and companies in one place. */
 @Component({
   selector: 'app-explore',
-  imports: [RouterLink, NgIcon, TPipe, SkeletonModule, MainWidget, OpportunityFilter],
+  imports: [Skeleton, ExploreProfile, OpenDetail, RouterLink, NgIcon, TPipe, MainWidget, OpportunityFilter],
   providers: [provideIcons({ matApartmentOutline, matLocationOnOutline, matScheduleOutline, matSearchOutline, matTuneOutline })],
   templateUrl: './explore.html',
   styleUrls: ['../../../shared/styles/edit-page.scss', './explore.scss'],
@@ -50,6 +52,21 @@ export class ExplorePage {
   private posts = inject(PostService);
   private profiles = inject(ProfileService);
   private teams = inject(TeamService);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
+
+  /** The profile opened from the People or Companies list, kept in the address so Back works. */
+  private params = toSignal(this.route.queryParamMap);
+  viewed = computed(() => {
+    const person = this.params()?.get('person');
+    const company = this.params()?.get('company');
+    if (person) return { kind: 'person' as const, username: person };
+    return company ? { kind: 'company' as const, username: company } : null;
+  });
+
+  close() {
+    this.router.navigate([], { relativeTo: this.route, queryParams: {} });
+  }
 
   readonly tabs: { id: ExploreTab; label: string }[] = [
     { id: 'forYou', label: 'For You' },
@@ -150,3 +167,4 @@ export class ExplorePage {
     return post.body.replace(/\]\([^)]*\)|\*|__|\[|^[->] /gm, '');
   }
 }
+

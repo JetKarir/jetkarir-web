@@ -21,16 +21,7 @@
         </div>
 
         @if (loading()) {
-          @for (_ of [1, 2, 3]; track $index) {
-            <article class="team-card" aria-busy="true">
-              <p-skeleton shape="circle" size="3rem" />
-              <div class="team-card__text">
-                <p-skeleton height="1rem" width="50%" />
-                <p-skeleton height="0.8rem" width="70%" styleClass="mt-2" />
-              </div>
-              <p-skeleton height="2rem" width="5rem" borderRadius="999px" />
-            </article>
-          }
+          <app-skeleton type="rows" />
         } @else if (failed()) {
           <p class="teams__state">{{ 'Could not load your teams, try again later.' | t }}</p>
         } @else {
@@ -45,7 +36,11 @@
               <a class="team-card__btn" [routerLink]="['/teams', team.username]">{{ 'Manage' | t }}</a>
             </article>
           } @empty {
-            <p class="teams__state">{{ 'You have not joined any team yet. Create one or join an existing team.' | t }}</p>
+            <div class="empty">
+              <span class="empty__icon"><ng-icon name="matGroupsOutline" size="25px" /></span>
+              <h2>{{ 'No teams joined yet' | t }}</h2>
+              <p>{{ 'Create a team or search for a company to join.' | t }}</p>
+            </div>
           }
         }
       </section>

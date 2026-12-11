@@ -1,5 +1,7 @@
 import { TPipe } from '../../../../../core/i18n/t.pipe';
 import { tr } from '../../../../../core/i18n/i18n.service';
+import { MyProfile } from '../../../../../core/models/interface/profile.interface';
+import { Replaced, aiError, replaced } from '../../ai-suggest';
 import { Component, inject, input, output, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -7,7 +9,7 @@ import { matCheckOutline, matStarsOutline } from '@ng-icons/material-symbols/out
 import { Modal } from '../../../../../shared/reusables/modal/modal';
 import { ProfileService } from '../../../../../core/services/main/profile/profile.service';
 
-const MAX = 5000;
+const MAX = 2000;
 
 @Component({
   selector: 'app-about-dialog',
@@ -19,8 +21,8 @@ export class AboutDialog {
   private profileService = inject(ProfileService);
 
   summary = input<string | null>(null);
-  /** Current profile form, sent to the AI. */
-  aiProfile = input<object>({});
+  /** Saved profile, to tell whether the AI has anything to write about. */
+  aiProfile = input<Partial<MyProfile>>({});
 
   saved = output<void>();
   closed = output<void>();
@@ -30,25 +32,41 @@ export class AboutDialog {
   saving = signal(false);
   aiBusy = signal(false);
   error = signal('');
+  aiNote = signal('');
+  undo = signal<Replaced | undefined>(undefined);
 
   ngOnInit() {
     this.text.set(this.summary() ?? '');
   }
 
   generate() {
-    this.aiBusy.set(true);
     this.error.set('');
-    const profile = { ...this.aiProfile(), summary: this.text() };
-    this.profileService.suggest('about', profile, undefined, this.text() || undefined).subscribe({
+    this.aiNote.set('');
+    const text = this.text().trim();
+    const profile = this.aiProfile();
+    if (!text && !profile.experiences?.length && !profile.skills?.length) {
+      this.aiNote.set(tr('Tulis sedikit tentang dirimu, atau isi pengalaman atau skill dulu.'));
+      return;
+    }
+    this.aiBusy.set(true);
+    this.profileService.suggest('about', { summary: text }).subscribe({
       next: (res) => {
         this.aiBusy.set(false);
-        if (res.description) this.text.set(res.description);
+        if (!res.description) return;
+        const ai = res.description.slice(0, MAX);
+        this.undo.set(replaced(this.undo(), this.text(), ai));
+        this.text.set(ai);
       },
       error: (err: HttpErrorResponse) => {
         this.aiBusy.set(false);
-        this.error.set(err.error?.message ?? tr('Saran AI belum tersedia, coba lagi nanti.'));
+        this.aiNote.set(aiError(err));
       },
     });
+  }
+
+  restore() {
+    this.text.set(this.undo()?.mine ?? '');
+    this.undo.set(undefined);
   }
 
   save() {

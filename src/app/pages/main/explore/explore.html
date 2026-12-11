@@ -1,5 +1,8 @@
 <div class="ex edit-page">
   <section class="edit-page__feed">
+    @if (viewed(); as v) {
+      <app-explore-profile [kind]="v.kind" [username]="v.username" (back)="close()" />
+    } @else {
     <div class="ex__toolbar">
       <label class="ex__search">
         <ng-icon name="matSearchOutline" size="17px" />
@@ -19,17 +22,15 @@
 
       <div class="ex__body">
         @if (loading()) {
-          <div class="ex__grid" aria-busy="true">
-            @for (i of [1, 2, 3]; track i) {
-              <p-skeleton height="11rem" />
-            }
+          <div class="ex__grid">
+            <app-skeleton type="grid" [count]="6" />
           </div>
         } @else if (failed()) {
           <p class="ex__state">{{ 'Something went wrong' | t }} <button type="button" (click)="retry()">{{ 'Try again' | t }}</button></p>
         } @else if (tab() === 'people') {
           <div class="ex__list">
             @for (person of found().people; track person.userId) {
-              <a class="ex__entity" [routerLink]="['/@' + person.username]">
+              <a class="ex__entity" [routerLink]="[]" [queryParams]="{ person: person.username }">
                 <span class="ex__face" [style.background]="tint(person.name).background" [style.color]="tint(person.name).color">
                   @if (person.avatarUrl) {
                     <img [src]="person.avatarUrl" alt="" (error)="person.avatarUrl = ''" />
@@ -46,7 +47,7 @@
         } @else if (tab() === 'companies') {
           <div class="ex__list">
             @for (team of found().teams; track team.id) {
-              <a class="ex__entity" [routerLink]="['/teams', team.username]">
+              <a class="ex__entity" [routerLink]="[]" [queryParams]="{ company: team.username }">
                 <span class="ex__face">
                   @if (team.avatarUrl) {
                     <img [src]="team.avatarUrl" alt="" />
@@ -64,7 +65,7 @@
           <div class="ex__grid">
             @for (card of found().cards; track card.key) {
               @if (card.job; as job) {
-                <a class="ex__card" [routerLink]="['/jobs', job.id]">
+                <a class="ex__card" appDetail="job" [detailId]="job.id">
                   <span class="ex__cover">
                     @if (job.bannerUrl) {
                       <img class="ex__banner" [src]="job.bannerUrl" alt="" loading="lazy" />
@@ -87,7 +88,7 @@
                   </span>
                 </a>
               } @else if (card.post; as post) {
-                <a class="ex__card" [routerLink]="['/posts', post.id]">
+                <a class="ex__card" appDetail="post" [detailId]="post.id">
                   <span class="ex__cover">
                     @if (cover(post)) {
                       <img class="ex__banner" [src]="cover(post)" alt="" loading="lazy" />
@@ -115,6 +116,7 @@
         }
       </div>
     </div>
+    }
   </section>
   <app-main-widget />
 </div>
@@ -122,3 +124,5 @@
 @if (filterOpen()) {
   <app-opportunity-filter [place]="place()" [mode]="mode()" (applied)="applyFilter($event)" (closed)="filterOpen.set(false)" />
 }
+
+

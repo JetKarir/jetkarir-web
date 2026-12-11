@@ -1,73 +1,32 @@
-@use '../../../pages/landing/home/sections/shared' as *;
+.ft {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  border-top: 1px solid #e2e8f0;
+  color: #475569;
+  font-size: 0.8rem;
 
-.lp-footer {
-  background: $lp-primary;
-  padding: 4rem 0;
-  color: $lp-on-primary-container;
-
-  &__brand {
-    text-align: center;
-    margin-bottom: 2rem;
+  p {
+    margin: 0;
   }
 
-  &__logo {
-    display: inline-block;
-    margin-bottom: 1rem;
-  }
-
-  &__desc {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.9375rem;
-    color: $lp-on-primary-container;
-    line-height: 1.7;
-    max-width: 36rem;
-    margin: 0 auto 1.5rem;
-  }
-
-  &__links {
+  nav {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
-    align-items: center;
-    gap: 0.75rem;
-
-    @media (max-width: 599px) {
-      flex-direction: column;
-      gap: 0.5rem;
-    }
+    gap: 1rem;
   }
 
-  &__link {
-    font-family: 'DM Sans', sans-serif;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: $lp-on-primary-container;
+  a {
+    color: #475569;
     text-decoration: none;
-    transition: color 0.2s ease;
 
     &:hover {
-      color: #ffffff;
-    }
-  }
-
-  &__sep {
-    color: rgba(131, 147, 197, 0.5);
-
-    @media (max-width: 599px) {
-      display: none;
-    }
-  }
-
-  &__bottom {
-    border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding-top: 1.5rem;
-    text-align: center;
-
-    p {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 0.875rem;
-      color: $lp-on-primary-container;
-      margin: 0;
+      color: #102347;
     }
   }
 }

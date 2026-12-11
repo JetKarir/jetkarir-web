@@ -1,6 +1,226 @@
-<main class="landing">
-  <app-lp-hero />
-  <app-lp-stats />
-  <app-lp-features />
-  <app-lp-cta />
+<main class="ld">
+  <section class="ld-hero">
+    <div class="ld-wrap ld-hero__grid">
+      <div>
+        <p class="ld-pill"><i></i>{{ 'LANGKAH BARU, PELUANG TANPA BATAS' | t }}</p>
+        <h1>{{ 'Karier impian.' | t }}<br />{{ 'Talenta terbaik.' | t }}<br /><span>{{ 'Satu tempat.' | t }}</span></h1>
+        <p class="ld-hero__lead">{{ 'Swipe lowongan, lamar otomatis dengan AI, pantau setiap tahap rekrutmen, dan bangun tim — semua dari satu akun tanpa perlu ganti platform.' | t }}</p>
+        <div class="ld-hero__actions">
+          <a class="ld-btn ld-btn--gold" routerLink="/register">{{ 'Temukan Peluang Saya' | t }} <ng-icon name="matArrowForwardOutline" size="16px" /></a>
+          <a class="ld-btn" routerLink="/register"><ng-icon name="matWorkOutline" size="16px" /> {{ 'Saya Ingin Merekrut' | t }}</a>
+        </div>
+        <ul class="ld-checks">
+          @for (item of checks; track item) {
+            <li><ng-icon name="matCheckOutline" size="15px" />{{ item | t }}</li>
+          }
+        </ul>
+      </div>
+
+      <figure class="ld-demo">
+        <span class="ld-demo__ring ld-demo__ring--inner" aria-hidden="true"></span>
+        <span class="ld-demo__ring" aria-hidden="true"></span>
+        <div class="ld-demo__card">
+          <div class="ld-demo__top"><strong>{{ 'Peluang untukmu' | t }}</strong><span>AI-powered matching</span></div>
+          <div class="ld-demo__job">
+            <div><b>N</b><em>98% Match</em></div>
+            <h3>Senior Product Designer</h3>
+            <p>NexTech Solutions</p>
+            <small>Jakarta Selatan · Hybrid · Full-time</small>
+            <strong>Rp15–25 juta / {{ 'bulan' | t }}<i aria-hidden="true"><ng-icon name="matArrowForwardOutline" size="18px" /></i></strong>
+          </div>
+          <div class="ld-demo__row"><b>S</b><span><strong>Frontend Developer</strong><small>Studio Contoh · Remote</small></span><em>95% Match</em></div>
+          <div class="ld-demo__actions" aria-hidden="true">
+            <span><ng-icon name="matCloseOutline" size="18px" /></span>
+            <span><ng-icon name="matBookmarkOutline" size="18px" /></span>
+            <span><ng-icon name="matCheckOutline" size="18px" /></span>
+          </div>
+        </div>
+        <div class="ld-demo__note ld-demo__note--match">
+          <span><ng-icon name="matCheckOutline" size="18px" /></span>
+          <div><strong>It's a match!</strong><small>{{ 'Peluang yang benar-benar cocok.' | t }}</small></div>
+        </div>
+        <div class="ld-demo__note ld-demo__note--both">
+          <span><ng-icon name="matPersonOutline" size="18px" /></span>
+          <div><strong>{{ 'Cari kerja. Cari talenta.' | t }}</strong><small>{{ 'Tetap jadi dirimu, di satu akun.' | t }}</small></div>
+        </div>
+        <figcaption>{{ 'Contoh tampilan' | t }}</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ld-features" id="fitur">
+    <div class="ld-wrap">
+      <header class="ld-head ld-head--split">
+        <div>
+          <p class="ld-eyebrow">{{ 'LEBIH CERDAS. LEBIH PERSONAL.' | t }}</p>
+          <h2>{{ 'Bukan job portal biasa.' | t }}</h2>
+        </div>
+        <p>{{ 'Teknologi yang memahami potensimu — bukan hanya membaca kata kunci di CV-mu.' | t }}</p>
+      </header>
+      <div class="ld-grid ld-grid--3">
+        @for (feature of features; track feature.title) {
+          <article class="ld-card">
+            <span class="ld-tile"><ng-icon [name]="feature.icon" size="22px" /></span>
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.text | t }}</p>
+            <a routerLink="/register">{{ 'Jelajahi fitur' | t }} <ng-icon name="matArrowForwardOutline" size="15px" /></a>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="ld-wrap ld-section ld-roles">
+    <div class="ld-role">
+      <p class="ld-eyebrow">{{ 'UNTUK PELAMAR KERJA' | t }}</p>
+      <h2>{{ 'Temukan, lamar & pantau kariermu.' | t }}</h2>
+      <p>{{ 'JetKarir bukan sekadar papan lowongan. Ini platform karier lengkap dengan AI yang bekerja untukmu.' | t }}</p>
+      <ul>
+        @for (item of candidate; track item.text) {
+          <li><span><ng-icon [name]="item.icon" size="16px" /></span>{{ item.text | t }}</li>
+        }
+      </ul>
+      <a class="ld-btn ld-btn--gold" routerLink="/register">{{ 'Daftar gratis sekarang' | t }} <ng-icon name="matArrowForwardOutline" size="16px" /></a>
+    </div>
+    <div class="ld-role ld-role--dark">
+      <p class="ld-eyebrow">{{ 'UNTUK PERUSAHAAN & REKRUTER' | t }}</p>
+      <h2>{{ 'Rekrut lebih cepat, lebih cerdas.' | t }}</h2>
+      <p>{{ 'Pipeline rekrutmen penuh dari posting lowongan hingga offering — tanpa ganti platform.' | t }}</p>
+      <ul>
+        @for (item of recruiter; track item.text) {
+          <li><span><ng-icon [name]="item.icon" size="16px" /></span>{{ item.text | t }}</li>
+        }
+      </ul>
+      <a class="ld-btn ld-btn--gold" routerLink="/register">{{ 'Lihat fitur rekrutmen' | t }} <ng-icon name="matArrowForwardOutline" size="16px" /></a>
+    </div>
+  </section>
+
+  @if (jobs().length) {
+    <section class="ld-wrap ld-section" id="peluang">
+      <header class="ld-head ld-head--split">
+        <div>
+          <p class="ld-eyebrow">{{ 'LANGKAH BESARMU DIMULAI DI SINI' | t }}</p>
+          <h2>{{ 'Peluang pilihan untukmu.' | t }}</h2>
+        </div>
+        <a class="ld-more" routerLink="/register">{{ 'Lihat semua lowongan' | t }} <ng-icon name="matArrowForwardOutline" size="16px" /></a>
+      </header>
+      <div class="ld-grid ld-grid--4">
+        @for (job of jobs(); track job.id) {
+          <article class="ld-card ld-job">
+            @if (job.logoUrl) {
+              <img [src]="job.logoUrl" alt="" />
+            } @else {
+              <span class="ld-job__logo" [style.background]="tint(job.companyName).background" [style.color]="tint(job.companyName).color">{{ job.companyName.charAt(0) }}</span>
+            }
+            <a class="ld-job__save" routerLink="/login" [attr.aria-label]="'Masuk untuk menyimpan' | t" [title]="'Masuk untuk menyimpan' | t"><ng-icon name="matBookmarkOutline" size="18px" /></a>
+            <button type="button" (click)="shown.set(job)">{{ job.title }}</button>
+            <p>{{ job.companyName }}</p>
+            <small><ng-icon name="matLocationOnOutline" size="14px" />{{ job.city || job.workMode }} <em>{{ job.employmentType }}</em></small>
+            @if (salary(job.salaryMin, job.salaryMax); as pay) {
+              <strong>{{ pay }}</strong>
+            }
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="ld-wrap ld-section" id="cara">
+    <div class="ld-steps">
+      <header class="ld-head ld-head--split">
+        <h2>{{ 'Satu profil.' | t }}<br />{{ 'Banyak jalan menuju sukses.' | t }}</h2>
+        <p>{{ 'Hari ini mencari pekerjaan, besok membangun tim. Di JetKarir, kamu tidak perlu memilih salah satu.' | t }}</p>
+      </header>
+      <ol>
+        @for (step of steps; track step.number) {
+          <li>
+            <span>{{ step.number }}</span>
+            <h3>{{ step.title | t }}</h3>
+            <p>{{ step.text | t }}</p>
+          </li>
+        }
+      </ol>
+    </div>
+  </section>
+
+  @if (plans().length) {
+    <section class="ld-wrap ld-wrap--narrow ld-section ld-center" id="harga">
+      <p class="ld-eyebrow">{{ 'INVESTASI UNTUK LANGKAH BERIKUTNYA' | t }}</p>
+      <h2>{{ 'Mulai gratis. Tumbuh tanpa batas.' | t }}</h2>
+      <div class="ld-grid ld-grid--3 ld-prices">
+        @for (plan of plans(); track plan.code) {
+          <article class="ld-card" [class.ld-card--featured]="plan.featured">
+            <h3>
+              {{ plan.name }}
+              @if (plan.featured) {
+                <em>{{ 'Populer' | t }}</em>
+              }
+            </h3>
+            <p class="ld-price">{{ money(plan.price) }}<span>{{ plan.periodNote | t }}</span></p>
+            <ul>
+              @for (feature of plan.features; track feature) {
+                <li><ng-icon name="matCheckOutline" size="16px" />{{ feature | t }}</li>
+              }
+            </ul>
+            <a class="ld-btn" [class.ld-btn--gold]="plan.featured" routerLink="/register">{{ (plan.price ? 'Jelajahi paket' : 'Mulai gratis') | t }}</a>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  @if (faqs().length) {
+    <section class="ld-wrap ld-wrap--faq ld-section" id="faq">
+      <p class="ld-eyebrow ld-center">{{ 'PERTANYAAN UMUM' | t }}</p>
+      <h2 class="ld-center">{{ 'Ada pertanyaan? Kami jawab.' | t }}</h2>
+      <div class="ld-faqs">
+        @for (faq of faqs(); track faq.question) {
+          <details>
+            <summary>{{ faq.question | t }}<span aria-hidden="true">+</span></summary>
+            <p>{{ faq.answer | t }}</p>
+          </details>
+        }
+      </div>
+    </section>
+  }
+
+  <section class="ld-news">
+    <div>
+      <p class="ld-eyebrow">{{ 'MULAI SEKARANG' | t }}</p>
+      <h2>{{ 'Jangan lewatkan satu peluang pun.' | t }}</h2>
+      <p>{{ 'Tinggalkan emailmu, kami kabari kalau ada lowongan dan fitur baru.' | t }}</p>
+      @if (subscribed()) {
+        <p role="status">{{ 'Emailmu sudah kami catat. Terima kasih!' | t }}</p>
+      } @else {
+        <form (ngSubmit)="subscribe()">
+          <input type="email" name="email" required maxlength="254" [(ngModel)]="email" [placeholder]="'Email kamu' | t" [attr.aria-label]="'Alamat email' | t" />
+          <button type="submit" class="ld-btn ld-btn--gold" [disabled]="sending()">{{ 'Berlangganan' | t }} <ng-icon name="matArrowForwardOutline" size="16px" /></button>
+        </form>
+        @if (subscribeFailed()) {
+          <p role="alert">{{ 'Email belum bisa disimpan. Periksa alamatnya lalu coba lagi.' | t }}</p>
+        }
+      }
+      <small>{{ 'Mau berhenti? Kirim email ke support@jetkarir.com.' | t }} <a routerLink="/auth/privacy">{{ 'Kebijakan Privasi' | t }}</a></small>
+    </div>
+  </section>
 </main>
+
+@if (shown(); as job) {
+  <app-modal [title]="job.title" [subtitle]="job.companyName" width="520px" (closed)="shown.set(null)">
+    <p>{{ job.city || job.workMode }} · {{ job.workMode }} · {{ job.employmentType }}</p>
+    @if (salary(job.salaryMin, job.salaryMax); as pay) {
+      <p><strong>{{ pay }}</strong></p>
+    }
+    <p class="ld-modal__text">{{ job.description }}</p>
+    @if (job.skills.length) {
+      <p class="ld-modal__skills">
+        @for (skill of job.skills; track skill) {
+          <span>{{ skill }}</span>
+        }
+      </p>
+    }
+    <div modal-footer>
+      <a class="ld-btn ld-btn--gold" routerLink="/login" (click)="shown.set(null)">{{ 'Masuk untuk melamar' | t }}</a>
+    </div>
+  </app-modal>
+}

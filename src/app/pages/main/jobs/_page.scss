@@ -1,7 +1,7 @@
 /* Shared layout for the job pages: one feed column next to the right widgets (mirrors notifications). */
 .jp {
   display: flex;
-  min-height: 100vh;
+  min-height: var(--jk-app-h, 100vh);
 }
 
 .jp__feed {
@@ -20,7 +20,7 @@
 
   @media (min-width: 1024px) {
     flex: 0 0 500px;
-    height: 100vh;
+    height: var(--jk-app-h, 100vh);
     overflow-y: auto;
     padding-bottom: 1.5rem;
     scrollbar-width: none;

@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../../shared/reusables/skeleton/skeleton';
 import { Component, DestroyRef, OnDestroy, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -11,6 +12,7 @@ import { matArrowBackOutline, matUploadOutline, matCheckOutline, matDeleteOutlin
 import { TPipe } from '../../../../core/i18n/t.pipe';
 import { tr } from '../../../../core/i18n/i18n.service';
 import { TeamService } from '../../../../core/services/main/team/team.service';
+import { JobService } from '../../../../core/services/main/job/job.service';
 import { CatalogService } from '../../../../core/services/main/catalog/catalog.service';
 import { Country } from '../../../../core/models/interface/profile.interface';
 import { JoinPolicy, Team, TeamSection, TeamSectionKey } from '../../../../core/models/interface/team.interface';
@@ -36,10 +38,13 @@ interface PendingImage {
   preview: string | null;
 }
 
+/** The entries of a comma-separated box. */
+const words = (text: string) => text.split(',').map((w) => w.trim()).filter(Boolean);
+
 /** Create Team (/teams/new) and Edit Team (/teams/:username/edit): the same form. */
 @Component({
   selector: 'app-team-form',
-  imports: [
+  imports: [Skeleton, 
     TPipe, ReactiveFormsModule, RouterLink, ToastModule, NgIcon, MainWidget, Select, TeamAvatar,
     ContactsEditor, SectionsOrder, AddSectionDialog, TextDialog,
   ],
@@ -53,6 +58,9 @@ export class TeamFormPage implements OnDestroy {
   private teamService = inject(TeamService);
   private catalog = inject(CatalogService);
   private toast = inject(MessageService);
+  private jobs = inject(JobService);
+
+  sizeOptions = signal<{ value: string; label: string }[]>([]);
 
   /** Set when editing: the team's current username. */
   readonly editing = inject(ActivatedRoute).snapshot.paramMap.get('username');
@@ -83,6 +91,10 @@ export class TeamFormPage implements OnDestroy {
     website: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(500)] }),
     joinPolicy: new FormControl<JoinPolicy>('OPEN', { nonNullable: true }),
     contacts: new FormArray<FormGroup>([]),
+    foundedYear: new FormControl('', { nonNullable: true, validators: [Validators.pattern(/^(1[89]\d\d|2\d\d\d)?$/)] }),
+    companySizeId: new FormControl('', { nonNullable: true }),
+    culture: new FormControl('', { nonNullable: true }),
+    tags: new FormControl('', { nonNullable: true }),
   });
 
   readonly labels = TEAM_SECTION_LABELS;
@@ -100,6 +112,10 @@ export class TeamFormPage implements OnDestroy {
   constructor() {
     padContacts(this.contacts);
     this.catalog.countries().pipe(takeUntilDestroyed()).subscribe((c) => this.countries.set(c));
+    this.jobs.getMasterData('company-sizes').pipe(takeUntilDestroyed()).subscribe({
+      next: (r) => this.sizeOptions.set((r.data ?? []).map((s) => ({ value: String(s.id), label: tr('{n} employees', { n: s.name }) }))),
+      error: () => {},
+    });
 
     if (this.editing) {
       this.teamService.get(this.editing).pipe(takeUntilDestroyed()).subscribe({
@@ -149,6 +165,10 @@ export class TeamFormPage implements OnDestroy {
         city: team.city ?? '',
         website: team.website ?? '',
         joinPolicy: team.joinPolicy,
+        foundedYear: team.foundedYear ? String(team.foundedYear) : '',
+        companySizeId: team.companySizeId ? String(team.companySizeId) : '',
+        culture: (team.culture ?? []).join(', '),
+        tags: (team.tags ?? []).join(', '),
       },
       { emitEvent: false },
     );
@@ -241,6 +261,10 @@ export class TeamFormPage implements OnDestroy {
       awards: lines(this.awards()),
       facilities: lines(this.facilities()),
       sections: this.sections().map(({ key, visible }) => ({ key, visible })),
+      foundedYear: Number(v.foundedYear) || 0,
+      companySizeId: Number(v.companySizeId) || 0,
+      culture: words(v.culture),
+      tags: words(v.tags),
     };
 
     this.saving.set(true);

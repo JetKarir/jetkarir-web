@@ -53,8 +53,8 @@ describe('ExplorePage', () => {
     expect(explore.calls.mostRecent().args).toEqual(['', true]);
     expect(searchJobs.calls.mostRecent().args[0].following).toBeTrue();
     await open('People');
-    expect(el.querySelector('.ex__entity')!.getAttribute('href')).toBe('/@budi');
+    expect(el.querySelector('.ex__entity')!.getAttribute('href')).toBe('/?person=budi');
     await open('Companies');
-    expect(el.querySelector('.ex__entity')!.getAttribute('href')).toBe('/teams/tim');
+    expect(el.querySelector('.ex__entity')!.getAttribute('href')).toBe('/?company=tim');
   });
 });

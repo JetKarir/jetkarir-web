@@ -1,3 +1,4 @@
+import { I18nService } from '../../../i18n/i18n.service';
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, tap } from 'rxjs';
@@ -33,6 +34,7 @@ export interface Suggestion {
 @Injectable({ providedIn: 'root' })
 export class ProfileService {
   private http = inject(HttpClient);
+  private i18n = inject(I18nService);
 
   /** The signed-in user's avatar, shared so the navbar follows edits and Google imports. */
   readonly myAvatarUrl = signal<string | null>(null);
@@ -113,6 +115,13 @@ export class ProfileService {
       .pipe(map((r) => r.data.skills));
   }
 
+  /** Reads a CV with AI. The file is kept, the profile is not changed. */
+  parseCv(file: File) {
+    const form = new FormData();
+    form.append('file', file);
+    return this.http.post<ApiResponse<MyProfile>>(`${API}/me/resumes/parse`, form).pipe(map((r) => r.data));
+  }
+
   uploadImage(kind: 'avatar' | 'cover', file: File) {
     const form = new FormData();
     form.append('file', file);
@@ -125,14 +134,14 @@ export class ProfileService {
     return this.http.delete<ApiResponse<null>>(`${API}/me/${kind}`);
   }
 
-  /** AI suggestion for one box; `profile` is the current form. Nothing is saved. */
-  suggest(target: AiTarget, profile: object, index?: number, inputText?: string) {
+  /** AI suggestion for one box; `item` is that box as typed, saved or not. Nothing is saved. */
+  suggest(target: AiTarget, item?: object, inputText?: string) {
     return this.http
       .post<ApiResponse<{ description?: string; skills?: Skill[] }>>(`${API}/me/ai/suggestions`, {
         target,
-        index,
+        item,
         inputText,
-        profile,
+        lang: this.i18n.lang(),
       })
       .pipe(map((r) => r.data));
   }

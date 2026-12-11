@@ -1,5 +1,5 @@
 import { Component, computed, input, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { OpenDetail } from '../detail-dialog/open-detail';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matApartmentOutline, matLocationOnOutline, matScheduleOutline } from '@ng-icons/material-symbols/outline';
 import { TPipe } from '../../../core/i18n/t.pipe';
@@ -13,10 +13,10 @@ export function jobState(job: Pick<JobListItem, 'status' | 'hiringEnds'>): ItemS
   return job.status === 'CLOSED' || ended ? 'Closed' : 'Active';
 }
 
-/** "Active Hiring": the job cards of a profile or team. Those who run them open the manage page. */
+/** "Active Hiring": the job cards of a profile or team. A card opens in the pop-up. */
 @Component({
   selector: 'app-hiring-grid',
-  imports: [RouterLink, NgIcon, TPipe, ListToolbar],
+  imports: [OpenDetail, NgIcon, TPipe, ListToolbar],
   providers: [provideIcons({ matApartmentOutline, matLocationOnOutline, matScheduleOutline })],
   template: `
     <app-list-toolbar
@@ -31,7 +31,7 @@ export function jobState(job: Pick<JobListItem, 'status' | 'hiringEnds'>): ItemS
     <div class="hg">
       @for (job of shown(); track job.id) {
         @let state = stateOf(job);
-        <a class="card" [routerLink]="manage() ? ['/jobs', job.id, 'manage'] : ['/jobs', job.id]">
+        <a class="card" appDetail="job" [detailId]="job.id">
           <span class="card__cover">
             @if (job.bannerUrl) {
               <img [src]="job.bannerUrl" alt="" loading="lazy" />

@@ -4,15 +4,7 @@
   <section class="edit-page__feed">
     <div class="edit-page__panel">
       @if (loading()) {
-        <div aria-busy="true" aria-label="Loading team">
-          <p-skeleton height="9rem" borderRadius="0" />
-          <div style="padding: 1.5rem; display: grid; gap: 0.75rem">
-            <p-skeleton shape="circle" size="5rem" />
-            <p-skeleton height="1.5rem" width="45%" />
-            <p-skeleton height="1rem" width="65%" />
-            <p-skeleton height="6rem" />
-          </div>
-        </div>
+        <app-skeleton type="profile" [count]="2" />
       } @else if (!team()) {
         <div class="edit-page__state">
           <p>{{ notFound() ? ('Team not found.' | t) : ('Could not load the team, try again later.' | t) }}</p>
@@ -49,13 +41,21 @@
             <app-team-avatar class="edit-page__avatar edit-page__avatar--team" [url]="t_.avatarUrl" [size]="96" />
           </div>
           <div class="edit-page__actions">
+            @if (canPost()) {
+              <a class="tp__btn tp__btn--outline" [routerLink]="['/teams', t_.username, 'manage']">{{ 'Manage Data' | t }}</a>
+            }
             @if (isAdmin()) {
               <a class="tp__btn tp__btn--dark" [routerLink]="['/teams', t_.username, 'edit']">{{ 'Edit profile' | t }}</a>
             } @else if (t_.myStatus === 'PENDING') {
               <button type="button" class="tp__btn tp__btn--outline" [disabled]="busy()" (click)="leave()" [class.is-loading]="busy()">{{ 'Cancel request' | t }}</button>
             } @else if (!isMember()) {
-              <button type="button" class="tp__btn tp__btn--dark" [disabled]="busy()" (click)="join()" [class.is-loading]="busy()">
+              <button type="button" class="tp__btn tp__btn--outline" [disabled]="busy()" (click)="join()" [class.is-loading]="busy()">
                 {{ t_.joinPolicy === 'APPROVAL' ? ('Request to join' | t) : ('Join' | t) }}
+              </button>
+            }
+            @if (!isMember()) {
+              <button type="button" class="tp__btn tp__follow" [class.tp__btn--outline]="t_.isFollowing" [class.tp__btn--dark]="!t_.isFollowing" [disabled]="busy()" (click)="follow()">
+                {{ (t_.isFollowing ? 'Mengikuti' : 'Ikuti') | t }}
               </button>
             }
           </div>
@@ -88,6 +88,7 @@
             </p>
           }
           <div class="tp__stats">
+            <span><strong>{{ t_.followerCount }}</strong> {{ 'Followers' | t }}</span>
             <span><strong>{{ t_.memberCount }}</strong> {{ 'Members' | t }}</span>
             @if (counts(); as c) {
               <span><strong>{{ c.posts }}</strong> {{ 'Posting' | t }}</span>
@@ -110,8 +111,7 @@
         } @else if (tab() === 'jobs') {
           <div class="tp__sections tp__sections--list">
             @if (jobsLoading()) {
-              <p-skeleton height="5rem" />
-              <p-skeleton height="5rem" />
+              <app-skeleton type="rows" [count]="2" />
             } @else {
               <app-hiring-grid [jobs]="jobs()" [manage]="canPost()" [createLink]="canPost() ? ['/teams', t_.username, 'hiring', 'new'] : null" />
             }

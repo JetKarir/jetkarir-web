@@ -4,7 +4,9 @@
   <section class="edit-page__feed">
     <div class="edit-page__panel">
       @if (loading()) {
-        <p class="edit-page__state">{{ 'Loading…' | t }}</p>
+        <div style="padding: 1.5rem">
+          <app-skeleton type="form" [count]="4" />
+        </div>
       } @else if (editing && !team()) {
         <p class="edit-page__state">{{ 'Team not found.' | t }}</p>
       } @else {
@@ -92,6 +94,30 @@
           <div class="pf-field">
             <label class="pf-label pf-label--caps" for="tm-website">{{ 'Website' | t }}</label>
             <input id="tm-website" class="pf-input" formControlName="website" placeholder="nextechsolutions.com" />
+          </div>
+
+          <div class="pf-row">
+            <div class="pf-field">
+              <label class="pf-label pf-label--caps" for="tm-founded">{{ 'Founded' | t }}</label>
+              <input id="tm-founded" class="pf-input" formControlName="foundedYear" inputmode="numeric" maxlength="4" placeholder="2015" [class.pf-input--invalid]="form.controls.foundedYear.invalid && submitted()" />
+              @if (form.controls.foundedYear.invalid && submitted()) {
+                <p class="pf-error">{{ 'Enter a four-digit year.' | t }}</p>
+              }
+            </div>
+            <div class="pf-field">
+              <label class="pf-label pf-label--caps" for="tm-size">{{ 'Company size' | t }}</label>
+              <app-select inputId="tm-size" formControlName="companySizeId" [options]="sizeOptions()" placeholder="Select size" [clearable]="true" [searchable]="false" />
+            </div>
+          </div>
+
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="tm-culture">{{ 'Culture & Values' | t }}</label>
+            <input id="tm-culture" class="pf-input" formControlName="culture" [placeholder]="'Separate with commas' | t" />
+          </div>
+
+          <div class="pf-field">
+            <label class="pf-label pf-label--caps" for="tm-tags">{{ 'Tags' | t }}</label>
+            <input id="tm-tags" class="pf-input" formControlName="tags" [placeholder]="'Separate with commas' | t" />
           </div>
 
           <app-contacts-editor [contacts]="contacts" [submitted]="submitted()" />

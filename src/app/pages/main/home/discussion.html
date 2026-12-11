@@ -30,7 +30,7 @@
 
 <div class="list" aria-live="polite">
   @if (loading()) {
-    <p class="note">{{ 'Loading…' | t }}</p>
+    <app-skeleton type="rows" />
   } @else if (failed()) {
     <p class="note">
       {{ 'Could not load comments.' | t }}

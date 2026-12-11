@@ -1,18 +1,19 @@
-@if (!isChat()) {
-  <header class="top-bar" role="banner">
-    <div class="top-bar__inner">
-      <a routerLink="/home" class="top-bar__logo">
-        <img src="images/logo_text_jetkarir.png" alt="JetKarir" height="24" />
+<header class="top-bar" role="banner">
+  <div class="top-bar__inner">
+    <a routerLink="/home" class="top-bar__logo">
+      <img src="images/logo_text_jetkarir.png" alt="JetKarir" height="24" />
+    </a>
+    <div class="top-bar__actions">
+      <button type="button" class="top-bar__post" (click)="createPost()" [title]="'Create' | t" [attr.aria-label]="'Create' | t">
+        <ng-icon name="matAddCircleOutline" />
+      </button>
+      <a [routerLink]="'/@' + username()" class="top-bar__avatar" [title]="'View Profile' | t" [attr.aria-label]="'View Profile' | t">
+        @if (avatarUrl(); as url) {
+          <img [src]="url" alt="" />
+        } @else {
+          {{ initials() }}
+        }
       </a>
-      <div class="top-bar__actions">
-        <a routerLink="/applications" routerLinkActive="active" class="top-bar__icon-btn" [title]="'My applications' | t">
-          <ng-icon name="matWorkOutline" />
-        </a>
-        <button type="button" class="top-bar__post" (click)="createPost()" [title]="'Create' | t" [attr.aria-label]="'Create' | t">
-          <ng-icon name="matAddCircleOutline" />
-        </button>
-        <a [routerLink]="'/@' + username()" class="top-bar__avatar" [title]="'View Profile' | t">{{ initials() }}</a>
-      </div>
     </div>
-  </header>
-}
+  </div>
+</header>

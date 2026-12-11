@@ -1,0 +1,59 @@
+<div class="aa">
+  <div class="aa__top">
+    <span class="aa__bolt" [class.is-on]="on()"><ng-icon name="matBoltOutline" size="20px" /></span>
+    <span class="aa__text">
+      <strong>Auto Apply</strong>
+      <small>{{ 'Apply automatically using your criteria and current profile.' | t }}</small>
+    </span>
+    <button type="button" role="switch" class="aa__switch" aria-label="Auto Apply" [attr.aria-checked]="on()" [disabled]="!state() || busy() || (state()!.locked && !on())" (click)="toggle()"><span></span></button>
+  </div>
+
+  @if (state(); as s) {
+    @if (s.locked) {
+      <p class="aa__note">{{ 'Auto Apply is a Premium Pro feature.' | t }} <a routerLink="/premium">{{ 'Upgrade Now' | t }} →</a></p>
+    } @else if (on()) {
+      <div class="aa__body">
+        <label class="aa__label">
+          {{ 'Criteria Auto Apply' | t }}
+          <textarea rows="3" maxlength="300" [disabled]="!editing()" [value]="criteria()" (input)="criteria.set($any($event.target).value)" [placeholder]="'Example: Product Designer, Figma, Hybrid, Jakarta' | t"></textarea>
+        </label>
+        <small class="aa__hint">{{ 'A job must match everything you write, and at least half of its skills must be on your profile.' | t }}</small>
+
+        <div class="aa__modes" role="radiogroup">
+          <button type="button" role="radio" [attr.aria-checked]="mode() === 'ASK'" (click)="setMode('ASK')">{{ 'Ask me before sending' | t }}</button>
+          <button type="button" role="radio" [attr.aria-checked]="mode() === 'AUTO'" (click)="setMode('AUTO')">{{ 'Send automatically' | t }}</button>
+        </div>
+
+        @if (s.needsSkills) {
+          <p class="aa__banner aa__banner--warn">{{ 'Add skills to your profile first, otherwise nothing can match.' | t }} <a [routerLink]="'/@' + user()?.username">{{ 'Open profile' | t }}</a></p>
+        }
+        @if (!editing()) {
+          @if (s.usedToday >= s.dailyLimit) {
+            <p class="aa__banner aa__banner--done"><ng-icon name="matCheckCircleOutline" size="15px" />{{ 'Auto Apply reached its limit for now.' | t }}</p>
+          } @else {
+            <p class="aa__banner"><ng-icon name="matScheduleOutline" size="15px" />{{ (s.mode === 'AUTO' ? 'Auto Apply is on and sends up to {n} matching jobs a day.' : 'Matching jobs wait below until you say yes.') | t: { n: s.dailyLimit } }}</p>
+          }
+          <p class="aa__count">{{ 'Sent: {today}/{daily} today' | t: { today: s.usedToday, daily: s.dailyLimit } }}</p>
+        }
+
+        <button type="button" class="aa__save" [disabled]="busy()" (click)="editing() ? save() : editing.set(true)">
+          {{ (busy() ? 'Working…' : editing() ? 'Save Criteria Auto Apply' : 'Edit Criteria') | t }}
+        </button>
+
+        @if (!editing() && s.mode === 'ASK') {
+          @for (job of s.suggestions; track job.id) {
+            <div class="aa__job">
+              <a appDetail="job" [detailId]="job.id">
+                <strong>{{ job.title }}</strong>
+                <small>{{ job.companyName }}@if (job.city) { · {{ job.city }} }@if (job.matchScore != null) { · {{ job.matchScore }}% }</small>
+              </a>
+              <button type="button" [disabled]="used() || sending() !== null" (click)="approve(job.id)">{{ (sending() === job.id ? 'Working…' : 'Apply') | t }}</button>
+            </div>
+          } @empty {
+            <p class="aa__count">{{ 'No job matches your criteria right now.' | t }}</p>
+          }
+        }
+      </div>
+    }
+  }
+</div>

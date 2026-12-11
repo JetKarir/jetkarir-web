@@ -1,0 +1,40 @@
+<div class="jp">
+  <section class="jp__feed">
+    <header class="hc__head">
+      <button type="button" class="hc__back" [attr.aria-label]="'Kembali' | t" (click)="location.back()"><ng-icon name="matArrowBackOutline" size="18px" /></button>
+      <div>
+        <h1>Help Center</h1>
+        <p>{{ 'Kontak & FAQ JetKarir' | t }}</p>
+      </div>
+    </header>
+
+    <h2 class="hc__title">{{ 'Hubungi Kami' | t }}</h2>
+    <a class="hc__contact" [href]="'mailto:' + supportEmail">
+      <span class="hc__icon"><ng-icon name="matMailOutline" size="18px" /></span>
+      <span><strong>{{ supportEmail }}</strong><small>{{ 'Tim dukungan biasanya membalas dalam satu hari kerja.' | t }}</small></span>
+      <em>Email</em>
+    </a>
+
+    <h2 class="hc__title">FAQ</h2>
+    @if (faqs(); as list) {
+      <div class="hc__faqs">
+        @for (faq of list; track faq.question; let i = $index) {
+          <div class="hc__faq" [class.is-open]="open() === i">
+            <button type="button" [attr.aria-expanded]="open() === i" (click)="toggle(i)">
+              <span>{{ faq.question | t }}</span>
+              <ng-icon [name]="open() === i ? 'matKeyboardArrowUpOutline' : 'matKeyboardArrowDownOutline'" size="18px" />
+            </button>
+            @if (open() === i) {
+              <p>{{ faq.answer | t }}</p>
+            }
+          </div>
+        }
+      </div>
+      <p class="hc__links"><a routerLink="/auth/terms">{{ 'Syarat & Ketentuan' | t }}</a> · <a routerLink="/auth/privacy">{{ 'Kebijakan Privasi' | t }}</a></p>
+    } @else if (failed()) {
+      <p class="jp__state">{{ 'Pertanyaan gagal dimuat, coba lagi nanti.' | t }}</p>
+    } @else {
+      <p-skeleton height="14rem" borderRadius="12px" />
+    }
+  </section>
+</div>

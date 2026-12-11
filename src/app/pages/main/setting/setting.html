@@ -61,8 +61,6 @@
           <p class="st__empty">{{ 'No settings found.' | t }}</p>
         }
       </nav>
-
-      <button type="button" class="st__reset" (click)="resetAll()">{{ 'Restore default preferences' | t }}</button>
     </div>
   </aside>
 </div>
@@ -201,9 +199,7 @@
       }
       @case ('login-activity') {
         @if (listLoading()) {
-          @for (_ of [1, 2, 3]; track $index) {
-            <p-skeleton height="3.5rem" styleClass="mb-2" />
-          }
+          <app-skeleton type="rows" />
         }
         <ul class="st-sessions">
           @for (d of sessions(); track d.id) {

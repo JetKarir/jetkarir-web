@@ -4,16 +4,7 @@
   <section class="edit-page__feed">
     <div class="edit-page__panel">
       @if (loading()) {
-        <div aria-busy="true" aria-label="Loading profile">
-          <p-skeleton height="9rem" borderRadius="0" />
-          <div style="padding: 1.5rem; display: grid; gap: 1rem">
-            <p-skeleton shape="circle" size="6rem" />
-            <p-skeleton height="2.5rem" />
-            <p-skeleton height="2.5rem" />
-            <p-skeleton height="2.5rem" />
-            <p-skeleton height="6rem" />
-          </div>
-        </div>
+        <app-skeleton type="profile" [count]="2" />
       } @else if (!profile()) {
         <p class="edit-page__state">{{ 'Profil gagal dimuat, coba lagi nanti.' | t }}</p>
       } @else {
@@ -59,6 +50,9 @@
             <a class="edit-page__round edit-page__round--outline" [routerLink]="'/@' + p.username" [attr.aria-label]="'Kembali ke profil' | t">
               <ng-icon name="matArrowBackOutline" size="18px" />
             </a>
+            <button type="button" class="edit-page__round edit-page__round--outline" [attr.aria-label]="'Upload CV' | t" [title]="'Upload CV' | t" (click)="cvUploadOpen.set(true)">
+              <ng-icon name="matUploadFileOutline" size="18px" />
+            </button>
             <button type="button" class="edit-page__save" [disabled]="saving()" (click)="save()" [class.is-loading]="saving()">
               {{ saving() ? ('Menyimpan…' | t) : ('Save Profile' | t) }}
             </button>
@@ -94,7 +88,7 @@
         <div class="pf-row">
           <div class="pf-field">
             <label class="pf-label pf-label--caps" for="ep-dob">{{ 'Date of Birth' | t }}</label>
-            <app-date-select inputId="ep-dob" formControlName="dateOfBirth" />
+            <input id="ep-dob" class="pf-input" type="date" formControlName="dateOfBirth" min="1940-01-01" [max]="today" />
           </div>
           <div class="pf-field">
             <label class="pf-label pf-label--caps" for="ep-country">{{ 'Country' | t }}</label>
@@ -137,3 +131,12 @@
     (closed)="addSectionOpen.set(false)"
   />
 }
+
+@if (aboutOpen()) {
+  <app-about-dialog [summary]="profile()!.summary" [aiProfile]="profile()!" (saved)="aboutSaved()" (closed)="aboutOpen.set(false)" />
+}
+
+@if (cvUploadOpen()) {
+  <app-cv-upload-dialog (applied)="cvApplied()" (closed)="cvUploadOpen.set(false)" />
+}
+

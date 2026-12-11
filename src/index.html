@@ -7,7 +7,7 @@
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <meta name="description" content="Find your dream job with JetKarir's AI-powered platform. AI Resume Builder, Auto Apply, and personalized feedback. 50K+ jobs, 200K+ users worldwide." />
+    <meta name="description" content="Find your dream job with JetKarir's AI-powered platform. AI Resume Builder, Auto Apply, and personalized feedback." />
     <meta property="og:site_name" content="JetKarir" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="https://jetkarir.com/images/foto_landing_hero.jpg" />
@@ -38,6 +38,15 @@
     </script>
   </head>
   <body>
-    <app-root></app-root>
+    <app-root>
+      <!-- shown until the app has started -->
+      <style>
+        .boot { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; background: #f5f7fb; }
+        .boot img { width: 168px; height: auto; animation: boot 1.4s ease-in-out infinite; }
+        @keyframes boot { 50% { opacity: 0.45; } }
+        @media (prefers-reduced-motion: reduce) { .boot img { animation: none; } }
+      </style>
+      <div class="boot"><img src="images/logo_text_jetkarir.png" alt="JetKarir" width="168" height="48" /></div>
+    </app-root>
   </body>
 </html>

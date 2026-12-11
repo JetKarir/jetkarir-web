@@ -1,70 +1,177 @@
 <p-toast position="top-center" />
 
-<div class="jp">
-  <section class="jp__feed">
-    <div class="jp__head">
-      <h1>{{ 'My applications' | t }}</h1>
-      <span class="jp__count">{{ '{n} sent' | t: { n: applications().length } }}</span>
-    </div>
-
-    @if (loading()) {
-      <div class="jp__list" aria-busy="true">
-        @for (_ of [1, 2, 3]; track $index) {
-          <div class="jp__skeleton">
-            <p-skeleton shape="circle" size="3rem" />
-            <div>
-              <p-skeleton height="1rem" width="60%" />
-              <p-skeleton height="0.8rem" width="40%" />
-            </div>
-          </div>
-        }
-      </div>
-    } @else if (failed()) {
-      <p class="jp__state">{{ 'Could not load your applications, try again later.' | t }}</p>
+<div class="jobs" [class.is-picked]="!!picked()">
+  <section class="jobs__center" [class.is-find]="tab() === 'find'">
+    @if (tab() === 'find') {
+      <app-deck kind="jobs" (acted)="refresh()" />
     } @else {
-      <div class="jp__list">
-        @for (app of applications(); track app.id) {
-          <div class="app-wrap">
-          <a class="app" [routerLink]="['/jobs', app.jobId]">
-            <div class="app__logo">
-              @if (app.companyLogoUrl) {
-                <img [src]="app.companyLogoUrl" [alt]="app.companyName" />
-              } @else {
-                <span>{{ (app.companyName ?? '?').charAt(0) }}</span>
-              }
-            </div>
-            <div class="app__text">
-              <strong>{{ app.jobTitle }}</strong>
-              <span>{{ app.companyName }}@if (app.city) { · {{ app.city }} }</span>
-              <span class="app__date">{{ 'Applied on' | t }} {{ app.appliedAt | date: 'dd MMM yyyy' }}</span>
-            </div>
-            <span class="app__status" [attr.data-tone]="tone(app.status)">{{ label(app.status) | t }}</span>
-          </a>
-          @if (app.status !== 'WITHDRAWN') {
-            <button type="button" class="app__withdraw" (click)="message(app.id)">{{ 'Message' | t }}</button>
-          }
-          @if (canWithdraw(app.status)) {
-            <button type="button" class="app__withdraw" (click)="withdrawing.set(app)">{{ 'Withdraw' | t }}</button>
-          }
+      <div class="trk">
+        <header class="trk__head">
+          <a class="trk__back" routerLink="/jobs" [attr.aria-label]="'Back' | t"><ng-icon name="matArrowBackOutline" size="18px" /></a>
+          <h1>{{ tabLabel() | t }}</h1>
+          <span class="trk__total" [attr.data-tab]="tab()">{{ '{n} applications' | t: { n: visible().length } }}</span>
+        </header>
+
+        @if (tab() === 'applied') {
+          <app-auto-apply (sent)="refresh()" />
+        }
+
+        @if (loading()) {
+          <app-skeleton type="rows" [count]="4" />
+        } @else if (failed()) {
+          <p class="trk__state">{{ 'Could not load your applications, try again later.' | t }}</p>
+        } @else {
+          <div class="trk__list">
+            @for (app of visible(); track app.id) {
+              <button type="button" class="trk__row" (click)="show(app)">
+                <span class="trk__logo" [style.background]="tint(app.companyName).background" [style.color]="tint(app.companyName).color">
+                  @if (app.companyLogoUrl) {
+                    <img [src]="app.companyLogoUrl" alt="" />
+                  } @else {
+                    {{ (app.companyName || '?').charAt(0) }}
+                  }
+                </span>
+                <span class="trk__info">
+                  <strong>{{ app.jobTitle }}</strong>
+                  <small>{{ app.companyName }} · {{ app.city || ('Remote' | t) }}</small>
+                  <span class="trk__badge" [attr.data-tab]="tabOf(app.status)"><i></i>{{ badge(app) | t }}</span>
+                </span>
+                <time>{{ day(app.appliedAt) }}</time>
+              </button>
+            } @empty {
+              <div class="trk__empty">
+                <span><ng-icon name="matWorkOutline" size="21px" /></span>
+                <p>{{ (tab() === 'applied' ? 'Turn on Auto Apply to start applying.' : 'No applications with this status yet.') | t }}</p>
+              </div>
+            }
           </div>
-        } @empty {
-          <p class="jp__state">
-            {{ 'You have not applied to any job yet.' | t }}<br />
-            <a routerLink="/jobs">{{ 'Browse jobs' | t }}</a>
-          </p>
         }
       </div>
     }
   </section>
-  <app-main-widget />
+
+  <aside class="rail">
+    <nav class="rail__box">
+      <h2>{{ 'Jobs' | t }}</h2>
+      <p>{{ 'Find jobs and keep track of your applications.' | t }}</p>
+      @for (item of tabs; track item.key) {
+        <a class="rail__item" routerLink="/jobs" [queryParams]="{ tab: item.key }" [class.is-on]="tab() === item.key">
+          <ng-icon [name]="item.icon" size="18px" />
+          {{ item.label | t }}
+          <span>{{ count(item.key) }}</span>
+        </a>
+      }
+    </nav>
+  </aside>
 </div>
+
+@if (shown(); as app) {
+  @let kind = tabOf(app.status);
+  <app-modal [icon]="kind === 'progress' ? 'matPsychologyOutline' : kind === 'offer' ? 'matDescriptionOutline' : 'matWorkOutline'" [subtitle]="app.jobTitle + ' · ' + app.companyName" [title]="(kind === 'progress' ? 'Recruitment Flow' : kind === 'offer' ? 'Offering Letter' : app.status === 'WITHDRAWN' ? 'Withdrawn' : kind === 'rejected' ? 'Application Rejected' : 'Application') | t" width="480px" (closed)="shown.set(null)">
+    @if (kind === 'progress') {
+      @for (step of steps(app); track step.name) {
+        <div class="trk__step" [attr.data-state]="step.state">
+          <span><ng-icon [name]="step.state === 'done' ? 'matCheckOutline' : step.state === 'now' ? 'matScheduleOutline' : 'matLockOutline'" size="15px" /></span>
+          <div>
+            <strong>{{ step.name | t }}</strong>
+            <small>{{ (step.state === 'done' ? 'Successfully completed' : step.state === 'now' ? 'Current recruitment stage' : 'Not started yet') | t }}</small>
+          </div>
+        </div>
+      }
+    } @else if (kind === 'offer') {
+      <div class="trk__letter">
+        <strong>{{ 'Employment Offer' | t }} · {{ app.companyName }}</strong>
+        @if (app.offerLetter) {
+          <p>{{ 'Download the letter, sign it, then upload the signed copy below.' | t }}</p>
+          <button type="button" class="trk__ghost" (click)="download(app, 'letter')"><ng-icon name="matDownloadOutline" size="15px" />{{ 'Download Offering Letter' | t }}</button>
+        } @else {
+          <p>{{ 'Congratulations! The company made you an offer. The offering letter has not been uploaded yet.' | t }}</p>
+        }
+      </div>
+      @if (app.offerLetter && !app.offerDecision && app.status === 'OFFERED') {
+        <label class="trk__drop">
+          <ng-icon name="matUploadFileOutline" size="22px" />
+          <span>{{ uploading() ? ('Uploading…' | t) : app.signedOffer || ('Upload signed offering letter (PDF)' | t) }}</span>
+          <input type="file" accept="application/pdf,.pdf" [disabled]="uploading()" (change)="uploadSigned(app, $event)" />
+        </label>
+      } @else if (app.signedOffer) {
+        <button type="button" class="trk__ghost" (click)="download(app, 'signed')"><ng-icon name="matDownloadOutline" size="15px" />{{ app.signedOffer }}</button>
+      }
+      @if (app.offerDecision === 'ACCEPTED') {
+        <p class="trk__done">{{ 'You accepted this offer.' | t }}</p>
+      }
+    } @else if (app.offerDecision === 'DECLINED') {
+      <p class="trk__note">{{ 'You declined this offer.' | t }}</p>
+    } @else if (app.status === 'WITHDRAWN') {
+      <p class="trk__note">{{ 'You withdrew this application.' | t }}</p>
+    } @else if (kind === 'rejected') {
+      @if (app.rejectionMessage) {
+        <p class="trk__letter">{{ app.rejectionMessage }}</p>
+      } @else {
+        <p class="trk__note">{{ 'The hiring team did not continue with this application.' | t }}</p>
+      }
+      @if (feedback()?.id === app.id) {
+        @let f = feedback()!;
+        @if (f.locked) {
+          <p class="trk__note">{{ '{plan} feature.' | t: { plan: 'Premium Pro' } }} {{ 'AI Rejected Feedback explains why and what to improve.' | t }} <a routerLink="/premium">{{ 'See plans' | t }}</a></p>
+        } @else {
+          @let why = explain(app, f);
+          <div class="trk__why">
+            <strong>{{ why.title }}</strong>
+            <p>{{ why.description }}</p>
+            @if (f.matched.length) {
+              <p>{{ 'Skills that match: {skills}' | t: { skills: f.matched.join(', ') } }}</p>
+            }
+            @if (f.missing.length) {
+              <p>{{ 'Not on your profile yet: {skills}' | t: { skills: f.missing.join(', ') } }}</p>
+            }
+          </div>
+          <div class="trk__why trk__why--next">
+            <strong>{{ 'AI advice for your next step' | t }}</strong>
+            <p>{{ why.suggestion }}</p>
+          </div>
+          <small class="trk__disclaimer">{{ 'This explanation is generated from the application status and your profile. The official decision stays with the hiring team.' | t }}</small>
+        }
+      }
+    } @else {
+      <p class="trk__note">{{ 'Your application has been sent. The hiring team has not reviewed it yet.' | t }}</p>
+    }
+    <div modal-footer>
+      <a class="trk__ghost" appDetail="job" [detailId]="app.jobId" (click)="shown.set(null)">{{ 'View job' | t }}</a>
+      @if (app.status === 'OFFERED' && !app.offerDecision) {
+        <button type="button" class="trk__ghost trk__ghost--danger" [disabled]="deciding()" (click)="declining.set(app)">{{ 'Reject Offer' | t }}</button>
+      } @else if (canWithdraw(app.status) && !app.offerDecision) {
+        <button type="button" class="trk__ghost" (click)="shown.set(null); withdrawing.set(app)">{{ 'Withdraw' | t }}</button>
+      }
+      @if (app.status !== 'WITHDRAWN') {
+        <button type="button" class="trk__ghost" (click)="message(app.id)">{{ 'Message' | t }}</button>
+      }
+      @if (app.status === 'OFFERED' && !app.offerDecision) {
+        <button type="button" class="trk__primary" [disabled]="deciding() || !app.signedOffer" (click)="decide(app, 'ACCEPTED')">{{ 'Save Offer' | t }}</button>
+      }
+    </div>
+  </app-modal>
+}
 
 @if (withdrawing(); as app) {
   <app-modal [title]="'Withdraw application?' | t" width="420px" (closed)="withdrawing.set(null)">
     <p>{{ 'Your application to {title} will be withdrawn. You can apply again later while the job is open.' | t: { title: app.jobTitle } }}</p>
     <div modal-footer>
-      <button type="button" class="app__withdraw" (click)="withdrawing.set(null)">{{ 'Cancel' | t }}</button>
-      <button type="button" class="app__withdraw app__withdraw--on" [class.is-loading]="busy()" [disabled]="busy()" (click)="withdraw()">{{ 'Withdraw' | t }}</button>
+      <button type="button" class="trk__ghost" (click)="withdrawing.set(null)">{{ 'Cancel' | t }}</button>
+      <button type="button" class="trk__primary" [class.is-loading]="busy()" [disabled]="busy()" (click)="withdraw()">{{ 'Withdraw' | t }}</button>
+    </div>
+  </app-modal>
+}
+
+
+
+
+@if (declining(); as app) {
+  <app-modal [title]="'Reject Offer' | t" width="400px" (closed)="declining.set(null)">
+    <p>{{ 'Declining the offer for {title} closes your application. This cannot be undone.' | t: { title: app.jobTitle } }}</p>
+    <div modal-footer>
+      <button type="button" class="trk__ghost" (click)="declining.set(null)">{{ 'Cancel' | t }}</button>
+      <button type="button" class="trk__primary" [disabled]="deciding()" (click)="decide(app, 'DECLINED')">{{ 'Reject Offer' | t }}</button>
     </div>
   </app-modal>
 }

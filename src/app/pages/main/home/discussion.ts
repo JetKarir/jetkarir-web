@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -18,7 +19,7 @@ import { FeedItem, isAd, owner } from './feed';
 /** The comments of the card being looked at. Under an ad they can only be read. */
 @Component({
   selector: 'app-discussion',
-  imports: [FormsModule, NgIcon, TPipe],
+  imports: [Skeleton, FormsModule, NgIcon, TPipe],
   providers: [provideIcons({ matCampaignOutline, matChatBubbleOutline, matCheckCircleOutline, matForwardOutline, matKeyboardDoubleArrowLeftOutline, matSendOutline })],
   templateUrl: './discussion.html',
   styleUrl: './discussion.scss',

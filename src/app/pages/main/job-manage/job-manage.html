@@ -1,10 +1,11 @@
+<p-toast position="top-center" />
+
 <div class="pm edit-page">
   <section class="edit-page__feed">
     <div class="edit-page__panel pm__card">
       @if (loading()) {
         <div class="pm__body">
-          <p-skeleton height="3rem" />
-          <p-skeleton height="12rem" />
+          <app-skeleton type="panel" />
         </div>
       } @else if (failed()) {
         <p class="pm__body">{{ 'Job not found.' | t }} <a routerLink="/jobs">{{ 'Browse jobs' | t }}</a></p>
@@ -21,8 +22,9 @@
             <span class="pm__state">{{ state() | t }}</span>
           </div>
           <div class="pm__tabs" role="tablist">
-            <button type="button" role="tab" [attr.aria-selected]="tab() === 'dashboard'" (click)="tab.set('dashboard')">{{ 'Dashboard' | t }}</button>
-            <button type="button" role="tab" [attr.aria-selected]="tab() === 'applied'" (click)="tab.set('applied')">{{ 'Applied' | t }}</button>
+            @for (item of tabs(); track item.key) {
+              <button type="button" role="tab" [attr.aria-selected]="tab() === item.key" (click)="select(item.key)">{{ item.label }}</button>
+            }
             <a [routerLink]="['/jobs', j.id]">{{ 'View job' | t }}</a>
             <a [routerLink]="['/jobs', j.id, 'edit']">{{ 'Edit' | t }}</a>
           </div>
@@ -39,6 +41,7 @@
             <article class="pm__box">
               <h2>{{ 'Application growth' | t }}</h2>
               <small>{{ 'Last 7 days' | t }}</small>
+              <span class="pm__live">{{ 'Live insight' | t }}</span>
               <div class="pm__chart">
                 @for (day of chart(); track day.date) {
                   <div class="pm__bar">
@@ -48,35 +51,193 @@
                 }
               </div>
             </article>
+
+            <app-insight [lines]="insights()" [locked]="!s.suite" />
           </div>
         } @else {
           <div class="pm__body">
-            <label class="pm__search">
-              <ng-icon name="matSearchOutline" size="17px" />
-              <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="'Search by name or headline' | t" [attr.aria-label]="'Search by name or headline' | t" />
-            </label>
-            @for (person of people(); track person.id) {
-              <a class="pm__person" [routerLink]="['/jobs', j.id, 'applicants']">
-                <span class="pm__avatar" [style.background]="tint(person.fullName).background" [style.color]="tint(person.fullName).color">
-                  @if (person.avatarUrl) {
-                    <img [src]="person.avatarUrl" alt="" />
-                  } @else {
-                    {{ initials(person.fullName) }}
+            @if (tab() === 'offered') {
+              @for (row of people(); track row.item.id) {
+                @let a = row.item;
+                <article class="jm-card">
+                  <ng-container *ngTemplateOutlet="who; context: { $implicit: a, chip: 'Offered', no: false }" />
+                  <div class="jm-card__files">
+                    @if (a.offerLetter) {
+                      <div class="jm-file">
+                        <ng-icon name="matDescriptionOutline" size="16px" />
+                        <span>{{ a.offerLetter }}</span>
+                        <button type="button" class="jm-btn jm-btn--ghost" (click)="download(a, 'letter')">{{ 'Download' | t }}</button>
+                        <label class="jm-btn jm-btn--ghost" [class.jm-btn--off]="busy()">{{ 'Replace' | t }}<input type="file" accept="application/pdf,.pdf" [disabled]="busy() !== null" (change)="uploadLetter(a, $event)" /></label>
+                      </div>
+                      <small>{{ 'Signed letter from the candidate' | t }}</small>
+                      @if (a.signedOffer) {
+                        <div class="jm-file">
+                          <ng-icon name="matDescriptionOutline" size="16px" />
+                          <span>{{ a.signedOffer }}</span>
+                          <button type="button" class="jm-btn" (click)="download(a, 'signed')"><ng-icon name="matDownloadOutline" size="14px" />{{ 'Download' | t }}</button>
+                        </div>
+                      } @else {
+                        <div class="jm-file"><span>{{ 'Waiting for the candidate' | t }}</span></div>
+                      }
+                    } @else {
+                      <label class="jm-btn jm-btn--ghost" [class.jm-btn--off]="busy()">
+                        <ng-icon name="matUploadOutline" size="16px" />{{ (busy() === a.id ? 'Uploading…' : 'Upload offering letter (PDF)') | t }}
+                        <input type="file" accept="application/pdf,.pdf" [disabled]="busy() !== null" (change)="uploadLetter(a, $event)" />
+                      </label>
+                    }
+                  </div>
+                </article>
+              } @empty {
+                <div class="jm-empty"><ng-icon name="matRedeemOutline" size="28px" />{{ 'No candidate is at Offered yet.' | t }}</div>
+              }
+            } @else if (tab() === 'accepted') {
+              @for (row of people(); track row.item.id) {
+                @let a = row.item;
+                <article class="jm-card jm-card--accepted">
+                  <ng-container *ngTemplateOutlet="who; context: { $implicit: a, chip: 'Accepted', no: false }" />
+                  @if (a.signedOffer) {
+                    <div class="jm-card__files">
+                      <div class="jm-file">
+                        <ng-icon name="matDescriptionOutline" size="16px" />
+                        <span>{{ a.signedOffer }}</span>
+                        <button type="button" class="jm-btn" (click)="download(a, 'signed')"><ng-icon name="matDownloadOutline" size="14px" />{{ 'Download' | t }}</button>
+                      </div>
+                    </div>
                   }
-                </span>
-                <span>
-                  <strong>{{ person.fullName }}</strong>
-                  <small>{{ person.headline || (person.username ? '@' + person.username : '') }}</small>
-                  <small>{{ person.status }}@if (person.matchScore != null) { · {{ person.matchScore }}% {{ 'match' | t }} }</small>
-                </span>
-              </a>
-            } @empty {
-              <p class="pm__note">{{ (applicants().length ? 'No match.' : 'Nobody has applied yet.') | t }}</p>
+                </article>
+              } @empty {
+                <div class="jm-empty"><ng-icon name="matHowToRegOutline" size="28px" />{{ 'Nobody has signed an offering letter yet.' | t }}</div>
+              }
+            } @else if (tab() === 'rejected') {
+              @for (row of people(); track row.item.id) {
+                <article class="jm-card jm-card--rejected">
+                  <ng-container *ngTemplateOutlet="who; context: { $implicit: row.item, chip: 'Not selected', no: true }" />
+                </article>
+              } @empty {
+                <div class="jm-empty"><ng-icon name="matPersonCancelOutline" size="28px" />{{ 'Nobody has been turned down.' | t }}</div>
+              }
+            } @else {
+              <!-- a new box for each tab, so a sentence typed for one is not left over on another -->
+              @for (name of [tab()]; track name) {
+                <app-ai-filter [locked]="s.suite ? '' : 'Enterprise Pro'" [search]="search" placeholder="Example: age 25–30 with programming experience" (filtered)="filtered.set($event)" />
+              }
+              @for (row of people(); track row.item.id; let rank = $index) {
+                @let a = row.item;
+                <article class="jm-card">
+                  <div class="jm-card__top">
+                    <span class="pm__avatar" [style.background]="tint(a.fullName).background" [style.color]="tint(a.fullName).color">
+                      @if (a.avatarUrl) {
+                        <img [src]="a.avatarUrl" alt="" />
+                      } @else {
+                        {{ initials(a.fullName) }}
+                      }
+                    </span>
+                    <div class="jm-card__who">
+                      <span>
+                        @if (a.username) {
+                          <a [routerLink]="['/@' + a.username]"><strong>{{ a.fullName }}</strong></a>
+                        } @else {
+                          <strong>{{ a.fullName }}</strong>
+                        }
+                        <span class="jm-card__rank">#{{ rank + 1 }}</span>
+                        @if (a.priority) {
+                          <span class="jm-card__rank jm-card__priority" [title]="'Premium Pro candidate' | t">{{ 'Priority' | t }}</span>
+                        }
+                      </span>
+                      <small>{{ about(a) }}</small>
+                      @if (a.skills) {
+                        <em>{{ a.skills }}</em>
+                      }
+                      @if (row.marks.length) {
+                        <span class="pm__marks">
+                          @for (mark of row.marks; track $index) {
+                            <em [class.pm__mark--met]="mark.met">{{ mark.met ? '✓' : '✗' }} {{ mark.key | t: mark.params }}</em>
+                          }
+                        </span>
+                      }
+                    </div>
+                  </div>
+                  <div class="jm-card__side">
+                    @if (a.matchScore != null) {
+                      <button type="button" class="jm-card__match" (click)="explain.set({ jobId: j.id, applicationId: a.id, name: a.fullName, score: a.matchScore })">{{ a.matchScore }}% Match</button>
+                    }
+                    <button type="button" class="jm-btn jm-btn--ghost jm-message" (click)="message(a.id)">{{ 'Message' | t }}</button>
+                    <button type="button" class="jm-btn jm-action" (click)="acting.set(a)">{{ 'Action' | t }}</button>
+                  </div>
+                </article>
+              } @empty {
+                <div class="jm-empty"><ng-icon name="matPersonSearchOutline" size="28px" />{{ 'No candidate is at this stage yet.' | t }}</div>
+              }
             }
           </div>
         }
       }
     </div>
   </section>
+
+  <ng-template #who let-a let-chip="chip" let-no="no">
+    <div class="jm-card__top">
+      <span class="pm__avatar" [style.background]="tint(a.fullName).background" [style.color]="tint(a.fullName).color">
+        @if (a.avatarUrl) {
+          <img [src]="a.avatarUrl" alt="" />
+        } @else {
+          {{ initials(a.fullName) }}
+        }
+      </span>
+      <div class="jm-card__who">
+        <strong>{{ a.fullName }}</strong>
+        <small>{{ about(a) }}</small>
+        @if (a.skills) {
+          <em>{{ a.skills }}</em>
+        }
+      </div>
+      <div class="jm-card__side">
+        <button type="button" class="jm-btn jm-btn--ghost jm-message" (click)="message(a.id)">{{ 'Message' | t }}</button>
+        <span class="jm-card__chip" [class.jm-card__chip--no]="no">{{ chip | t }}</span>
+      </div>
+    </div>
+  </ng-template>
   <app-main-widget />
+  @if (explain(); as target) {
+    <app-match-dialog [target]="target" (closed)="explain.set(null)" />
+  }
+  @if (acting(); as a) {
+    <app-modal [title]="a.fullName" [subtitle]="about(a)" width="420px" (closed)="acting.set(null)">
+      <div class="jm-dialog">
+        @if (a.matchScore != null) {
+          <span><span class="jm-card__chip">{{ a.matchScore }}% Match</span></span>
+        }
+        @if (a.coverLetter) {
+          <p>{{ a.coverLetter }}</p>
+        }
+        <div class="jm-dialog__buttons">
+          @if (next(a); as step) {
+            <button type="button" class="jm-btn jm-next" [disabled]="busy()" (click)="advance(a)">→ {{ step }}</button>
+          } @else {
+            <label class="jm-btn jm-next" [class.jm-btn--off]="busy()">
+              {{ (busy() === a.id ? 'Uploading…' : 'Offer') | t }}
+              <input type="file" accept="application/pdf,.pdf" [disabled]="busy() !== null" (change)="offer(a, $event)" />
+            </label>
+          }
+          <button type="button" class="jm-btn jm-btn--danger jm-reject" [disabled]="busy()" (click)="askReject(a)">{{ 'Reject' | t }}</button>
+        </div>
+        @if (!next(a)) {
+          <small>{{ 'Choose the offering letter (PDF) to send the offer.' | t }}</small>
+        }
+      </div>
+    </app-modal>
+  }
+  @if (rejecting(); as a) {
+    <app-modal [title]="'Not selected' | t" width="480px" (closed)="rejecting.set(null)">
+      <label class="jm-dialog">
+        <span>{{ 'Message to {name}' | t: { name: a.fullName } }}</span>
+        <textarea rows="7" maxlength="1000" [value]="draft()" (input)="draft.set($any($event.target).value)"></textarea>
+        <small>{{ 'They see this message in Jobs. You can edit it before sending.' | t }}</small>
+      </label>
+      <div modal-footer>
+        <button type="button" class="jm-btn jm-btn--ghost" (click)="rejecting.set(null)">{{ 'Cancel' | t }}</button>
+        <button type="button" class="jm-btn jm-send" (click)="reject()">{{ 'Send' | t }}</button>
+      </div>
+    </app-modal>
+  }
 </div>

@@ -1,28 +1,12 @@
-<footer class="lp-footer">
-  <div class="lp-container">
-    <div class="lp-footer__brand">
-      <img
-        src="images/logo_text_jetkarir_white.png"
-        alt="JetKarir"
-        height="24"
-        class="lp-footer__logo"
-      />
-      <p class="lp-footer__desc">
-        Empowering global careers through velocity and trust. The future of work is automated,
-        intelligent, and human-centric.
-      </p>
-      <div class="lp-footer__links">
-        <a routerLink="/about" class="lp-footer__link">About Us</a>
-        <span class="lp-footer__sep" aria-hidden="true">•</span>
-        <a routerLink="/auth/privacy" class="lp-footer__link">Privacy Policy</a>
-        <span class="lp-footer__sep" aria-hidden="true">•</span>
-        <a routerLink="/auth/terms" class="lp-footer__link">Terms of Service</a>
-        <span class="lp-footer__sep" aria-hidden="true">•</span>
-        <a routerLink="/auth/help" class="lp-footer__link">Help Center</a>
-      </div>
-    </div>
-    <div class="lp-footer__bottom">
-      <p>&copy; 2026 JetKarir AI. Empowering global careers through velocity and trust.</p>
-    </div>
-  </div>
+<footer class="ft">
+  <img src="images/logo_text_jetkarir.png" alt="JetKarir" height="22" />
+  <p>{{ 'Membuka potensi. Menghubungkan masa depan.' | t }}</p>
+  <nav>
+    <a routerLink="/about">{{ 'Tentang kami' | t }}</a>
+    <a routerLink="/auth/privacy">{{ 'Kebijakan Privasi' | t }}</a>
+    <a routerLink="/auth/terms">{{ 'Syarat & Ketentuan' | t }}</a>
+    <a routerLink="/auth/help">Help Center</a>
+  </nav>
+  <app-language-switcher />
+  <span>© 2026 JetKarir</span>
 </footer>

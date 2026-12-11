@@ -1,0 +1,186 @@
+<div class="xp__bar">
+  <button type="button" class="xp__back" [attr.aria-label]="'Back' | t" (click)="back.emit()"><ng-icon name="matArrowBackOutline" size="18px" /></button>
+  <span>{{ (kind() === 'person' ? 'User Profile' : 'Company Profile') | t }}</span>
+</div>
+
+<article class="xp">
+  @if (loading()) {
+    <div class="xp__pad"><app-skeleton type="profile" [count]="1" /></div>
+  } @else if (failed()) {
+    <p class="xp__pad">{{ 'Something went wrong' | t }} <button type="button" class="xp__link" (click)="load()">{{ 'Try again' | t }}</button></p>
+  } @else if (person(); as p) {
+    <div class="xp__cover">
+      @if (p.coverUrl) {
+        <img [src]="p.coverUrl" alt="" />
+      }
+    </div>
+    <div class="xp__top">
+      <span class="xp__face" [style.background]="tint(p.fullName).background" [style.color]="tint(p.fullName).color">
+        @if (p.avatarUrl) {
+          <img [src]="p.avatarUrl" alt="" />
+        } @else {
+          {{ initials(p.fullName) }}
+        }
+      </span>
+      @if (!p.isOwner) {
+        <div class="xp__actions">
+          <button type="button" class="xp__btn" [disabled]="busy()" (click)="message(p)">{{ 'Message' | t }}</button>
+          <button type="button" class="xp__btn xp__btn--main xp__follow" [class.xp__btn--on]="p.isFollowing" [disabled]="busy()" (click)="followPerson(p)">
+            {{ (p.isFollowing ? 'Mengikuti' : p.followsMe ? 'Follow back' : 'Ikuti') | t }}
+          </button>
+        </div>
+      }
+    </div>
+
+    <div class="xp__head">
+      <h1><a [routerLink]="['/@' + p.username]">{{ p.fullName }}</a></h1>
+      <p>&#64;{{ p.username }}</p>
+      @if (p.headline) {
+        <p>{{ p.headline }}</p>
+      }
+      <div class="xp__stats">
+        <span><strong>{{ p.followersCount }}</strong>{{ 'Followers' | t }}</span>
+        <span><strong>{{ p.followingCount }}</strong>{{ 'Following' | t }}</span>
+        <span><strong>{{ postCount() }}</strong>{{ 'Posting' | t }}</span>
+      </div>
+    </div>
+    <div class="xp__tab">{{ 'About' | t }}</div>
+
+    <div class="xp__body">
+      <section>
+        <h2>{{ 'About' | t }}</h2>
+        <p class="xp__text">{{ p.summary || ('Nothing written yet.' | t) }}</p>
+      </section>
+      @if (p.experiences.length) {
+        <section>
+          <h2>{{ 'Experience' | t }}</h2>
+          @for (e of p.experiences; track $index) {
+            <div class="xp__item">
+              <span class="xp__icon"><ng-icon name="matApartmentOutline" size="16px" /></span>
+              <div>
+                <strong>{{ e.position }}</strong>
+                <span>{{ e.companyName }}{{ e.location ? ' · ' + e.location : '' }}</span>
+                <small>{{ period(e.startDate, e.endDate, e.isCurrent) }}</small>
+                @if (e.description) {
+                  <p>{{ e.description }}</p>
+                }
+              </div>
+            </div>
+          }
+        </section>
+      }
+      @if (p.educations.length) {
+        <section>
+          <h2>{{ 'Education' | t }}</h2>
+          @for (e of p.educations; track $index) {
+            <div class="xp__item">
+              <span class="xp__icon"><ng-icon name="matSchoolOutline" size="16px" /></span>
+              <div>
+                <strong>{{ e.degree || e.institution }}</strong>
+                <span>{{ e.institution }}{{ e.fieldOfStudy ? ' · ' + e.fieldOfStudy : '' }}</span>
+                <small>{{ period(e.startDate, e.endDate, e.isCurrent) }}</small>
+              </div>
+            </div>
+          }
+        </section>
+      }
+      @if (p.skills.length) {
+        <section>
+          <h2>{{ 'Skills' | t }}</h2>
+          <div class="xp__chips">
+            @for (s of p.skills; track $index) {
+              <span>{{ s.name || s.customName }}</span>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  } @else if (company(); as c) {
+    <div class="xp__cover">
+      @if (c.coverUrl) {
+        <img [src]="c.coverUrl" alt="" />
+      }
+    </div>
+    <div class="xp__top">
+      <span class="xp__face">
+        @if (c.avatarUrl) {
+          <img [src]="c.avatarUrl" alt="" />
+        } @else {
+          <ng-icon name="matApartmentOutline" size="28px" />
+        }
+      </span>
+      <div class="xp__actions">
+        <button type="button" class="xp__btn xp__join" [class.xp__btn--on]="c.myStatus" [disabled]="busy() || !!c.myStatus" (click)="join(c)">
+          {{ (c.myStatus === 'ACTIVE' ? 'Joined' : c.myStatus === 'PENDING' ? 'Requested' : c.joinPolicy === 'APPROVAL' ? 'Request to join' : 'Join') | t }}
+        </button>
+        <button type="button" class="xp__btn xp__btn--main xp__follow" [class.xp__btn--on]="c.isFollowing" [disabled]="busy()" (click)="followCompany(c)">
+          {{ (c.isFollowing ? 'Mengikuti' : 'Ikuti') | t }}
+        </button>
+      </div>
+    </div>
+
+    <div class="xp__head">
+      <h1><a [routerLink]="['/teams', c.username]">{{ c.name }}</a></h1>
+      <p>&#64;{{ c.username }}</p>
+      @if (location()) {
+        <p><ng-icon name="matLocationOnOutline" size="14px" /> {{ location() }}</p>
+      }
+      <div class="xp__stats">
+        <span><strong>{{ c.followerCount }}</strong>{{ 'Followers' | t }}</span>
+        <span><strong>{{ c.hiringCount }}</strong>{{ 'Hiring' | t }}</span>
+        <span><strong>{{ c.memberCount }}</strong>{{ 'Employees' | t }}</span>
+      </div>
+    </div>
+    <div class="xp__tab">{{ 'About' | t }}</div>
+
+    <div class="xp__body">
+      <section>
+        <h2>{{ 'About' | t }}</h2>
+        <p class="xp__text">{{ c.about || ('Nothing written yet.' | t) }}</p>
+      </section>
+      @if (c.foundedYear || c.companySize || location()) {
+        <section>
+          <h2>{{ 'Company Info' | t }}</h2>
+          @if (c.foundedYear) {
+            <div class="xp__item">
+              <span class="xp__icon"><ng-icon name="matCorporateFareOutline" size="16px" /></span>
+              <div><small>{{ 'Founded' | t }}</small><strong>{{ c.foundedYear }}</strong></div>
+            </div>
+          }
+          @if (c.companySize) {
+            <div class="xp__item">
+              <span class="xp__icon"><ng-icon name="matGroupsOutline" size="16px" /></span>
+              <div><small>{{ 'Company size' | t }}</small><strong>{{ '{n} employees' | t: { n: c.companySize } }}</strong></div>
+            </div>
+          }
+          @if (location()) {
+            <div class="xp__item">
+              <span class="xp__icon"><ng-icon name="matLocationOnOutline" size="16px" /></span>
+              <div><small>{{ 'Location' | t }}</small><strong>{{ location() }}</strong></div>
+            </div>
+          }
+        </section>
+      }
+      @if (c.culture.length) {
+        <section>
+          <h2>{{ 'Culture & Values' | t }}</h2>
+          <div class="xp__chips xp__chips--culture">
+            @for (value of c.culture; track value) {
+              <span>{{ value }}</span>
+            }
+          </div>
+        </section>
+      }
+      @if (c.tags.length) {
+        <section>
+          <h2>{{ 'Tags' | t }}</h2>
+          <div class="xp__chips">
+            @for (tag of c.tags; track tag) {
+              <span>{{ tag }}</span>
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+</article>

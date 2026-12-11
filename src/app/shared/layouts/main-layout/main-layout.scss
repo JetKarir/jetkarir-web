@@ -21,9 +21,9 @@
       padding-bottom: 0;
     }
 
-    &--no-topbar {
+    &--chat {
       @media (max-width: 1023px) {
-        padding-top: 2rem;
+        padding-top: calc(var(--jk-nav-height) + 0.75rem);
         display: flex;
         flex-direction: column;
         // the chat scrolls inside itself, so the input stays above the bottom nav

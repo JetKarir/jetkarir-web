@@ -58,6 +58,9 @@
                       </button>
                     }
                   </div>
+                  @if (field.ai && aiNotes()[row.key]; as note) {
+                    <p class="pf-error" role="alert">{{ note }}</p>
+                  }
                   @switch (field.type) {
                     @case ('textarea') {
                       <textarea
@@ -68,6 +71,9 @@
                         [value]="row.data[field.key] ?? ''"
                         (input)="set(row, field.key, $any($event.target).value)"
                       ></textarea>
+                      @if (field.ai && undo[row.key]?.mine) {
+                        <button type="button" class="pf-link" (click)="restore(row)">{{ 'Kembalikan teks saya' | t }}</button>
+                      }
                       @if (field.hint) {
                         <p class="pf-hint">{{ field.hint | t }}</p>
                       }

@@ -3,17 +3,7 @@
   <section class="profile-page__feed">
     <div class="profile__panel">
       @if (loading()) {
-        <div aria-busy="true" aria-label="Loading profile">
-          <p-skeleton height="9rem" borderRadius="0" />
-          <div style="padding: 0 1.5rem 1.5rem">
-            <p-skeleton shape="circle" size="7rem" styleClass="sk-avatar" />
-            <p-skeleton height="1.6rem" width="40%" styleClass="mt-3" />
-            <p-skeleton height="1rem" width="60%" styleClass="mt-2" />
-            <p-skeleton height="1rem" width="30%" styleClass="mt-2" />
-            <p-skeleton height="6rem" styleClass="mt-4" />
-            <p-skeleton height="6rem" styleClass="mt-3" />
-          </div>
-        </div>
+        <app-skeleton type="profile" [count]="2" />
       } @else if (!profile()) {
         <div class="profile__state">
           <ng-icon name="matPersonOutline" class="profile__empty-icon" />
@@ -28,6 +18,23 @@
             <img class="profile__cover-img" [src]="p.coverUrl" alt="" />
           }
           <div class="profile__cover-overlay"></div>
+          @if (isOwner()) {
+            <button type="button" class="profile__cv-btn" [attr.aria-label]="'Preview dan download CV ATS' | t" [title]="'Preview dan download CV ATS' | t" (click)="dialog.set('resume')">
+              <ng-icon name="matDownloadOutline" size="18px" />
+            </button>
+          }
+          <button type="button" class="profile__cv-btn profile__more-btn" aria-haspopup="menu" [attr.aria-expanded]="menuOpen()" [attr.aria-label]="'Profile menu' | t" [title]="'Profile menu' | t" (click)="menuOpen.set(!menuOpen()); copied.set(false)">
+            <ng-icon name="matMoreVertOutline" size="18px" />
+          </button>
+          @if (menuOpen()) {
+            <button type="button" class="profile__menu-shade" tabindex="-1" aria-hidden="true" (click)="menuOpen.set(false)"></button>
+            <div class="profile__menu" role="menu" (keydown.escape)="menuOpen.set(false)">
+              <button type="button" role="menuitem" (click)="copyLink(p.username)">{{ (copied() ? 'Link copied' : 'Copy profile link') | t }}</button>
+              @if (isOwner()) {
+                <a role="menuitem" routerLink="/edit-profile">{{ 'Edit profile' | t }}</a>
+              }
+            </div>
+          }
         </div>
 
         <!-- White body -->
@@ -315,6 +322,9 @@
           @case ('add-section') {
             <app-add-section-dialog [sections]="allSections()" (saved)="reload()" (closed)="dialog.set(null)" />
           }
+          @case ('resume') {
+            <app-resume-dialog [profile]="p" (closed)="dialog.set(null)" />
+          }
           @case ('contacts') {
             <app-modal title="Contact Info" width="440px" (closed)="dialog.set(null)">
               <ul class="profile__contacts">
@@ -332,7 +342,6 @@
               <app-section-list-dialog
                 [config]="config"
                 [items]="listItems()"
-                [aiProfile]="aiProfile()"
                 (saved)="reload()"
                 (closed)="dialog.set(null)"
               />

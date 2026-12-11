@@ -6,7 +6,7 @@ import { ApiResponse } from '../../../models/interface/api-response.interface';
 import {
   JobListItem,
   JobComment, JobDetail,
-  JobStats,
+  AiSearch, CandidateFilter, MatchExplanation, JobStats, TeamDashboard,
   Region,
   JobSearchParams,
   JobCreateRequest,
@@ -16,9 +16,15 @@ import {
   SavedJob,
 } from '../../../models/interface/job.interface';
 import { Ad, AdInput } from '../../../models/interface/post.interface';
-import { Application, ApplyRequest } from '../../../models/interface/application.interface';
+import { ApplicationFeedback, Application, ApplyRequest, AutoApply } from '../../../models/interface/application.interface';
 
 const BASE = `${environment.API_URL}api/v1`;
+
+function fileBody(file: File) {
+  const body = new FormData();
+  body.set('file', file, file.name);
+  return body;
+}
 
 @Injectable({ providedIn: 'root' })
 export class JobService {
@@ -91,6 +97,28 @@ export class JobService {
     return this.http.get<ApiResponse<Region[]>>(`${BASE}/regions`, { params: q ? { q } : {} });
   }
 
+  /** All of a team's hiring; admins and recruiters only. */
+  teamDashboard(username: string) {
+    return this.http.get<ApiResponse<TeamDashboard>>(`${BASE}/teams/${username}/dashboard`);
+  }
+
+  explainMatch(jobId: string, applicationId: string) {
+    return this.http.get<ApiResponse<MatchExplanation>>(`${BASE}/jobs/${jobId}/applications/${applicationId}/match`);
+  }
+
+  filterTeamPeople(username: string, scope: 'applicants' | 'members', q: string) {
+    return this.http.get<ApiResponse<CandidateFilter>>(`${BASE}/teams/${username}/candidate-filter`, { params: { scope, q } });
+  }
+
+  filterApplicants(jobId: string, q: string) {
+    return this.http.get<ApiResponse<CandidateFilter>>(`${BASE}/jobs/${jobId}/candidate-filter`, { params: { q } });
+  }
+
+  /** Premium Pro: jobs found by a sentence. */
+  aiSearch(q: string) {
+    return this.http.get<ApiResponse<AiSearch>>(`${BASE}/job-search/ai`, { params: { q } });
+  }
+
   jobStats(jobId: string) {
     return this.http.get<ApiResponse<JobStats>>(`${BASE}/jobs/${jobId}/stats`);
   }
@@ -149,7 +177,7 @@ export class JobService {
       .pipe(catchError((err) => throwError(() => err)));
   }
 
-  /** type: employment-types | work-modes | career-levels | categories */
+  /** type: employment-types | work-modes | career-levels | categories | company-sizes */
   getMasterData(type: string) {
     return this.http
       .get<ApiResponse<MasterItem[]>>(`${BASE}/master/${type}`)
@@ -185,10 +213,47 @@ export class JobService {
       .pipe(catchError((err) => throwError(() => err)));
   }
 
-  setApplicantStatus(jobId: string, applicationId: string, status: ApplicantStatus) {
+  setApplicantStatus(jobId: string, applicationId: string, status: ApplicantStatus, message?: string) {
     return this.http
-      .patch<ApiResponse<Applicant>>(`${BASE}/jobs/${jobId}/applications/${applicationId}`, { status })
+      .patch<ApiResponse<Applicant>>(`${BASE}/jobs/${jobId}/applications/${applicationId}`, { status, message })
       .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  /** Moves an applicant on from the step they are at, to the offer after the last one. */
+  applicationFeedback(applicationId: string) {
+    return this.http.get<ApiResponse<ApplicationFeedback>>(`${BASE}/me/applications/${applicationId}/feedback`);
+  }
+
+  advanceApplicant(jobId: string, applicationId: string, from: string) {
+    return this.http.post<ApiResponse<Applicant>>(`${BASE}/jobs/${jobId}/applications/${applicationId}/advance`, { from });
+  }
+
+  uploadOfferLetter(jobId: string, applicationId: string, file: File) {
+    return this.http.put<ApiResponse<Applicant>>(`${BASE}/jobs/${jobId}/applications/${applicationId}/offer-letter`, fileBody(file));
+  }
+
+  uploadSignedOffer(applicationId: string, file: File) {
+    return this.http.put<ApiResponse<unknown>>(`${BASE}/me/applications/${applicationId}/signed-offer`, fileBody(file));
+  }
+
+  decideOffer(applicationId: string, decision: 'ACCEPTED' | 'DECLINED') {
+    return this.http.post<ApiResponse<unknown>>(`${BASE}/me/applications/${applicationId}/offer-decision`, { decision });
+  }
+
+  offerFile(applicationId: string, kind: 'letter' | 'signed') {
+    return this.http.get(`${BASE}/applications/${applicationId}/offer/${kind}`, { responseType: 'blob' });
+  }
+
+  autoApply() {
+    return this.http.get<ApiResponse<AutoApply>>(`${BASE}/me/auto-apply`);
+  }
+
+  saveAutoApply(settings: Pick<AutoApply, 'enabled' | 'mode' | 'criteria'>) {
+    return this.http.put<ApiResponse<AutoApply>>(`${BASE}/me/auto-apply`, settings);
+  }
+
+  approveAutoApply(jobId: string) {
+    return this.http.post<ApiResponse<AutoApply>>(`${BASE}/me/auto-apply/jobs/${jobId}`, {});
   }
 
   withdrawApplication(applicationId: string) {

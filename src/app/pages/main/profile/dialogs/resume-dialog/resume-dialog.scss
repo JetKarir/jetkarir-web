@@ -1,0 +1,153 @@
+.cv__desk {
+  margin: -1.1rem -1.25rem;
+  padding: 1rem;
+  background: #edf0f6;
+
+  @media (min-width: 640px) {
+    padding: 1.75rem;
+  }
+}
+
+.cv__paper {
+  max-width: 595px;
+  min-height: 842px;
+  margin: 0 auto;
+  padding: 2.25rem 2.5rem;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(2, 21, 65, 0.12);
+  color: #202633;
+  overflow-wrap: anywhere;
+
+  header {
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #172033;
+    text-align: center;
+  }
+
+  h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #101828;
+  }
+
+  section {
+    margin-top: 1.25rem;
+  }
+
+  h3 {
+    margin: 0 0 0.5rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid #172033;
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #172033;
+  }
+
+  h4 {
+    margin: 0;
+    font-size: 0.6875rem;
+    font-weight: 700;
+  }
+}
+
+.cv__headline {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #344054;
+}
+
+.cv__contact {
+  margin: 0.5rem 0 0;
+  font-size: 0.625rem;
+  color: #475467;
+}
+
+.cv__entry + .cv__entry {
+  margin-top: 1rem;
+}
+
+.cv__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+
+  strong {
+    flex-shrink: 0;
+    font-size: 0.5625rem;
+  }
+}
+
+.cv__sub {
+  margin: 0;
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
+.cv__text {
+  margin: 0.25rem 0 0;
+  font-size: 0.5938rem;
+  line-height: 1.55;
+  white-space: pre-line;
+  color: #344054;
+}
+
+.cv__empty {
+  margin: 3rem 0;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #697086;
+}
+
+.cv__footer {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 1rem;
+
+  p {
+    display: none;
+    margin: 0;
+    font-size: 0.75rem;
+    color: #697086;
+
+    @media (min-width: 640px) {
+      display: block;
+    }
+  }
+
+  .cv__error {
+    display: block;
+    color: #b42318;
+  }
+}
+
+.cv__download {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  margin-left: auto;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 12px;
+  background: #021541;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: #0d2b67;
+  }
+
+  &:disabled {
+    cursor: progress;
+    opacity: 0.7;
+  }
+}

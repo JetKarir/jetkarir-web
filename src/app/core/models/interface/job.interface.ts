@@ -85,6 +85,8 @@ export interface JobStats {
   applied: number;
   shortlisted: number;
   days: { date: string; views: number; applications: number }[];
+  /** Whether the Enterprise Pro features are open here. */
+  suite: boolean;
 }
 
 export interface JobDetail extends JobListItem {
@@ -110,6 +112,8 @@ export interface JobDetail extends JobListItem {
   skills?: { skillName: string; requirementLevel: string }[];
   postedByUser?: { displayName: string; headline?: string };
   canManage?: boolean;
+  /** Only for managers: match score that moves an applicant to the first step by itself. */
+  autoAdvanceScore?: number;
   employmentTypeId?: number;
   workModeId?: number;
   careerLevelId?: number;
@@ -173,6 +177,8 @@ export interface JobCreateRequest {
   maximumExperienceYears?: number;
   hiringEnds?: string;
   recruitmentFlow?: string[];
+  /** Enterprise Pro; 0 is off. */
+  autoAdvanceScore?: number;
   banner?: string;
   music?: string;
   commentsOff?: boolean;
@@ -192,4 +198,54 @@ export interface Applicant {
   matchScore?: number;
   coverLetter?: string;
   appliedAt: string;
+  offerLetter?: string;
+  signedOffer?: string;
+  offerDecision?: 'ACCEPTED' | 'DECLINED';
+  /** A Premium Pro candidate: listed first among equal scores. */
+  priority?: boolean;
+  /** Step of the recruitment flow; empty while at Applied. */
+  stage?: string;
+  age?: number;
+  years?: number;
+  skills?: string;
+}
+
+/** GET /teams/{username}/dashboard */
+export interface TeamDashboard {
+  activeHiring: number;
+  applied: number;
+  members: number;
+  days: JobStats['days'];
+  applicants: (Applicant & { jobId: string; jobTitle: string })[];
+  /** Whether the Enterprise Pro features are open here. */
+  suite: boolean;
+}
+
+/** GET /jobs/{id}/applications/{applicationId}/match */
+export interface MatchExplanation {
+  /** As stored when they applied. */
+  score?: number;
+  /** The same sum with their skills as they are now. */
+  current?: number;
+  matched: string[];
+  missing: string[];
+}
+
+export interface FilterCriterion {
+  kind: 'age' | 'experience' | 'salary' | 'word';
+  min?: number;
+  max?: number;
+  word?: string;
+}
+
+/** Who meets what a filter sentence asks for; nobody is left out. */
+export interface CandidateFilter {
+  criteria: FilterCriterion[];
+  people: { userId: string; met: boolean[]; age?: number; years?: number }[];
+}
+
+/** GET /job-search/ai: the jobs meeting some of what a sentence asks, best first. */
+export interface AiSearch {
+  criteria: FilterCriterion[];
+  jobs: { job: JobListItem; met: boolean[] }[];
 }

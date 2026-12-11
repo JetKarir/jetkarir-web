@@ -53,9 +53,20 @@
             <button type="button" class="chat__icon-btn" [title]="'Coming soon' | t" disabled>
               <ng-icon name="matCallOutline" size="20px" />
             </button>
-            <button type="button" class="chat__icon-btn" (click)="searchOpen.set(!searchOpen())" [title]="'Search in this chat…' | t" [attr.aria-label]="'Search in this chat…' | t">
-              <ng-icon name="matSearchOutline" size="20px" />
-            </button>
+            <div class="chat__more">
+              <button type="button" class="chat__icon-btn" (click)="moreOpen.set(!moreOpen())" [title]="'Menu percakapan' | t" [attr.aria-label]="'Menu percakapan' | t" [attr.aria-expanded]="moreOpen()">
+                <ng-icon name="matMoreVertOutline" size="20px" />
+              </button>
+              @if (moreOpen()) {
+                <div class="chat__more-backdrop" (click)="moreOpen.set(false)"></div>
+                <div class="chat__more-menu" role="menu">
+                  <button type="button" role="menuitem" (click)="moreOpen.set(false); searchOpen.set(!searchOpen())">
+                    <ng-icon name="matSearchOutline" size="18px" />
+                    {{ 'Search in this chat…' | t }}
+                  </button>
+                </div>
+              }
+            </div>
           </div>
         </div>
 
@@ -122,23 +133,33 @@
                   @if (p.replyTo; as quote) {
                     <span class="chat__quote"><strong>{{ quoteName(quote) }}</strong><span>{{ quote.content }}</span></span>
                   }@if (p.upload; as up) {
-                  <span class="chat__upload">
-                    <ng-icon name="matDescriptionOutline" size="20px" />
-                    <span>{{ up.voiceSeconds ? ('Voice message' | t) : up.file.name }}</span>
-                    @if (!p.failed) {
-                      <progress max="100" [value]="p.progress"></progress>
+                    @if (up.preview) {
+                      <span class="chat__upload-image">
+                        <img [src]="up.preview" [alt]="up.file.name" (load)="onMediaLoaded()" />
+                        @if (!p.failed) {
+                          <span class="chat__spinner"></span>
+                        }
+                      </span>
+                    } @else {
+                      @if (up.voiceSeconds) {
+                        <span class="chat__upload">
+                          <ng-icon name="matMicOutline" size="22px" />
+                          <span>{{ 'Voice message' | t }}</span>
+                          @if (!p.failed) {
+                            <span class="chat__spinner"></span>
+                          }
+                        </span>
+                      } @else {
+                        <app-file-card class="chat__pending-file" [name]="up.file.name" [bytes]="up.file.size" [busy]="!p.failed" />
+                      }
                     }
-                  </span>
-                }@if (p.content) {<span>{{ p.content }}</span>}</div>
+                  }@if (p.content) {<span>{{ p.content }}</span>}</div>
                 <span class="chat__msg-time">
                   @if (p.failed) {
                     <button type="button" class="chat__retry" (click)="retry(p)">{{ 'Failed. Tap to retry' | t }}</button>
                     · <button type="button" class="chat__retry" (click)="discard(p)">{{ 'Remove' | t }}</button>
                   } @else {
                     {{ 'Sending…' | t }}
-                    @if (p.upload) {
-                      {{ p.progress }}%
-                    }
                   }
                 </span>
               </div>
@@ -172,10 +193,10 @@
             <div class="chat__draft">
               @if (d.preview) {
                 <img [src]="d.preview" [alt]="d.file.name" />
+                <span class="chat__draft-info"><strong>{{ d.file.name }}</strong><small>{{ fileSize(d.file.size) }}</small></span>
               } @else {
-                <ng-icon name="matDescriptionOutline" size="28px" />
+                <app-file-card class="chat__draft-file" [name]="d.file.name" [bytes]="d.file.size" />
               }
-              <span class="chat__draft-info"><strong>{{ d.file.name }}</strong><small>{{ fileSize(d.file.size) }}</small></span>
               <button type="button" class="chat__icon-btn" (click)="setDraft(null)" [attr.aria-label]="'Remove file' | t" [title]="'Remove file' | t">
                 <ng-icon name="matCloseOutline" size="16px" />
               </button>

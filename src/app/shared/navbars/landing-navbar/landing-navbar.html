@@ -4,22 +4,14 @@
       <img src="images/logo_text_jetkarir.png" alt="JetKarir" height="22" />
     </a>
     <nav class="lp-nav__links" aria-label="Main navigation">
-      <a
-        routerLink="/"
-        routerLinkActive="lp-nav__link--active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        class="lp-nav__link"
-        >Home</a
-      >
-      <a routerLink="/main/jobs" class="lp-nav__link">Jobs</a>
-      <a routerLink="/main/people" class="lp-nav__link">People</a>
-      <a routerLink="/main/companies" class="lp-nav__link">Companies</a>
-      <a routerLink="/about" routerLinkActive="lp-nav__link--active" class="lp-nav__link">About</a>
+      @for (link of links; track link.anchor) {
+        <a [href]="'/#' + link.anchor" class="lp-nav__link">{{ link.label | t }}</a>
+      }
     </nav>
     <div class="lp-nav__actions">
-      <a routerLink="/register" class="lp-nav__text-link lp-nav__btn--desktop-only">Register</a>
-      <a routerLink="/login" class="lp-nav__btn lp-nav__btn--primary">Login</a>
-      <button class="lp-nav__hamburger" (click)="openSidebar()" aria-label="Open menu">
+      <a routerLink="/login" class="lp-nav__text-link lp-nav__btn--desktop-only">{{ 'Masuk' | t }}</a>
+      <a routerLink="/register" class="lp-nav__btn lp-nav__btn--primary">{{ 'Mulai Gratis' | t }}</a>
+      <button class="lp-nav__hamburger" (click)="openSidebar()" [attr.aria-label]="'Buka menu' | t">
         <ng-icon name="matMenuOutline" size="24px" />
       </button>
     </div>
@@ -30,24 +22,16 @@
   <div class="lp-sidebar-overlay" (click)="closeSidebar()"></div>
   <aside class="lp-sidebar">
     <div class="lp-sidebar__header">
-      <button class="lp-sidebar__close" (click)="closeSidebar()" aria-label="Close menu">
+      <button class="lp-sidebar__close" (click)="closeSidebar()" [attr.aria-label]="'Tutup menu' | t">
         <ng-icon name="matCloseOutline" size="26px" />
       </button>
     </div>
     <nav class="lp-sidebar__links">
-      <a
-        routerLink="/"
-        routerLinkActive="lp-sidebar__link--active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        class="lp-sidebar__link"
-        (click)="closeSidebar()"
-        >Home</a
-      >
-      <a routerLink="/main/jobs" class="lp-sidebar__link" (click)="closeSidebar()">Jobs</a>
-      <a routerLink="/main/people" class="lp-sidebar__link" (click)="closeSidebar()">People</a>
-      <a routerLink="/main/companies" class="lp-sidebar__link" (click)="closeSidebar()">Companies</a>
-      <a routerLink="/about" routerLinkActive="lp-sidebar__link--active" class="lp-sidebar__link" (click)="closeSidebar()">About</a>
+      @for (link of links; track link.anchor) {
+        <a [href]="'/#' + link.anchor" class="lp-sidebar__link" (click)="closeSidebar()">{{ link.label | t }}</a>
+      }
+      <a routerLink="/login" class="lp-sidebar__link" (click)="closeSidebar()">{{ 'Masuk' | t }}</a>
     </nav>
-    <a routerLink="/register" class="lp-nav__btn lp-nav__btn--primary lp-sidebar__register" (click)="closeSidebar()">Register</a>
+    <a routerLink="/register" class="lp-nav__btn lp-nav__btn--primary lp-sidebar__register" (click)="closeSidebar()">{{ 'Mulai Gratis' | t }}</a>
   </aside>
 }

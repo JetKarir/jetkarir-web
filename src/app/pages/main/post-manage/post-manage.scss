@@ -254,6 +254,59 @@
     }
   }
 
+  &__marks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.25rem;
+
+    em {
+      padding: 0.125rem 0.5rem;
+      border-radius: 999px;
+      background: #f2f4f8;
+      color: #697086;
+      font-size: 0.625rem;
+      font-style: normal;
+    }
+
+    em.pm__mark--met {
+      background: #e3f6ea;
+      color: #14683a;
+      font-weight: 600;
+    }
+  }
+
+  &__row {
+    position: relative;
+
+    .pm__person {
+      width: 100%;
+    }
+
+    &--scored .pm__person {
+      padding-right: 6.5rem;
+    }
+  }
+
+  &__match {
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    transform: translateY(-50%);
+    padding: 0.375rem 0.75rem;
+    border: 0;
+    border-radius: 999px;
+    background: #fff1c7;
+    color: #6c5000;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+      background: #fdc003;
+    }
+  }
+
   &__avatar {
     display: grid;
     flex-shrink: 0;
@@ -279,4 +332,38 @@
     font-size: 0.8125rem;
     color: #697086;
   }
+}
+
+.pm__priority {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: #fff3c4;
+  color: #6b5200;
+  font-size: 0.625rem;
+  font-style: normal;
+}
+
+.pm__live {
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  background: #e5eeff;
+  color: #345bba;
+  font-size: 0.6rem;
+}
+
+/* "Live insight" sits in the corner of its chart */
+.pm__box {
+  position: relative;
+}
+
+.pm__live {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+.pm__state--info {
+  background: #e5eeff;
+  color: #345bba;
 }

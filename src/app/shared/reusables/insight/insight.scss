@@ -1,0 +1,37 @@
+.insight {
+  padding: 1rem;
+  border-radius: 12px;
+  background: #021541;
+  color: #fff;
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 8px;
+    background: #fdc003;
+    color: #5f4700;
+  }
+
+  h2 {
+    margin: 0.75rem 0 0;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: inherit;
+  }
+
+  a {
+    color: #fdc003;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0.25rem 0 0;
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.75);
+  }
+}

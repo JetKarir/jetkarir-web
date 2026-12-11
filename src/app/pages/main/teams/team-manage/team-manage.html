@@ -1,0 +1,127 @@
+<div class="pm edit-page">
+  <section class="edit-page__feed">
+    <div class="edit-page__panel pm__card">
+      <header class="pm__head" [style.padding-bottom.rem]="error() ? 1 : 0">
+        <div class="pm__title">
+          <a class="pm__back" [routerLink]="['/teams', username()]" [attr.aria-label]="'Back' | t"><ng-icon name="matArrowBackOutline" size="18px" /></a>
+          <div>
+            <small>{{ 'Team Manage Data' | t }}</small>
+            <h1>{{ team()?.name ?? '@' + username() }}</h1>
+          </div>
+          @if (data(); as d) {
+            <span class="pm__state pm__state--info">{{ '{n} applicants' | t: { n: d.applied } }}</span>
+          }
+        </div>
+        @if (!error()) {
+          <div class="pm__tabs" role="tablist">
+            @for (item of tabs; track item.key) {
+              <button type="button" role="tab" [attr.aria-selected]="tab() === item.key" (click)="select(item.key)">{{ item.label | t }}</button>
+            }
+          </div>
+        }
+      </header>
+
+      @if (loading()) {
+        <div class="pm__body">
+          <app-skeleton type="panel" />
+        </div>
+      } @else if (error()) {
+        <p class="pm__body">{{ error() }}</p>
+      } @else if (data()) {
+        @let d = data()!;
+        <div class="pm__body">
+          @if (tab() === 'dashboard') {
+            <div class="pm__numbers">
+              <article><small>{{ 'Active Hiring' | t }}</small><strong>{{ d.activeHiring }}</strong></article>
+              <article><small>{{ 'Applied' | t }}</small><strong>{{ d.applied }}</strong></article>
+              <article><small>{{ 'Members' | t }}</small><strong>{{ d.members }}</strong></article>
+            </div>
+
+            <article class="pm__box">
+              <h2>{{ 'All hiring application growth' | t }}</h2>
+              <small>{{ 'Last 7 days' | t }}</small>
+              <span class="pm__live">{{ 'Live insight' | t }}</span>
+              <div class="pm__chart">
+                @for (day of chart(); track day.date) {
+                  <div class="pm__bar">
+                    <span [style.height.%]="day.height" role="img" [title]="'Views {views}, applications {applications}' | t: { views: day.views, applications: day.applications }" [attr.aria-label]="day.label + ': ' + ('Views {views}, applications {applications}' | t: { views: day.views, applications: day.applications })"></span>
+                    <small>{{ day.label }}</small>
+                  </div>
+                }
+              </div>
+            </article>
+
+            <app-insight [lines]="insights()" [locked]="!d.suite" />
+          } @else {
+            @if (tab() === 'applied') {
+              <app-ai-filter [locked]="d.suite ? '' : 'Enterprise Pro'" [search]="searchApplicants" placeholder="Example: age 25–30 with programming experience" (filtered)="filtered.set($event)" />
+              @for (row of applicants(); track row.item.id) {
+                @let person = row.item;
+                <div class="pm__row" [class.pm__row--scored]="person.matchScore != null">
+                  <a class="pm__person" [routerLink]="['/jobs', person.jobId, 'manage']" [queryParams]="{ applicant: person.id }">
+                    <span class="pm__avatar" [style.background]="tint(person.fullName).background" [style.color]="tint(person.fullName).color">
+                      @if (person.avatarUrl) {
+                        <img [src]="person.avatarUrl" alt="" />
+                      } @else {
+                        {{ initials(person.fullName) }}
+                      }
+                    </span>
+                    <span>
+                      <strong>{{ person.fullName }}@if (person.priority) { <em class="pm__priority" [title]="'Premium Pro candidate' | t">{{ 'Priority' | t }}</em>}</strong>
+                      <small>{{ person.headline || (person.username ? '@' + person.username : '') }}</small>
+                      <small>{{ 'Applied: {job}' | t: { job: person.jobTitle } }}</small>
+                      @if (row.marks.length) {
+                    <span class="pm__marks">
+                    @for (mark of row.marks; track $index) {
+                      <em [class.pm__mark--met]="mark.met">{{ mark.met ? '✓' : '✗' }} {{ mark.key | t: mark.params }}</em>
+                    }
+                    </span>
+                    }
+</span>
+                  </a>
+                  @if (person.matchScore != null) {
+                    <button type="button" class="pm__match" (click)="explain.set({ jobId: person.jobId, applicationId: person.id, name: person.fullName, score: person.matchScore })">{{ person.matchScore }}% Match</button>
+                  }
+                </div>
+              } @empty {
+                <p class="pm__note">{{ 'Nobody has applied yet.' | t }}</p>
+              }
+            } @else {
+              <app-ai-filter [locked]="d.suite ? '' : 'Enterprise Pro'" [search]="searchMembers" placeholder="Example: recruiter with interview experience" (filtered)="filtered.set($event)" />
+              @for (row of people(); track row.item.userId) {
+                @let member = row.item;
+                <a class="pm__person" [routerLink]="member.username ? ['/@' + member.username] : null">
+                  <span class="pm__avatar" [style.background]="tint(member.fullName).background" [style.color]="tint(member.fullName).color">
+                    @if (member.avatarUrl) {
+                      <img [src]="member.avatarUrl" alt="" />
+                    } @else {
+                      {{ initials(member.fullName) }}
+                    }
+                  </span>
+                  <span>
+                    <strong>{{ member.fullName }}</strong>
+                    <small>{{ member.username ? '@' + member.username : '' }}</small>
+                    <small>{{ member.role }}</small>
+                    @if (row.marks.length) {
+                    <span class="pm__marks">
+                    @for (mark of row.marks; track $index) {
+                      <em [class.pm__mark--met]="mark.met">{{ mark.met ? '✓' : '✗' }} {{ mark.key | t: mark.params }}</em>
+                    }
+                    </span>
+                    }
+</span>
+                </a>
+              } @empty {
+                <p class="pm__note">{{ 'No match.' | t }}</p>
+              }
+            }
+          }
+        </div>
+      }
+    </div>
+  </section>
+  <app-main-widget />
+  @if (explain(); as target) {
+    <app-match-dialog [target]="target" (closed)="explain.set(null)" />
+  }
+</div>

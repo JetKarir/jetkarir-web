@@ -1,0 +1,56 @@
+<div class="match__backdrop" (mousedown)="onBackdrop($event)">
+  <article class="match" role="dialog" aria-modal="true" [attr.aria-label]="'AI Match explanation' | t">
+    <div class="match__top">
+      <span class="match__icon"><ng-icon name="jkAutoAwesome" size="20px" /></span>
+      <button type="button" class="match__close" [attr.aria-label]="'Tutup' | t" (click)="closed.emit()"><ng-icon name="matCloseOutline" size="18px" /></button>
+    </div>
+    <small class="match__label">{{ 'AI Match explanation' | t }}</small>
+    <h2>{{ target().name }}</h2>
+    <span class="match__score">{{ target().score }}% Match</span>
+
+    @if (locked()) {
+      <p class="match__detail">{{ '{plan} feature.' | t: { plan: 'Enterprise Pro' } }} <a routerLink="/premium">{{ 'See plans' | t }}</a></p>
+    } @else if (failed()) {
+      <p class="match__detail">{{ 'Could not load the explanation.' | t }}</p>
+    } @else if (data()) {
+      @let d = data()!;
+      @let total = d.matched.length + d.missing.length;
+      <p class="match__detail">
+        @if (total) {
+          {{ '{name} lists {hit} of the {total} skills this job asks for. The score is 40, plus up to 60 for the skills that match.' | t: { name: target().name, hit: d.matched.length, total: total } }}
+        } @else {
+          {{ 'This job lists no skills, so anyone with skills on their profile scores 60%.' | t }}
+        }
+      </p>
+      @if (d.current !== target().score) {
+        <p class="match__detail">
+          @if (d.current != null) {
+            {{ 'Their skills have changed since they applied; today the score would be {n}%.' | t: { n: d.current } }}
+          } @else {
+            {{ 'They no longer list any skills on their profile.' | t }}
+          }
+        </p>
+      }
+      @if (d.matched.length) {
+        <h3>{{ 'Skills that match' | t }}</h3>
+        <ul class="match__skills">
+          @for (skill of d.matched; track $index) {
+            <li class="match__hit">{{ skill }}</li>
+          }
+        </ul>
+      }
+      @if (d.missing.length) {
+        <h3>{{ 'Not on their profile' | t }}</h3>
+        <ul class="match__skills">
+          @for (skill of d.missing; track $index) {
+            <li>{{ skill }}</li>
+          }
+        </ul>
+      }
+    } @else {
+      <p-skeleton height="3rem" styleClass="match__loading" />
+    }
+
+    <p class="match__note">{{ 'This score only compares skills to help with a first ranking. It is not an automatic hiring decision.' | t }}</p>
+  </article>
+</div>

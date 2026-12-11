@@ -119,4 +119,5 @@ export interface PostStats {
   days: { date: string; views: number; likes: number; comments: number }[];
   people: { userId: string; username: string; name: string; avatarUrl?: string; headline: string; likedAt: string }[];
   ad?: Ad;
+  suite: boolean;
 }

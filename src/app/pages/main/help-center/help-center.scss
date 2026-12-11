@@ -1,0 +1,145 @@
+@use '../jobs/page';
+
+.hc__head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #021541;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.7rem;
+    color: #697086;
+  }
+}
+
+.hc__back {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: #021541;
+  cursor: pointer;
+
+  &:hover {
+    background: #eff4ff;
+  }
+}
+
+.hc__title {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #021541;
+}
+
+.hc__contact {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+  padding: 0.75rem;
+  border: 1px solid #d8dde8;
+  border-radius: 12px;
+  background: #f8f9ff;
+  text-decoration: none;
+
+  > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  strong {
+    display: block;
+    font-size: 0.75rem;
+    color: #021541;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    display: block;
+    font-size: 0.65rem;
+    color: #697086;
+  }
+
+  em {
+    flex-shrink: 0;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid #d8dde8;
+    border-radius: 999px;
+    background: #fff;
+    color: #596171;
+    font-size: 0.65rem;
+    font-style: normal;
+    font-weight: 600;
+  }
+}
+
+.hc__icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 8px;
+  background: #e5eeff;
+  color: #345bba;
+}
+
+.hc__faqs {
+  overflow: hidden;
+  border: 1px solid #d8dde8;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.hc__faq {
+  &:not(:last-child) {
+    border-bottom: 1px solid #eceef3;
+  }
+
+  &.is-open {
+    background: #f8faff;
+  }
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 0;
+    background: none;
+    color: #021541;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  p {
+    margin: 0;
+    padding: 0 1rem 0.75rem;
+    font-size: 0.7rem;
+    line-height: 1.25rem;
+    color: #596171;
+  }
+}
+
+.hc__links {
+  margin-top: 0.75rem;
+  font-size: 0.7rem;
+  color: #697086;
+}

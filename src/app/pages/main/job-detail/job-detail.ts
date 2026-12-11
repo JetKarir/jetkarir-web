@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -6,7 +7,6 @@ import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { map, switchMap, tap, catchError, of } from 'rxjs';
 import { MessageService } from 'primeng/api';
-import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matArrowBackOutline, matBookmarkOutline, matLocationOnOutline } from '@ng-icons/material-symbols/outline';
@@ -24,7 +24,7 @@ import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
 /** A job's page: the full description, save it, and apply. */
 @Component({
   selector: 'app-job-detail',
-  imports: [TPipe, RouterLink, DatePipe, ToastModule, SkeletonModule, NgIcon, MainWidget, Modal, FormsModule],
+  imports: [Skeleton, TPipe, RouterLink, DatePipe, ToastModule, NgIcon, MainWidget, Modal, FormsModule],
   providers: [MessageService, provideIcons({ matArrowBackOutline, matBookmarkOutline, matBookmarkFillOutline, matLocationOnOutline })],
   templateUrl: './job-detail.html',
   styleUrl: './job-detail.scss',

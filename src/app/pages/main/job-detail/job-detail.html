@@ -5,11 +5,8 @@
     <a routerLink="/jobs" class="jd__back"><ng-icon name="matArrowBackOutline" size="16px" />{{ 'Back to jobs' | t }}</a>
 
     @if (loading()) {
-      <div aria-busy="true" class="jd__card">
-        <p-skeleton shape="circle" size="3.5rem" />
-        <p-skeleton height="1.5rem" width="65%" />
-        <p-skeleton height="1rem" width="40%" />
-        <p-skeleton height="7rem" />
+      <div class="jd__card">
+        <app-skeleton type="detail" />
       </div>
     } @else if (!job()) {
       <p class="jp__state">
@@ -104,7 +101,7 @@
               </span>
             }
             <div class="jd__manage-actions">
-              <a class="jd__save" [routerLink]="['/jobs', j.id, 'applicants']">{{ 'Applicants' | t }}</a>
+              <a class="jd__save" [routerLink]="['/jobs', j.id, 'manage']" [queryParams]="{ tab: 'applied' }">{{ 'Applicants' | t }}</a>
               <a class="jd__save" [routerLink]="['/jobs', j.id, 'edit']">{{ 'Edit' | t }}</a>
               @if (j.ad?.status === 'PENDING') {
                 @if (j.ad?.redirectUrl) {

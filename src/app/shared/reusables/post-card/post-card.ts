@@ -13,11 +13,12 @@ import { PostService } from '../../../core/services/main/post/post.service';
 import { initials, tint } from '../main-contacts/main-contacts';
 import { formatBody } from './format';
 import { sharePost } from './share';
+import { OpenDetail } from '../detail-dialog/open-detail';
 
 /** One feed post. It saves its own likes and saves; the parent hears about removals. */
 @Component({
   selector: 'app-post-card',
-  imports: [NgTemplateOutlet, NgIcon, RouterLink, TPipe],
+  imports: [OpenDetail, NgTemplateOutlet, NgIcon, RouterLink, TPipe],
   providers: [provideIcons({ matAttachFileOutline, matBarChartOutline, matBlockOutline, matFlagOutline, matVerifiedOutline, matMusicNoteOutline, matBookmarkOutline, matChatBubbleOutline, matDeleteOutline, matEditOutline, matFavoriteOutline, matMoreVertOutline, matShareOutline, matBookmarkFillOutline, matFavoriteFillOutline })],
   templateUrl: './post-card.html',
   styleUrl: './post-card.scss',

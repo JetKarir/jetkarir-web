@@ -1,3 +1,5 @@
+import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
+import { ProfileService } from '../../../core/services/main/profile/profile.service';
 import { Location } from '@angular/common';
 import { Component, DestroyRef, ElementRef, ViewChild, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -45,7 +47,7 @@ export function localDateTime(date: Date): string {
 /** Create a post, or edit one of mine (/posts/new, /posts/:id/edit). */
 @Component({
   selector: 'app-post-editor',
-  imports: [FormsModule, NgIcon, TPipe, SkeletonModule, ToastModule, MainWidget, AdBox, AdPayment, Select],
+  imports: [Skeleton, FormsModule, NgIcon, TPipe, SkeletonModule, ToastModule, MainWidget, AdBox, AdPayment, Select],
   providers: [
     MessageService,
     provideIcons({
@@ -88,6 +90,7 @@ export class PostEditorPage {
   images = signal<PostImage[]>([]);
   banner = signal<PostImage | null>(null);
   attachments = signal<PostAttachment[]>([]);
+  userAvatar = inject(ProfileService).myAvatarUrl;
   userName = computed(() => this.auth.currentUser()?.fullName ?? '');
   userHandle = computed(() => this.auth.currentUser()?.username ?? '');
 

@@ -1,0 +1,152 @@
+<p-toast position="top-center" />
+
+<div class="jp">
+  <section class="jp__feed">
+    @if (paying(); as plan) {
+      <header class="pr__head pr__head--back">
+        <button type="button" class="pr__back" [attr.aria-label]="'Kembali' | t" (click)="paying.set(null)"><ng-icon name="matArrowBackOutline" size="18px" /></button>
+        <div>
+          <h1>{{ 'Pembayaran Langganan' | t }}</h1>
+          <p>{{ 'Aktifkan {plan} sekarang' | t: { plan: plan.name } }}</p>
+        </div>
+      </header>
+
+      <div class="pr__banner">
+        <div>
+          <span class="pr__icon pr__icon--pay"><ng-icon name="matStarOutline" size="21px" /></span>
+          <span class="pr__chip">{{ money(plan.price) }} {{ plan.periodNote | t }}</span>
+        </div>
+        <h2>{{ plan.name }}</h2>
+        <p>{{ plan.summary | t }}</p>
+      </div>
+
+      <div class="pr__box">
+        <h2>{{ 'Ringkasan biaya' | t }}</h2>
+        <dl>
+          <div><dt>{{ 'Harga bulanan' | t }}</dt><dd>{{ money(plan.price) }}</dd></div>
+          <div><dt>{{ 'Masa aktif' | t }}</dt><dd>{{ '30 hari' | t }}</dd></div>
+          <div class="pr__total"><dt>{{ 'Total pembayaran' | t }}</dt><dd>{{ money(plan.price) }}</dd></div>
+        </dl>
+      </div>
+
+      <fieldset class="pr__methods">
+        <legend>{{ 'Metode pembayaran' | t }}</legend>
+        @for (item of methods; track item.code) {
+          <button type="button" [class.is-on]="method() === item.code" [attr.aria-pressed]="method() === item.code" (click)="method.set(item.code)">
+            <ng-icon [name]="item.icon" size="19px" />{{ item.label }}
+          </button>
+        }
+      </fieldset>
+
+      <label class="pr__agree">
+        <input type="checkbox" [checked]="agreed()" (change)="agreed.set($any($event.target).checked)" />
+        <span>{{ 'Saya menyetujui biaya langganan dan syarat & ketentuan JetKarir.' | t }} <a routerLink="/auth/terms" target="_blank">{{ 'Baca ketentuan' | t }}</a></span>
+      </label>
+
+      <button type="button" class="pr__pay" [class.is-loading]="!!busy()" [disabled]="!agreed() || !!busy()" (click)="pay(plan)">
+        {{ 'Bayar {price} & Aktifkan' | t: { price: money(plan.price) } }}
+      </button>
+      <p class="pr__safe"><ng-icon name="matLockOutline" size="12px" /> {{ 'Pembayaran diproses Midtrans · Metode: {method}' | t: { method: methodLabel() } }}</p>
+    } @else {
+      <header class="pr__head">
+        <div>
+          <h1>Premium</h1>
+          <p>{{ 'Pilih paket terbaik untukmu' | t }}</p>
+        </div>
+        @if (data(); as d) {
+          <span class="pr__badge" [attr.data-plan]="d.current?.planCode ?? 'FREE'">
+            <ng-icon name="matStarOutline" size="12px" />{{ currentName() }} · {{ 'Aktif' | t }}
+          </span>
+        }
+      </header>
+
+      @if (data(); as d) {
+        @if (d.current; as current) {
+          <p class="pr__current">{{ '{plan} aktif sampai {date}.' | t: { plan: currentName(), date: date(current.endsAt!) } }}</p>
+        }
+        @if (!d.available) {
+          <p class="pr__current">{{ 'Pembayaran online belum tersedia.' | t }}</p>
+        }
+
+        <div class="pr__cards">
+          @for (plan of d.plans; track plan.code) {
+            @let order = pendingOrder(plan);
+            @let mine = (d.current?.planCode ?? 'FREE') === plan.code;
+            <section class="pr__plan" [class.pr__plan--featured]="plan.featured" [class.is-mine]="mine">
+              @if (plan.featured) {
+                <span class="pr__tag">{{ 'Paling Populer' | t }}</span>
+              }
+              <span class="pr__icon" [attr.data-plan]="plan.code"><ng-icon [name]="icons[plan.code] || 'matStarOutline'" size="16px" /></span>
+              <h2>{{ plan.name }}</h2>
+              <p class="pr__price">{{ money(plan.price) }} <span>{{ plan.periodNote | t }}</span></p>
+              <p class="pr__summary">{{ plan.summary | t }}</p>
+              @if (mine) {
+                <span class="pr__active"><ng-icon name="matCheckCircleOutline" size="13px" />{{ 'Paket Aktif' | t }}</span>
+              } @else if (!plan.price) {
+                <button type="button" class="pr__buy pr__buy--outline" (click)="downgrading.set(true)">Downgrade</button>
+              } @else if (d.current && plan.price <= d.current.amount) {
+                <span class="pr__active">{{ 'Sudah termasuk' | t }}</span>
+              } @else {
+                <button type="button" class="pr__buy" [disabled]="!d.available || !!busy()" (click)="choose(plan)">{{ (order ? 'Lanjutkan bayar' : 'Langganan') | t }}</button>
+              }
+              @if (order) {
+                <p class="pr__pending">
+                  {{ 'Menunggu pembayaran.' | t }}
+                  <button type="button" [disabled]="!!busy()" (click)="check(order)">{{ 'Cek status' | t }}</button>
+                </p>
+              }
+            </section>
+          }
+        </div>
+
+        <h2 class="pr__title">{{ 'Perbandingan Fitur' | t }}</h2>
+        <div class="pr__table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ 'Fitur' | t }}</th>
+                <th scope="col">Free</th>
+                <th scope="col">Pro</th>
+                <th scope="col">Enterprise</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of d.comparison; track row.label) {
+                <tr>
+                  <th scope="row">{{ row.label | t }}</th>
+                  @for (open of [row.free, row.pro, row.suite]; track $index) {
+                    <td [class.is-open]="open"><ng-icon [name]="open ? 'matCheckOutline' : 'matRemoveOutline'" size="14px" [attr.aria-label]="(open ? 'Termasuk' : 'Tidak termasuk') | t" /></td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <a class="pr__help" routerLink="/help"><ng-icon name="matChatOutline" size="15px" />{{ 'Hubungi dukungan' | t }}</a>
+      } @else if (failed()) {
+        <p class="jp__state">
+          {{ 'Paket gagal dimuat.' | t }}<br />
+          <button type="button" class="jp__more" (click)="load()">{{ 'Coba lagi' | t }}</button>
+        </p>
+      } @else {
+        <div class="pr__cards" aria-busy="true">
+          @for (_ of [1, 2, 3]; track $index) {
+            <p-skeleton height="11rem" borderRadius="12px" />
+          }
+        </div>
+      }
+    }
+  </section>
+
+  <app-main-widget />
+</div>
+
+@if (downgrading() && data()?.current; as current) {
+  <app-modal [title]="'Kembali ke Free?' | t" width="420px" (closed)="downgrading.set(false)">
+    <p>{{ 'Paketmu tidak diperpanjang otomatis. {plan} tetap aktif sampai {date}, setelah itu akunmu kembali ke Free. Tidak ada yang perlu dibayar atau dibatalkan.' | t: { plan: currentName(), date: date(current.endsAt!) } }}</p>
+    <div modal-footer>
+      <button type="button" class="pr__buy" (click)="downgrading.set(false)">{{ 'Mengerti' | t }}</button>
+    </div>
+  </app-modal>
+}

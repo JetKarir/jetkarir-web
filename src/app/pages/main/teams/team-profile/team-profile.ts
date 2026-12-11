@@ -1,4 +1,4 @@
-import { SkeletonModule } from 'primeng/skeleton';
+import { Skeleton } from '../../../../shared/reusables/skeleton/skeleton';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -29,7 +29,7 @@ import { TEAM_SECTION_LABELS } from '../team-sections';
 /** A team's page: header, About tab (about / awards / facilities) and the members panel. */
 @Component({
   selector: 'app-team-profile',
-  imports: [TPipe, SkeletonModule, RouterLink, ReactiveFormsModule, ToastModule, NgIcon, Modal, Select, TeamAvatar, InviteDialog, MainWidget, HiringGrid, PostList],
+  imports: [Skeleton, TPipe, RouterLink, ReactiveFormsModule, ToastModule, NgIcon, Modal, Select, TeamAvatar, InviteDialog, MainWidget, HiringGrid, PostList],
   providers: [
     MessageService,
     provideIcons({ matArrowBackOutline, matApartmentOutline, matCheckOutline, matDeleteOutline, matCloseOutline, matPublicOutline, matLocationOnOutline, matMoreVertOutline, matPersonAddOutline, matWorkspacePremiumOutline, matSearchOutline }),
@@ -171,6 +171,11 @@ export class TeamProfilePage {
       });
       this.reload();
     });
+  }
+
+  follow() {
+    const team = this.team()!;
+    this.run(this.teamService.follow(team.username, !team.isFollowing), (updated) => this.team.set(updated));
   }
 
   leave() {

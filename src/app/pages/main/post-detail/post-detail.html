@@ -4,8 +4,7 @@
   <section class="pd__feed">
     <div class="pd__column">
       @if (loading()) {
-        <p-skeleton height="14rem" />
-        <p-skeleton height="3rem" />
+        <app-skeleton type="post" />
       } @else if (post(); as p) {
         <app-post-card [post]="p" (changed)="post.set($event)" (removed)="gone()" />
 
@@ -13,7 +12,7 @@
           <h2>{{ 'Comments' | t }} ({{ p.comments }})</h2>
 
           @if (commentsLoading()) {
-            <p-skeleton height="2.5rem" />
+            <app-skeleton type="rows" [count]="2" />
           } @else if (commentsFailed()) {
             <p class="pd__note">
               {{ 'Could not load comments.' | t }}

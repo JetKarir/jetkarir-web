@@ -1,0 +1,133 @@
+.match {
+  width: 100%;
+  max-width: 24rem;
+  max-height: calc(100dvh - 2rem);
+  padding: 1.25rem;
+  overflow-y: auto;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(2, 21, 65, 0.25);
+
+  &__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+    background: rgba(2, 21, 65, 0.45);
+    backdrop-filter: blur(4px);
+  }
+
+  &__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+
+  &__icon {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 12px;
+    background: #fff1c7;
+    color: #6c5000;
+  }
+
+  &__close {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #021541;
+    cursor: pointer;
+
+    &:hover {
+      background: #eff4ff;
+    }
+  }
+
+  &__label {
+    display: block;
+    margin-top: 1rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #697086;
+  }
+
+  h2 {
+    margin: 0.25rem 0 0;
+    font-family: 'Hanken Grotesk', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: #021541;
+  }
+
+  h3 {
+    margin: 0.875rem 0 0;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #021541;
+  }
+
+  &__score {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 999px;
+    background: #021541;
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+  }
+
+  &__detail {
+    margin: 1rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: #45464f;
+  }
+
+  &__skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0.375rem 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      padding: 0.25rem 0.625rem;
+      border-radius: 6px;
+      background: #f2f4f8;
+      color: #596171;
+      font-size: 0.6875rem;
+    }
+
+    li.match__hit {
+      background: #e5eeff;
+      color: #021541;
+      font-weight: 600;
+    }
+  }
+
+  &__note {
+    margin: 1rem 0 0;
+    padding: 0.75rem;
+    border-radius: 12px;
+    background: #eff4ff;
+    font-size: 0.6875rem;
+    line-height: 1.5;
+    color: #596171;
+  }
+}
+
+::ng-deep .match__loading {
+  margin-top: 1rem;
+}

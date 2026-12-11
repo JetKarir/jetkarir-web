@@ -90,6 +90,41 @@ button {
   }
 }
 
+.att-doc {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.5rem 0.375rem 0.375rem;
+
+  &__open {
+    display: block;
+    min-width: 0;
+  }
+
+  &__save {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    opacity: 0.75;
+  }
+}
+
+.att-viewer--doc {
+  padding-inline: max(1rem, calc((100vw - 56rem) / 2));
+
+  iframe {
+    width: 100%;
+    height: calc(100dvh - 5rem);
+    border: 0;
+    border-radius: 8px;
+    background: #fff;
+  }
+}
+
 .att-voice {
   display: flex;
   align-items: center;

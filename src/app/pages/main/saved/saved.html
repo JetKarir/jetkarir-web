@@ -2,47 +2,76 @@
 
 <div class="jp">
   <section class="jp__feed">
-    <div class="jp__head">
-      <h1>{{ 'Saved' | t }}</h1>
-      @if (tab() === 'jobs') {
-        <span class="jp__count">{{ '{n} saved' | t: { n: saved().length } }}</span>
+    <div class="saved">
+      <header class="saved__head">
+        <div>
+          <h1>{{ 'Saved' | t }}</h1>
+          <p>{{ '{n} bookmarks found' | t: { n: shown().length } }}</p>
+        </div>
+        <a routerLink="/setting" [attr.aria-label]="'Settings' | t" [title]="'Settings' | t"><ng-icon name="matSettingsOutline" size="19px" /></a>
+      </header>
+
+      <label class="saved__search">
+        <ng-icon name="matSearchOutline" size="16px" />
+        <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="'Search bookmarked cards...' | t" [attr.aria-label]="'Search bookmarked cards...' | t" />
+      </label>
+
+      @if (failed()) {
+        <p class="ex__state">{{ 'Some saved items could not be loaded.' | t }} <button type="button" (click)="load()">{{ 'Try again' | t }}</button></p>
       }
-    </div>
 
-    <div class="saved__tabs" role="tablist">
-      <button type="button" role="tab" [class.is-on]="tab() === 'jobs'" [attr.aria-selected]="tab() === 'jobs'" (click)="tab.set('jobs')">{{ 'Jobs' | t }}</button>
-      <button type="button" role="tab" [class.is-on]="tab() === 'posts'" [attr.aria-selected]="tab() === 'posts'" (click)="tab.set('posts')">{{ 'Posts' | t }}</button>
-    </div>
-
-    @if (tab() === 'posts') {
-      <app-post-list />
-    } @else if (loading()) {
-      <div class="jp__list" aria-busy="true">
-        @for (_ of [1, 2, 3]; track $index) {
-          <div class="jp__skeleton">
-            <p-skeleton shape="circle" size="3rem" />
-            <div>
-              <p-skeleton height="1rem" width="60%" />
-              <p-skeleton height="0.8rem" width="40%" />
-              <p-skeleton height="0.8rem" width="75%" />
+      @if (loading()) {
+        <div class="ex__grid saved__grid">
+          <app-skeleton type="grid" [count]="6" />
+        </div>
+      } @else {
+        <div class="ex__grid saved__grid">
+          @for (card of shown(); track card.key) {
+            <div class="saved__item">
+              <a class="ex__card" [appDetail]="card.jobId ? 'job' : 'post'" [detailId]="(card.jobId ?? card.postId)!">
+                <span class="ex__cover">
+                  @if (card.cover) {
+                    <img class="ex__banner" [src]="card.cover" alt="" loading="lazy" />
+                  }
+                  <span class="ex__badge" [class.ex__badge--face]="card.postId">
+                    @if (card.badge) {
+                      <img [src]="card.badge" alt="" />
+                    } @else if (card.initials) {
+                      {{ card.initials }}
+                    } @else {
+                      <ng-icon name="matApartmentOutline" size="17px" />
+                    }
+                  </span>
+                </span>
+                <span class="ex__info">
+                  <strong class="ex__title">{{ card.title }}</strong>
+                  <span class="ex__who">{{ card.who }}</span>
+                  @if (card.city) {
+                    <span class="ex__line"><ng-icon name="matLocationOnOutline" size="12px" />{{ card.city }}</span>
+                  }
+                  @if (card.type) {
+                    <span class="ex__line"><ng-icon name="matScheduleOutline" size="12px" />{{ card.type }}</span>
+                  }
+                  @if (card.text) {
+                    <span class="ex__text">{{ card.text }}</span>
+                  }
+                </span>
+              </a>
+              <button type="button" class="saved__remove" [disabled]="busyKey() !== null" (click)="remove(card)" [attr.aria-label]="'Remove from saved' | t" [title]="'Remove from saved' | t">
+                <ng-icon name="matBookmarkOutline" size="15px" />
+              </button>
             </div>
+          }
+        </div>
+        @if (!shown().length && !failed()) {
+          <div class="empty">
+            <span class="empty__icon"><ng-icon name="matBookmarkOutline" size="23px" /></span>
+            <h2>{{ (cards().length ? 'Bookmark not found' : 'No saved cards yet') | t }}</h2>
+            <p>{{ (cards().length ? 'Try another search keyword.' : 'Tap the bookmark button on a job or post to show it here.') | t }}</p>
           </div>
         }
-      </div>
-    } @else if (failed()) {
-      <p class="jp__state">{{ 'Could not load your saved jobs, try again later.' | t }}</p>
-    } @else {
-      <div class="jp__list">
-        @for (item of saved(); track item.jobId) {
-          <app-job-card [job]="item.job" [busy]="busyId() === item.jobId" (toggleSave)="remove($event)" />
-        } @empty {
-          <p class="jp__state">
-            {{ 'You have not saved any job yet.' | t }}<br />
-            <a routerLink="/jobs">{{ 'Browse jobs' | t }}</a>
-          </p>
-        }
-      </div>
-    }
+      }
+    </div>
   </section>
   <app-main-widget />
 </div>

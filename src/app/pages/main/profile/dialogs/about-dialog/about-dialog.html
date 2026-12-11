@@ -12,6 +12,10 @@
     </button>
   </div>
 
+  @if (aiNote()) {
+    <p class="pf-error" role="alert">{{ aiNote() }}</p>
+  }
+
   <div class="pf-field">
     <div class="pf-label-row">
       <label class="pf-label pf-label--caps" for="about-text">{{ 'Tentang saya / ringkasan' | t }}</label>
@@ -26,6 +30,9 @@
       [value]="text()"
       (input)="text.set($any($event.target).value)"
     ></textarea>
+    @if (undo()?.mine) {
+      <button type="button" class="pf-link" (click)="restore()">{{ 'Kembalikan teks saya' | t }}</button>
+    }
   </div>
   @if (error()) {
     <p class="pf-error">{{ error() }}</p>

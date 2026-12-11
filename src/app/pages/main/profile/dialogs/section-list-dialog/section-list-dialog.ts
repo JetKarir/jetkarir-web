@@ -10,6 +10,7 @@ import { Select } from '../../../../../shared/reusables/select/select';
 import { Modal } from '../../../../../shared/reusables/modal/modal';
 import { ProfileService } from '../../../../../core/services/main/profile/profile.service';
 import { FieldDef, Item, SectionConfig } from '../../section-configs';
+import { Replaced, aiError, replaced } from '../../ai-suggest';
 
 interface Row {
   key: number;
@@ -39,8 +40,6 @@ export class SectionListDialog {
 
   config = input.required<SectionConfig>();
   items = input.required<object[]>();
-  /** Current profile form, sent to the AI so its text matches the rest of the profile. */
-  aiProfile = input<object>({});
 
   saved = output<void>();
   closed = output<void>();
@@ -50,6 +49,10 @@ export class SectionListDialog {
   saving = signal(false);
   error = signal('');
   aiBusyKey = signal<number | null>(null);
+  /** Why a suggestion could not be made, per row. */
+  aiNotes = signal<Record<number, string>>({});
+  /** Text a suggestion replaced, per row. */
+  undo: Record<number, Replaced> = {};
   submitted = signal(false);
 
   title = computed(() => `Edit ${this.config().title}`);
@@ -88,6 +91,8 @@ export class SectionListDialog {
   set(row: Row, key: string, value: string | boolean | null) {
     const period = this.config().period;
     row.data[key] = value === '' ? null : value;
+    // the reason a suggestion was refused no longer holds once the box changes
+    if (this.aiNotes()[row.key]) this.setNote(row, '');
     // Ongoing items have no end date.
     if (period && key === period.current && value) {
       row.data[period.end] = null;
@@ -182,18 +187,36 @@ export class SectionListDialog {
   generate(row: Row) {
     const cfg = this.config();
     if (!cfg.aiTarget) return;
-    const index = this.rows().indexOf(row);
-    const profile = { ...this.aiProfile(), [cfg.listKey]: this.rows().map((r) => this.clean(r.data)) };
+    this.setNote(row, '');
+    const item = this.clean(row.data);
+    const missing = (cfg.aiNeeds ?? []).filter((key) => String(item[key] ?? '').length < MIN_TEXT);
+    if (missing.length) {
+      const labels = missing.map((key) => tr(cfg.fields.find((f) => f.key === key)!.label));
+      this.setNote(row, tr('Isi dulu: {fields}.', { fields: labels.join(', ') }));
+      return;
+    }
     this.aiBusyKey.set(row.key);
-    this.profileService.suggest(cfg.aiTarget, profile, index).subscribe({
+    this.profileService.suggest(cfg.aiTarget, item).subscribe({
       next: (res) => {
         this.aiBusyKey.set(null);
-        if (res.description) this.set(row, 'description', res.description);
+        if (!res.description) return;
+        this.undo[row.key] = replaced(this.undo[row.key], String(row.data['description'] ?? ''), res.description);
+        this.set(row, 'description', res.description);
       },
       error: (err: HttpErrorResponse) => {
         this.aiBusyKey.set(null);
-        this.error.set(err.error?.message ?? tr('Saran AI belum tersedia, coba lagi nanti.'));
+        this.setNote(row, aiError(err));
       },
     });
+  }
+
+  restore(row: Row) {
+    const mine = this.undo[row.key]?.mine ?? '';
+    delete this.undo[row.key];
+    this.set(row, 'description', mine);
+  }
+
+  private setNote(row: Row, text: string) {
+    this.aiNotes.update((notes) => ({ ...notes, [row.key]: text }));
   }
 }

@@ -2,7 +2,7 @@
 /* Same shell as the profile page: feed column + right widgets. */
 .edit-page {
   display: flex;
-  min-height: 100vh;
+  min-height: var(--jk-app-h, 100vh);
 }
 
 .edit-page__feed {
@@ -21,7 +21,7 @@
 
   @media (min-width: 900px) {
     flex: 0 0 688px;
-    height: 100vh;
+    height: var(--jk-app-h, 100vh);
     overflow-y: auto;
     padding-bottom: 1.5rem;
     scrollbar-width: none;
@@ -199,4 +199,10 @@
   font-weight: 700;
   color: var(--jk-color-primary);
   cursor: pointer;
+}
+
+/* The panel fills the column, as in the design. */
+.edit-page__panel {
+  box-sizing: border-box;
+  min-height: 100%;
 }

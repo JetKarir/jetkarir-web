@@ -1,4 +1,5 @@
-import { Route, Routes, UrlSegment } from '@angular/router';
+import { inject } from '@angular/core';
+import { Route, Router, Routes, UrlSegment } from '@angular/router';
 import { publicGuard, authMatch, publicMatch } from './core/guards/auth.guard';
 
 const atUsernameMatch = (_route: Route, segments: UrlSegment[]) =>
@@ -31,8 +32,9 @@ export const routes: Routes = [
         children: [
           {
             path: '',
-            loadComponent: () => import('./pages/main/jobs/jobs').then((m) => m.JobsPage),
+            loadComponent: () => import('./pages/main/applications/applications').then((m) => m.ApplicationsPage),
           },
+          { path: 'search', redirectTo: '/jobs?tab=find', pathMatch: 'full' },
           {
             path: 'new',
             loadComponent: () => import('./pages/main/hiring-editor/hiring-editor').then((m) => m.HiringEditorPage),
@@ -46,8 +48,9 @@ export const routes: Routes = [
             loadComponent: () => import('./pages/main/job-manage/job-manage').then((m) => m.JobManagePage),
           },
           {
+            // old links and notifications
             path: ':id/applicants',
-            loadComponent: () => import('./pages/main/job-applicants/job-applicants').then((m) => m.JobApplicantsPage),
+            redirectTo: ({ params }) => inject(Router).createUrlTree(['/jobs', params['id'], 'manage'], { queryParams: { tab: 'applied' } }),
           },
           {
             path: ':id',
@@ -77,14 +80,18 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/main/post-detail/post-detail').then((m) => m.PostDetailPage),
       },
       {
+        path: 'help',
+        loadComponent: () => import('./pages/main/help-center/help-center').then((m) => m.HelpCenterPage),
+      },
+      {
+        path: 'premium',
+        loadComponent: () => import('./pages/main/premium/premium').then((m) => m.PremiumPage),
+      },
+      {
         path: 'saved',
         loadComponent: () => import('./pages/main/saved/saved').then((m) => m.SavedPage),
       },
-      {
-        path: 'applications',
-        loadComponent: () =>
-          import('./pages/main/applications/applications').then((m) => m.ApplicationsPage),
-      },
+      { path: 'applications', redirectTo: 'jobs', pathMatch: 'full' },
       {
         path: 'notif',
         loadComponent: () =>
@@ -127,6 +134,10 @@ export const routes: Routes = [
           {
             path: ':username/hiring/new',
             loadComponent: () => import('./pages/main/hiring-editor/hiring-editor').then((m) => m.HiringEditorPage),
+          },
+          {
+            path: ':username/manage',
+            loadComponent: () => import('./pages/main/teams/team-manage/team-manage').then((m) => m.TeamManagePage),
           },
           {
             path: ':username/edit',
@@ -267,3 +278,4 @@ export const routes: Routes = [
   },
 
 ];
+

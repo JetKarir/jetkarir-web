@@ -1,0 +1,49 @@
+.aif {
+  display: block;
+
+  &__label {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: #021541;
+  }
+
+  &__box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border: 1px solid #b8c9ee;
+    border-radius: 12px;
+    background: #f8faff;
+    color: #596171;
+
+    &:focus-within {
+      box-shadow: 0 0 0 2px rgba(52, 91, 186, 0.15);
+    }
+
+    input:disabled {
+      cursor: not-allowed;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      outline: none;
+      font-size: 0.75rem;
+    }
+  }
+
+  &__note {
+    margin: 0.5rem 0 0;
+    font-size: 0.625rem;
+    line-height: 1.5;
+    color: #697086;
+  }
+}

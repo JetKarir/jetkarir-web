@@ -1,3 +1,4 @@
+import { JobListItem } from './job.interface';
 export type ApplicationStatus =
   | 'APPLIED'
   | 'PROCESSING'
@@ -30,8 +31,25 @@ export interface Application {
   currentStage?: ApplicationStage;
   stages?: ApplicationStage[];
   matchScore?: number;
+  /** What the hiring team wrote when they did not take the candidate. */
+  rejectionMessage?: string;
+  /** File names of the offering letter and of the signed copy. */
+  offerLetter?: string;
+  signedOffer?: string;
+  offerDecision?: 'ACCEPTED' | 'DECLINED';
+  source?: string;
   appliedAt: string;
   updatedAt?: string;
+}
+
+/** GET /me/applications/{id}/feedback */
+export interface ApplicationFeedback {
+  /** Needs Premium Pro. */
+  locked: boolean;
+  /** The step they reached; absent when turned down at application review. */
+  stage?: string;
+  matched: string[];
+  missing: string[];
 }
 
 export interface ApplyRequest {
@@ -41,7 +59,21 @@ export interface ApplyRequest {
   consentAiProcessing: boolean;
 }
 
+export interface AutoApply {
+  /** Needs Premium Pro. */
+  locked: boolean;
+  enabled: boolean;
+  mode: 'ASK' | 'AUTO';
+  criteria: string;
+  usedToday: number;
+  dailyLimit: number;
+  needsSkills: boolean;
+  suggestions: JobListItem[];
+}
+
 export interface NotificationItem {
+  /** Photo of the person it is about. */
+  avatarUrl?: string;
   id: string;
   type: string;
   title: string;

@@ -4,7 +4,7 @@ import { TPipe } from '../../../core/i18n/t.pipe';
 import { SkeletonModule } from 'primeng/skeleton';
 import { ChatService } from '../../../core/services/main/chat/chat.service';
 import { ChatPerson, Conversation } from '../../../core/models/interface/chat.interface';
-import { matSearchOutline, matChatAddOnOutline, matMailLockOutline, matGroupOutline, matMoreVertOutline, matCloseOutline } from '@ng-icons/material-symbols/outline';
+import { matSearchOutline, matChatAddOnOutline, matMailLockOutline, matGroupOutline, matMoreVertOutline, matCloseOutline, matAddOutline } from '@ng-icons/material-symbols/outline';
 
 export interface ChatContact {
   id: string;
@@ -49,7 +49,7 @@ export function tint(name: string) {
 @Component({
   selector: 'app-main-contacts',
   imports: [NgIcon, TPipe, SkeletonModule],
-  providers: [provideIcons({ matSearchOutline, matChatAddOnOutline, matMailLockOutline, matGroupOutline, matMoreVertOutline, matCloseOutline })],
+  providers: [provideIcons({ matAddOutline, matSearchOutline, matChatAddOnOutline, matMailLockOutline, matGroupOutline, matMoreVertOutline, matCloseOutline })],
   templateUrl: './main-contacts.html',
   styleUrl: './main-contacts.scss',
   host: { '(document:click)': 'closeMenu($event)', '(document:keydown.escape)': 'panel.set(null)' },
@@ -168,6 +168,8 @@ export class MainContacts {
   }
 
   searchQuery = signal('');
+  /** The "+" chip was pressed. */
+  moreFilters = signal(false);
   requestCount = computed(() => this.contacts().filter((c) => c.request).length);
   activeFilter = signal<ChatFilter>('all');
 

@@ -24,10 +24,8 @@
         </header>
 
         @if (loading()) {
-          <div class="pe__body" aria-busy="true">
-            <p-skeleton height="2.75rem" />
-            <p-skeleton height="2.75rem" />
-            <p-skeleton height="10rem" />
+          <div class="pe__body">
+            <app-skeleton type="form" [count]="4" />
           </div>
         } @else if (failed()) {
           <div class="pe__body">
@@ -55,7 +53,11 @@
                   </span>
                   <span class="pe__who"><strong>{{ current.name }}</strong><small>&#64;{{ current.username }}</small></span>
                 } @else {
-                  <span class="pe__avatar" [style.background]="tint(userName()).background" [style.color]="tint(userName()).color">{{ initials(userName()) }}</span>
+                  @if (userAvatar(); as url) {
+                    <span class="pe__avatar"><img [src]="url" alt="" /></span>
+                  } @else {
+                    <span class="pe__avatar" [style.background]="tint(userName()).background" [style.color]="tint(userName()).color">{{ initials(userName()) }}</span>
+                  }
                   <span class="pe__who"><strong>{{ userName() }}</strong><small>&#64;{{ userHandle() }}</small></span>
                 }
                 @if (!id()) {
@@ -67,7 +69,11 @@
                   <input type="search" class="pe__list-search" autocomplete="off" [value]="authorQuery()" (input)="authorQuery.set($any($event.target).value)" [placeholder]="'Cari…' | t" [attr.aria-label]="'Cari…' | t" />
                   @if (matches(userName(), userHandle())) {
                     <button type="button" class="pe__identity" role="option" [attr.aria-selected]="!teamUsername()" (click)="pickTeam('')">
-                    <span class="pe__avatar" [style.background]="tint(userName()).background" [style.color]="tint(userName()).color">{{ initials(userName()) }}</span>
+                    @if (userAvatar(); as url) {
+                      <span class="pe__avatar"><img [src]="url" alt="" /></span>
+                    } @else {
+                      <span class="pe__avatar" [style.background]="tint(userName()).background" [style.color]="tint(userName()).color">{{ initials(userName()) }}</span>
+                    }
                     <span class="pe__who"><strong>{{ userName() }}</strong><small>&#64;{{ userHandle() }}</small></span>
                     @if (!teamUsername()) {
                       <ng-icon name="matCheckOutline" size="17px" />
@@ -137,9 +143,9 @@
                 <div class="pe__field" [class.he__wide]="!abroad()">
                   <label for="job-city">{{ 'Job Location' | t }} @if (remote()) { <em>({{ 'Optional' | t }})</em> } @else { * }</label>
                   @if (countryCode === 'ID') {
-                    <app-select inputId="job-city" name="regionCode" [searchable]="true" [external]="true" (searched)="searchRegions($event)" [options]="regionOptions()" [selectedText]="locationText()" [ngModel]="regionCode" (ngModelChange)="pickRegion($event)" [placeholder]="'Search a city or province' | t" />
+                    <app-select inputId="job-city" name="regionCode" [searchable]="true" [external]="true" (searched)="searchRegions($event)" [options]="regionOptions()" [selectedText]="locationText()" [ngModel]="regionCode" (ngModelChange)="pickRegion($event)" [placeholder]="'Start typing a city' | t" />
                   } @else {
-                    <input id="job-city" type="text" name="city" maxlength="120" [(ngModel)]="city" [placeholder]="'City' | t" />
+                    <input id="job-city" type="text" name="city" maxlength="120" [(ngModel)]="city" [placeholder]="'Start typing a city' | t" />
                   }
                   @if (!abroad()) {
                     <button type="button" class="he__abroad" (click)="showCountry.set(true)">{{ 'Job outside Indonesia?' | t }}</button>
@@ -251,6 +257,11 @@
                 </div>
               }
               <button type="button" class="he__add-flow" (click)="addFlow()"><ng-icon name="matAddOutline" size="16px" /> {{ 'Add Flow' | t }}</button>
+              <div class="pe__field">
+                <label for="job-auto">{{ 'Automated hiring' | t }}</label>
+                <app-select inputId="job-auto" name="autoAdvance" [options]="autoAdvanceOptions" [(ngModel)]="autoAdvance" />
+                <p class="pe__hint">{{ 'Applicants at or above this match score move to the first step by themselves. Nobody is rejected automatically.' | t }} {{ '{plan} feature.' | t: { plan: 'Enterprise Pro' } }} <a routerLink="/premium">{{ 'See plans' | t }}</a></p>
+              </div>
             </div>
 
             <div class="pe__box">

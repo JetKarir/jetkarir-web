@@ -5,7 +5,7 @@
       <!-- Panel Header -->
       <div class="notifs__panel-header">
         <div class="notifs__title-row">
-          <h3 class="notifs__title">{{ 'Notifications' | t }}</h3>
+          <h3 class="notifs__title">{{ 'Notification' | t }}</h3>
           @if (unreadCount() > 0) {
             <span class="notifs__badge">{{ unreadCount() }}</span>
           }
@@ -26,16 +26,7 @@
       <!-- Notification List -->
       @if (loading()) {
         <div class="notifs__list">
-          @for (s of skeletons; track $index) {
-            <div class="notif-item">
-              <p-skeleton shape="circle" size="2.5rem" />
-              <div class="notif-item__body">
-                <p-skeleton height="1rem" width="60%" />
-                <p-skeleton height="0.85rem" width="80%" class="mt-2" />
-                <p-skeleton height="0.75rem" width="30%" class="mt-1" />
-              </div>
-            </div>
-          }
+          <app-skeleton type="rows" [count]="5" />
         </div>
       } @else if (failed()) {
         <div class="notifs__empty">
@@ -56,15 +47,18 @@
               [class.notif-item--unread]="!notif.isRead"
               (click)="open(notif)"
             >
-              <div class="notif-item__icon" [class.notif-item__icon--unread]="!notif.isRead">
-                <ng-icon [name]="typeIcon(notif.type)" />
-              </div>
+              @if (notif.avatarUrl) {
+                <img class="notif-item__icon notif-item__photo" [src]="notif.avatarUrl" alt="" />
+              } @else if (person(notif); as name) {
+                <div class="notif-item__icon" [style.background]="tint(name).background" [style.color]="tint(name).color">{{ initials(name) }}</div>
+              } @else {
+                <div class="notif-item__icon" [class.notif-item__icon--yellow]="highlight(notif.type)">
+                  <ng-icon [name]="typeIcon(notif.type)" />
+                </div>
+              }
               <div class="notif-item__body">
-                <span class="notif-item__title">{{ title(notif) }}</span>
-                <p class="notif-item__message">{{ message(notif) }}</p>
-                <span class="notif-item__time">
-                  {{ notif.sentAt | date: 'dd MMM yyyy, HH:mm' }}
-                </span>
+                <p class="notif-item__message"><strong>{{ title(notif) }}</strong> {{ message(notif) }}</p>
+                <span class="notif-item__time">{{ timeAgo(notif.sentAt) }}</span>
               </div>
               @if (!notif.isRead) {
                 <div class="notif-item__dot"></div>

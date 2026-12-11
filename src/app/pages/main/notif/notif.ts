@@ -1,21 +1,22 @@
+import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
 import { Component, inject, OnInit, signal, computed } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { DatePipe } from '@angular/common';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { matCheckCircleOutline, matNotificationsOffOutline, matChecklistOutline, matChatOutline, matStarOutline, matCancelOutline, matInfoOutline, matNotificationsOutline, matSettingsOutline, matPersonAddOutline, matFavoriteOutline } from '@ng-icons/material-symbols/outline';
+import { matCheckCircleOutline, matNotificationsOffOutline, matChecklistOutline, matChatOutline, matStarOutline, matCancelOutline, matInfoOutline, matNotificationsOutline, matSettingsOutline, matPersonAddOutline, matFavoriteOutline, matBoltOutline } from '@ng-icons/material-symbols/outline';
 import { NotificationService } from '../../../core/services/main/notification/notification.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { tr } from '../../../core/i18n/i18n.service';
 import { NotificationItem } from '../../../core/models/interface/application.interface';
 import { ButtonModule } from 'primeng/button';
-import { SkeletonModule } from 'primeng/skeleton';
+import { initials, tint } from '../../../shared/reusables/main-contacts/main-contacts';
+import { timeAgo } from '../../../shared/utils/time-ago';
 import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
 
 @Component({
   selector: 'app-notifications',
-  imports: [TPipe, RouterLink, DatePipe, ButtonModule, SkeletonModule, NgIcon, MainWidget],
+  imports: [Skeleton, TPipe, RouterLink, ButtonModule, NgIcon, MainWidget],
   providers: [
-    provideIcons({ matCheckCircleOutline, matNotificationsOffOutline, matChecklistOutline, matChatOutline, matStarOutline, matCancelOutline, matInfoOutline, matNotificationsOutline, matSettingsOutline, matPersonAddOutline, matFavoriteOutline }),
+    provideIcons({ matCheckCircleOutline, matNotificationsOffOutline, matChecklistOutline, matChatOutline, matStarOutline, matCancelOutline, matInfoOutline, matNotificationsOutline, matSettingsOutline, matPersonAddOutline, matFavoriteOutline, matBoltOutline }),
   ],
   templateUrl: './notif.html',
   styleUrl: './notif.scss',
@@ -75,9 +76,11 @@ export class NotificationsPage implements OnInit {
     } else if (n.referenceType === 'POST') {
       if (n.referenceId) this.router.navigate(['/posts', n.referenceId]);
     } else if (n.type === 'NEW_APPLICANT' || n.type === 'APPLICATION_WITHDRAWN') {
-      if (jobId) this.router.navigate(['/jobs', jobId, 'applicants']);
+      if (jobId) this.router.navigate(['/jobs', jobId, 'manage'], { queryParams: { tab: 'applied' } });
+    } else if (n.type === 'OFFER_ACCEPTED' || n.type === 'OFFER_DECLINED') {
+      if (jobId) this.router.navigate(['/jobs', jobId, 'manage'], { queryParams: { tab: 'applied' } });
     } else if (n.referenceType === 'JOB_APPLICATION') {
-      this.router.navigate(['/applications']);
+      this.router.navigate(['/jobs']);
     }
   }
 
@@ -109,7 +112,27 @@ export class NotificationsPage implements OnInit {
     if (n.type === 'APPLICATION_WITHDRAWN' && d['applicant'] && d['jobTitle']) {
       return tr('{name} withdrew their application for {job}', { name: d['applicant'], job: d['jobTitle'] });
     }
+    if (n.type === 'OFFER_ACCEPTED' && d['applicant'] && d['jobTitle']) {
+      return tr('{name} accepted your offer for {job}', { name: d['applicant'], job: d['jobTitle'] });
+    }
+    if (n.type === 'OFFER_DECLINED' && d['applicant'] && d['jobTitle']) {
+      return tr('{name} declined your offer for {job}', { name: d['applicant'], job: d['jobTitle'] });
+    }
     return n.message;
+  }
+
+  timeAgo = timeAgo;
+  initials = initials;
+  tint = tint;
+
+  /** Who a notification is from, for the ones that come from a person. */
+  person(n: NotificationItem): string {
+    return n.data?.['name'] ?? n.data?.['applicant'] ?? '';
+  }
+
+  /** Matches and offers stand out in yellow, as in the design. */
+  highlight(type: string) {
+    return type === 'AUTO_APPLY' || type === 'OFFER';
   }
 
   markAllReadIcon = 'matCheckCircleOutline';
@@ -127,6 +150,7 @@ export class NotificationsPage implements OnInit {
       POST_LIKE: 'matFavoriteOutline',
       POST_COMMENT: 'matChatOutline',
       APPLICATION_WITHDRAWN: 'matCancelOutline',
+      AUTO_APPLY: 'matBoltOutline',
     };
     return map[type] ?? 'matNotificationsOutline';
   }

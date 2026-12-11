@@ -1,4 +1,4 @@
-import { SkeletonModule } from 'primeng/skeleton';
+import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { tr } from '../../../core/i18n/i18n.service';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
@@ -10,14 +10,15 @@ import { debounceTime, distinctUntilChanged, filter, of, switchMap, tap } from '
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { matArrowBackOutline, matUploadOutline, matDeleteOutline } from '@ng-icons/material-symbols/outline';
+import { matArrowBackOutline, matUploadOutline, matDeleteOutline, matUploadFileOutline } from '@ng-icons/material-symbols/outline';
 import { ProfileService } from '../../../core/services/main/profile/profile.service';
 import { CatalogService } from '../../../core/services/main/catalog/catalog.service';
 import { AuthService } from '../../../core/services/auth/login/login-service';
 import { Country, MyProfile, SectionPreference } from '../../../core/models/interface/profile.interface';
+import { CvUploadDialog } from '../profile/dialogs/cv-upload-dialog/cv-upload-dialog';
+import { AboutDialog } from '../profile/dialogs/about-dialog/about-dialog';
 import { SectionsOrder } from '../profile/dialogs/sections-order/sections-order';
 import { AddSectionDialog } from '../profile/dialogs/add-section-dialog/add-section-dialog';
-import { DateSelect } from '../../../shared/reusables/date-select/date-select';
 import { Select } from '../../../shared/reusables/select/select';
 import { ContactsEditor } from '../../../shared/reusables/contacts-editor/contacts-editor';
 import { contactGroup, contactValues, padContacts } from '../../../shared/utils/contacts';
@@ -28,15 +29,16 @@ const MAX_IMAGE = 2 * 1024 * 1024;
 
 @Component({
   selector: 'app-edit-profile',
-  imports: [TPipe, SkeletonModule, ReactiveFormsModule, RouterLink, ToastModule, NgIcon, SectionsOrder, AddSectionDialog, MainWidget, Select, DateSelect, ContactsEditor],
+  imports: [Skeleton, TPipe, ReactiveFormsModule, RouterLink, ToastModule, NgIcon, SectionsOrder, AddSectionDialog, MainWidget, Select, ContactsEditor, CvUploadDialog, AboutDialog],
   providers: [
     MessageService,
-    provideIcons({ matArrowBackOutline, matUploadOutline, matDeleteOutline }),
+    provideIcons({ matUploadFileOutline, matArrowBackOutline, matUploadOutline, matDeleteOutline }),
   ],
   templateUrl: './edit-profile.html',
   styleUrl: './edit-profile.scss',
 })
 export class EditProfilePage {
+  readonly today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private profileService = inject(ProfileService);
@@ -45,6 +47,27 @@ export class EditProfilePage {
   private toast = inject(MessageService);
 
   profile = signal<MyProfile | null>(null);
+
+  cvUploadOpen = signal(false);
+
+  /** Shows what a CV added. Fields the user is still editing are left alone. */
+  cvApplied() {
+    this.cvUploadOpen.set(false);
+    this.toast.add({ severity: 'success', summary: tr('Profil tersimpan'), detail: tr('Perubahanmu sudah disimpan.') });
+    this.profileService.getMine().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((p) => {
+      this.profile.set(p);
+      for (const name of ['headline', 'dateOfBirth', 'countryCode', 'city', 'website'] as const) {
+        const control = this.form.controls[name];
+        if (!control.dirty) control.setValue(p[name] ?? '', { emitEvent: false });
+      }
+      if (!this.contacts.dirty) {
+        this.contacts.clear();
+        p.contacts.forEach((c) => this.contacts.push(contactGroup(c.type, c.value)));
+        padContacts(this.contacts);
+      }
+    });
+  }
+
   countries = signal<Country[]>([]);
   sections = signal<SectionPreference[]>([]);
   loading = signal(true);
@@ -115,8 +138,17 @@ export class EditProfilePage {
     padContacts(this.contacts);
   }
 
+  aboutOpen = signal(false);
+
+  /** The About dialog saves on its own; the form keeps what is being typed. */
+  aboutSaved() {
+    this.aboutOpen.set(false);
+    this.profileService.getMine().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((p) => this.profile.set(p));
+  }
+
   /** The pencil of a section: open its dialog on the profile page. */
   editSection(key: string) {
+    if (key === 'about') return this.aboutOpen.set(true);
     this.router.navigate(['/@' + this.profile()?.username], { queryParams: { edit: key } });
   }
 

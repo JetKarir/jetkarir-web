@@ -5,11 +5,11 @@
   justify-content: center;
   text-align: center;
   gap: 1rem;
-  min-height: 100vh;
+  min-height: var(--jk-app-h, 100vh);
   padding: 2rem 1.5rem;
 
   @media (max-width: 1023px) {
-    min-height: calc(100dvh - var(--jk-nav-height) - 7rem);
+    min-height: calc(var(--jk-app-h, 100dvh) - var(--jk-nav-height) - 7rem);
     padding: 1.5rem 1.25rem;
   }
 }

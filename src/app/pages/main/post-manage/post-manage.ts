@@ -1,10 +1,10 @@
+import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matArrowBackOutline, matSearchOutline } from '@ng-icons/material-symbols/outline';
 import { MessageService } from 'primeng/api';
-import { SkeletonModule } from 'primeng/skeleton';
 import { ToastModule } from 'primeng/toast';
 import { forkJoin } from 'rxjs';
 import { tr } from '../../../core/i18n/i18n.service';
@@ -12,13 +12,15 @@ import { TPipe } from '../../../core/i18n/t.pipe';
 import { Ad, Post, PostStats } from '../../../core/models/interface/post.interface';
 import { PostService } from '../../../core/services/main/post/post.service';
 import { initials, tint } from '../../../shared/reusables/main-contacts/main-contacts';
+import { InsightCard } from '../../../shared/reusables/insight/insight';
+import { postInsights } from '../../../shared/utils/insights';
 import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
 import { postState } from '../../../shared/reusables/post-status-card/post-status-card';
 
 /** How one of my posts is doing (/posts/:id/manage). */
 @Component({
   selector: 'app-post-manage',
-  imports: [RouterLink, NgIcon, TPipe, SkeletonModule, ToastModule, MainWidget],
+  imports: [Skeleton, RouterLink, NgIcon, TPipe, ToastModule, MainWidget, InsightCard],
   providers: [MessageService, provideIcons({ matArrowBackOutline, matSearchOutline })],
   templateUrl: './post-manage.html',
   styleUrls: ['../../../shared/styles/edit-page.scss', './post-manage.scss'],
@@ -38,6 +40,8 @@ export class PostManagePage {
   tint = tint;
 
   state = computed(() => (this.post() ? postState(this.post()!) : 'Draft'));
+
+  insights = computed(() => (this.stats() ? postInsights(this.stats()!) : []));
 
   /** Bars of the last 7 days, as a share of the busiest one. */
   chart = computed(() => {

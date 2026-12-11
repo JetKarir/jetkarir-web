@@ -4,7 +4,7 @@ $border: rgba(197, 198, 208, 0.45);
 /* ── Layout (items column + categories column) ── */
 .st {
   display: flex;
-  min-height: 100vh;
+  min-height: var(--jk-app-h, 100vh);
 
   @media (max-width: 1279px) {
     flex-direction: column-reverse;
@@ -16,7 +16,7 @@ $border: rgba(197, 198, 208, 0.45);
   &__main {
     flex: 1;
     min-width: 0;
-    padding: 2rem 1.5rem;
+    padding: 1.25rem 1.5rem;
     border-right: 1px solid rgba(197, 198, 208, 0.3);
 
     @media (max-width: 1279px) {
@@ -25,7 +25,7 @@ $border: rgba(197, 198, 208, 0.45);
     }
 
     @media (min-width: 1280px) {
-      height: 100vh;
+      height: var(--jk-app-h, 100vh);
       overflow-y: auto;
       scrollbar-width: none;
 
@@ -37,7 +37,8 @@ $border: rgba(197, 198, 208, 0.45);
 
   &__side {
     flex: 0 0 300px;
-    padding: 2rem 1.5rem 2rem 0.5rem;
+    box-sizing: border-box;
+    padding: 1.25rem 1.5rem 1.25rem 0.5rem;
 
     @media (max-width: 1279px) {
       flex: none;
@@ -48,7 +49,7 @@ $border: rgba(197, 198, 208, 0.45);
       position: sticky;
       top: 0;
       align-self: flex-start;
-      height: 100vh;
+      height: var(--jk-app-h, 100vh);
     }
   }
 
@@ -61,7 +62,12 @@ $border: rgba(197, 198, 208, 0.45);
     min-height: 100%;
 
     &--side {
+      box-sizing: border-box;
       min-height: 0;
+
+      @media (min-width: 1280px) {
+        min-height: 100%;
+      }
       padding: 1.1rem 1rem;
       display: flex;
       flex-direction: column;

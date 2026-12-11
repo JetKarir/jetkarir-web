@@ -1,7 +1,7 @@
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { Component, HostListener, input, output } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { matPsychologyOutline, matWorkOutline, matApartmentOutline, matStorefrontOutline, matLibraryAddOutline, matCloseOutline, matFolderOutline, matSchoolOutline, matTranslateOutline, matPersonOutline, matRecordVoiceOverOutline, matWorkspacePremiumOutline } from '@ng-icons/material-symbols/outline';
+import { matPsychologyOutline, matWorkOutline, matApartmentOutline, matStorefrontOutline, matLibraryAddOutline, matCloseOutline, matFolderOutline, matSchoolOutline, matTranslateOutline, matPersonOutline, matRecordVoiceOverOutline, matWorkspacePremiumOutline, matDescriptionOutline } from '@ng-icons/material-symbols/outline';
 
 /**
  * Dialog shell: title bar, scrolling body and a footer slot.
@@ -10,7 +10,7 @@ import { matPsychologyOutline, matWorkOutline, matApartmentOutline, matStorefron
 @Component({
   selector: 'app-modal',
   imports: [TPipe, NgIcon],
-  providers: [provideIcons({ matWorkOutline, matPsychologyOutline, matApartmentOutline, matStorefrontOutline, matLibraryAddOutline, matCloseOutline, matFolderOutline, matSchoolOutline, matTranslateOutline, matPersonOutline, matRecordVoiceOverOutline, matWorkspacePremiumOutline })],
+  providers: [provideIcons({ matWorkOutline, matPsychologyOutline, matApartmentOutline, matStorefrontOutline, matLibraryAddOutline, matCloseOutline, matFolderOutline, matSchoolOutline, matTranslateOutline, matPersonOutline, matRecordVoiceOverOutline, matWorkspacePremiumOutline, matDescriptionOutline })],
   templateUrl: './modal.html',
   styleUrl: './modal.scss',
 })

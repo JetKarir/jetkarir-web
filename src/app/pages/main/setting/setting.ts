@@ -1,4 +1,4 @@
-import { SkeletonModule } from 'primeng/skeleton';
+import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
@@ -180,7 +180,7 @@ const TIME_ZONES = [
 
 @Component({
   selector: 'app-setting',
-  imports: [TPipe, SkeletonModule, NgIcon, Modal, RouterLink, NgTemplateOutlet, DatePipe],
+  imports: [Skeleton, TPipe, NgIcon, Modal, RouterLink, NgTemplateOutlet, DatePipe],
   providers: [
     provideIcons({ matAccessibilityOutline, matNotificationsOutline, matNotificationsActiveOutline, matWorkOutline, matBugReportOutline, matCallOutline, matChatOutline, matCheckOutline, matChevronRightOutline, matScheduleOutline, matDarkModeOutline, matDatabaseOutline, matVisibilityOutline, matPublicOutline, matHeadsetMicOutline, matInfoOutline, matKeyboardOutline, matComputerOutline, matTranslateOutline, matLockOutline, matMailOutline, matBrushOutline, matPersonOutline, matPersonOffOutline, matHelpOutline, matSearchOutline, matSettingsOutline, matVerifiedUserOutline, matShieldLockOutline, matTextFieldsOutline, matFormatSizeOutline }),
   ],
@@ -332,7 +332,7 @@ export class SettingPage implements OnInit {
 
   open(id: string) {
     if (id === 'help-center') {
-      this.router.navigate(['/auth/help']);
+      this.router.navigate(['/help']);
       return;
     }
     this.formError.set('');
@@ -508,7 +508,7 @@ export class SettingPage implements OnInit {
 
   private endSession() {
     this.close();
-    this.auth.logout();
+    this.auth.logout('/');
   }
 
   // ── Privacy & security ──

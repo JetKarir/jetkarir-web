@@ -1,0 +1,67 @@
+<app-modal
+  title="Upload Your CV / Resume"
+  icon="matDescriptionOutline"
+  [subtitle]="'Support PDF, DOCX up to 5MB.'"
+  (closed)="closed.emit()"
+>
+  @if (!result()) {
+    <div class="pf-banner">
+      <ng-icon name="matStarsOutline" size="18px" />
+      <span>{{ 'AI CV Parser ready to auto-fill your profile' | t }}</span>
+    </div>
+
+    <label class="cv__drop" (dragover)="$event.preventDefault()" (drop)="drop($event)">
+      <ng-icon name="matCloudUploadOutline" size="26px" />
+      <strong>{{ 'Drag & drop your file here, or browse' | t }}</strong>
+      <span class="pf-hint">{{ 'Supports PDF, DOCX up to 5MB' | t }}</span>
+      <span class="cv__browse">{{ 'Browse File' | t }}</span>
+      <input type="file" accept=".pdf,.docx" hidden [disabled]="busy()" (change)="pick($any($event.target).files); $any($event.target).value = ''" />
+    </label>
+
+    @if (file(); as chosenFile) {
+      <div class="cv__file">
+        <ng-icon name="matDescriptionOutline" size="20px" />
+        <span>{{ chosenFile.name }}</span>
+        <button type="button" [attr.aria-label]="'Hapus' | t" [disabled]="busy()" (click)="file.set(null)">
+          <ng-icon name="matCloseOutline" size="16px" />
+        </button>
+      </div>
+    }
+  } @else if (!groups().length) {
+    <p class="pf-hint">{{ 'Nothing new in this CV. Your profile already has it all.' | t }}</p>
+  } @else {
+    <p class="pf-hint">{{ 'Check what will be added. What is already on your profile stays as it is.' | t }}</p>
+    @for (group of groups(); track group.part) {
+      <label class="cv__group">
+        <input type="checkbox" [checked]="chosen().has(group.part)" [disabled]="busy() || !group.lines.length" (change)="toggle(group.part)" />
+        <div>
+          <strong>{{ labels[group.part] | t }}</strong>
+          @for (line of group.lines; track $index) {
+            <p>{{ line }}</p>
+          }
+          @if (group.incomplete) {
+            <p class="pf-hint">{{ '{n} item(s) left out: required details are missing.' | t: { n: group.incomplete } }}</p>
+          }
+        </div>
+      </label>
+    }
+  }
+
+  @if (error()) {
+    <p class="pf-error">{{ error() }}</p>
+  }
+
+  <div modal-footer style="display: contents">
+    <button type="button" class="pf-btn pf-btn--ghost" (click)="closed.emit()">{{ 'Batal' | t }}</button>
+    @if (!result()) {
+      <button type="button" class="pf-btn pf-btn--yellow" [disabled]="!file() || busy()" (click)="parse()" [class.is-loading]="busy()">
+        {{ 'Upload & Parse CV' | t }}
+      </button>
+    } @else {
+      <button type="button" class="pf-btn pf-btn--yellow" [disabled]="!chosen().size || busy()" (click)="apply()" [class.is-loading]="busy()">
+        @if (!busy()) { <ng-icon name="matCheckOutline" size="16px" /> }
+        {{ 'Add to profile' | t }}
+      </button>
+    }
+  </div>
+</app-modal>

@@ -34,6 +34,15 @@ export interface Team {
   /** PENDING while the viewer's join request waits for an admin. */
   myStatus: MemberStatus | null;
   createdAt: string;
+  followerCount: number;
+  /** Jobs still open. */
+  hiringCount: number;
+  isFollowing: boolean;
+  foundedYear: number | null;
+  companySizeId: number | null;
+  companySize: string | null;
+  culture: string[];
+  tags: string[];
 }
 
 /** One row of the team lists. */
@@ -73,4 +82,9 @@ export interface TeamInput {
   awards?: string[];
   facilities?: string[];
   sections?: { key: TeamSectionKey; visible: boolean }[];
+  /** 0 clears the year or the size. */
+  foundedYear?: number;
+  companySizeId?: number;
+  culture?: string[];
+  tags?: string[];
 }

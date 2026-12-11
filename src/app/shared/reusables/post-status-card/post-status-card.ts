@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { OpenDetail } from '../detail-dialog/open-detail';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { Post } from '../../../core/models/interface/post.interface';
 import { initials } from '../main-contacts/main-contacts';
@@ -12,10 +12,10 @@ export function postState(post: Pick<Post, 'status' | 'expiresAt'>): 'Draft' | '
 
 @Component({
   selector: 'app-post-status-card',
-  imports: [RouterLink, TPipe],
+  imports: [OpenDetail, TPipe],
   template: `
     @let p = post();
-    <a class="card" [routerLink]="p.mine === false ? ['/posts', p.id] : ['/posts', p.id, 'manage']">
+    <a class="card" appDetail="post" [detailId]="p.id">
       <span class="card__cover">
         @if (cover()) {
           <img [src]="cover()" alt="" loading="lazy" />

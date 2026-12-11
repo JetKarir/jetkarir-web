@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Hanken+Grotesk:wght@600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Hanken+Grotesk:wght@600;700;800&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap');
 @import './app/shared/styles/auth-modern.scss';
 @import './app/shared/styles/profile-forms.scss';
@@ -37,7 +37,7 @@ html {
 }
 
 body {
-  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'DM Sans', 'Segoe UI', sans-serif;
   background: var(--jk-color-gray-light);
   color: var(--jk-color-black);
   line-height: 1.6;
@@ -52,7 +52,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: 'DM Sans', 'Segoe UI', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'DM Sans', 'Segoe UI', sans-serif;
   font-weight: 700;
   line-height: 1.12;
   color: var(--jk-color-primary);
@@ -372,4 +372,59 @@ button.is-loading {
   button.is-loading::after {
     animation-duration: 2s;
   }
+}
+
+/* ── Page change: only the content fades, the sidebar stays put ── */
+html:active-view-transition {
+  .main-layout__content {
+    view-transition-name: jk-page;
+  }
+
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    animation: none;
+  }
+}
+
+::view-transition-old(jk-page) {
+  animation: jkPageOut 0.12s ease both;
+}
+
+::view-transition-new(jk-page) {
+  animation: jkPageIn 0.22s ease 0.06s both;
+}
+
+@keyframes jkPageOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes jkPageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+html.jk-reduce-motion {
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* The PrimeNG placeholders still used in small spots match app-skeleton. */
+.p-skeleton {
+  background: #e9edf5;
+  border-radius: 999px;
 }

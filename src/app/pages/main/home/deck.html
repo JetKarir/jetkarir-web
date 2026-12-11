@@ -1,0 +1,62 @@
+<p-toast position="top-center" />
+
+<div class="home__toolbar">
+  <label class="home__search">
+    <ng-icon name="matSearchOutline" size="17px" />
+    @let hint = kind() === 'jobs' ? 'Search jobs, company, skills...' : 'Search jobs, people, companies...';
+    <input type="search" [value]="query()" (input)="search($any($event.target).value)" [placeholder]="hint | t" [attr.aria-label]="hint | t" />
+  </label>
+  <button type="button" class="home__filter" [class.is-on]="filtered()" (click)="filterOpen.set(true)" [attr.aria-label]="'Search filter' | t" [title]="'Search filter' | t">
+    <ng-icon name="matTuneOutline" size="18px" />
+  </button>
+</div>
+
+<div class="home__deck">
+  @if (current(); as shown) {
+    @if (!isAd(shown) && !loading()) {
+      <div class="home__layer home__layer--far"></div>
+      <div class="home__layer home__layer--near"></div>
+    }
+  }
+
+  @if (loading()) {
+    <div class="home__card">
+      <app-skeleton type="post" />
+    </div>
+  } @else {
+    @for (item of current() ? [current()!] : []; track item.key) {
+      <app-swipe class="home__card" [rightLabel]="isAd(item) ? '' : item.job ? 'APPLY' : 'LIKE'" [disabled]="acting()" (left)="skip()" (right)="swipedRight()">
+        <app-feed-card [item]="item" (offer)="openOffer(item)" (removed)="drop(item)" (blocked)="block(item)" (reported)="report(item, $event)" />
+      </app-swipe>
+    } @empty {
+      <div class="home__card home__card--empty">
+        <ng-icon name="matWorkOutline" size="40px" />
+        @if (kind() === 'jobs') {
+          <p>{{ 'No jobs found' | t }}</p>
+          <small>{{ (query() ? 'Try a different search.' : 'You have seen every job.') | t }}</small>
+        } @else {
+          <p>{{ 'Nothing new to discover.' | t }}</p>
+          <a routerLink="/jobs" [queryParams]="{ tab: 'find' }">{{ 'Browse All Jobs' | t }}</a>
+        }
+      </div>
+    }
+  }
+</div>
+
+@if (currentMarks(); as list) {
+  <p class="home__marks">
+    @for (m of list; track $index) {
+      <em [class.is-met]="m.met">{{ m.met ? '✓' : '✗' }} {{ m.key | t: m.params }}</em>
+    }
+  </p>
+}
+
+<app-action-bar [small]="!!current()?.job && !isAd(current()!)" [saved]="isSaved()" [disabled]="!current() || acting()" [acceptLabel]="label(current())" (skip)="skip()" (save)="toggleSave()" (share)="share()" (comment)="comment()" (accept)="accept()" />
+
+@if (filterOpen()) {
+  <app-opportunity-filter width="576px" [place]="place()" [mode]="mode()" (applied)="applyFilter($event)" (closed)="filterOpen.set(false)" />
+}
+
+@if (talking() && current()) {
+  <app-card-talk [item]="current()!" [saved]="isSaved()" [busy]="acting()" [acceptLabel]="label(current())" (skip)="skip()" (accept)="accept()" (right)="swipedRight()" (save)="toggleSave()" (share)="share()" (offer)="openOffer(current()!)" (removed)="drop(current()!)" (blocked)="block(current()!)" (reported)="report(current()!, $event)" (closed)="closeTalk()" />
+}

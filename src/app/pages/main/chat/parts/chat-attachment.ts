@@ -2,21 +2,25 @@ import { Component, DestroyRef, OnInit, inject, input, output, signal } from '@a
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matDownloadOutline, matDescriptionOutline, matPlayArrowOutline, matPauseOutline, matCloseOutline } from '@ng-icons/material-symbols/outline';
 import { SkeletonModule } from 'primeng/skeleton';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { TPipe } from '../../../../core/i18n/t.pipe';
 import { ChatService } from '../../../../core/services/main/chat/chat.service';
 import { ChatMessage } from '../../../../core/models/interface/chat.interface';
-import { clock, fileSize } from './files';
+import { clock } from './files';
+import { FileCard } from './file-card';
 
 /** The image, file or voice recording of a message, fetched with the user's token. */
 @Component({
   selector: 'app-chat-attachment',
-  imports: [NgIcon, TPipe, SkeletonModule],
+  imports: [NgIcon, TPipe, SkeletonModule, FileCard],
   providers: [provideIcons({ matDownloadOutline, matDescriptionOutline, matPlayArrowOutline, matPauseOutline, matCloseOutline })],
   templateUrl: './chat-attachment.html',
   styleUrl: './chat-attachment.scss',
 })
 export class ChatAttachment implements OnInit {
   private chat = inject(ChatService);
+  private sanitizer = inject(DomSanitizer);
+  private frame?: SafeResourceUrl;
 
   message = input.required<ChatMessage>();
   /** An image finished loading and changed the height of the list. */
@@ -32,7 +36,6 @@ export class ChatAttachment implements OnInit {
   private audio?: HTMLAudioElement;
   private destroyed = false;
 
-  size = fileSize;
   clock = clock;
 
   constructor() {
@@ -78,6 +81,21 @@ export class ChatAttachment implements OnInit {
       a.download = this.message().attachment!.name;
       a.click();
     });
+  }
+
+  isPdf() {
+    return this.message().attachment?.name.toLowerCase().endsWith('.pdf') ?? false;
+  }
+
+  /** A PDF is read here in the chat; other documents are downloaded. */
+  open() {
+    if (!this.isPdf()) return this.save();
+    this.load(() => this.zoomed.set(true));
+  }
+
+  /** Only ever the local address of a file this component downloaded itself. */
+  trusted(url: string) {
+    return (this.frame ??= this.sanitizer.bypassSecurityTrustResourceUrl(url));
   }
 
   toggle() {

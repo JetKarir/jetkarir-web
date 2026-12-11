@@ -108,7 +108,7 @@
       <button type="button" [class.is-on]="p.liked" [disabled]="busy()" (click)="toggle('LIKE')" [attr.aria-pressed]="p.liked" [attr.aria-label]="'Like' | t" [title]="'Like' | t">
         <ng-icon [name]="p.liked ? 'matFavoriteFillOutline' : 'matFavoriteOutline'" size="19px" /> {{ p.likes }}
       </button>
-      <a [routerLink]="['/posts', p.id]" [attr.aria-label]="'Comments' | t" [title]="'Comments' | t">
+      <a appDetail="post" [detailId]="p.id" [attr.aria-label]="'Comments' | t" [title]="'Comments' | t">
         <ng-icon name="matChatBubbleOutline" size="19px" /> {{ p.comments }}
       </a>
       <button type="button" (click)="share()" [attr.aria-label]="'Share' | t" [title]="'Share' | t">

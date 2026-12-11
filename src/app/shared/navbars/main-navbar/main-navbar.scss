@@ -6,7 +6,7 @@
     flex-direction: column;
     width: 300px;
     flex-shrink: 0;
-    height: 100vh;
+    height: var(--jk-app-h, 100vh);
     position: sticky;
     top: 0;
     border-right: 1px solid rgba(197, 198, 208, 0.3);
@@ -39,7 +39,7 @@
     gap: 0.75rem;
     padding: 0.5rem 1rem;
     border-radius: 12px;
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
     font-size: 0.75rem;
     line-height: 1.25rem;
     font-weight: 500;
@@ -81,7 +81,7 @@
     color: #261a00;
     border: none;
     border-radius: 14px;
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
     font-size: 0.84rem;
     font-weight: 700;
     cursor: pointer;
@@ -155,7 +155,7 @@
 
   &__user-name {
     display: block;
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
     font-size: 0.8rem;
     font-weight: 700;
     color: var(--jk-color-primary);
@@ -166,7 +166,7 @@
 
   &__user-handle {
     display: block;
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
     font-size: 0.7rem;
     color: #757680;
     white-space: nowrap;
@@ -215,7 +215,7 @@
     border: none;
     border-radius: 8px;
     background: none;
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
     font-size: 0.875rem;
     font-weight: 600;
     cursor: pointer;
@@ -256,7 +256,7 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0.4rem 0.75rem;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
   font-size: 0.875rem;
   font-weight: 600;
 
