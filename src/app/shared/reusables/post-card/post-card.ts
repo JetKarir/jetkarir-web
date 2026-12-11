@@ -1,7 +1,8 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { matAttachFileOutline, matBarChartOutline, matBookmarkOutline, matChatBubbleOutline, matDeleteOutline, matEditOutline, matFavoriteOutline, matMoreVertOutline, matMusicNoteOutline, matShareOutline } from '@ng-icons/material-symbols/outline';
+import { matAttachFileOutline, matBarChartOutline, matBlockOutline, matFlagOutline, matVerifiedOutline, matBookmarkOutline, matChatBubbleOutline, matDeleteOutline, matEditOutline, matFavoriteOutline, matMoreVertOutline, matMusicNoteOutline, matShareOutline } from '@ng-icons/material-symbols/outline';
 import { matBookmarkFillOutline, matFavoriteFillOutline } from '@ng-icons/material-symbols/outline';
 import { MessageService } from 'primeng/api';
 import { tr } from '../../../core/i18n/i18n.service';
@@ -16,8 +17,8 @@ import { sharePost } from './share';
 /** One feed post. It saves its own likes and saves; the parent hears about removals. */
 @Component({
   selector: 'app-post-card',
-  imports: [NgIcon, RouterLink, TPipe],
-  providers: [provideIcons({ matAttachFileOutline, matBarChartOutline, matMusicNoteOutline, matBookmarkOutline, matChatBubbleOutline, matDeleteOutline, matEditOutline, matFavoriteOutline, matMoreVertOutline, matShareOutline, matBookmarkFillOutline, matFavoriteFillOutline })],
+  imports: [NgTemplateOutlet, NgIcon, RouterLink, TPipe],
+  providers: [provideIcons({ matAttachFileOutline, matBarChartOutline, matBlockOutline, matFlagOutline, matVerifiedOutline, matMusicNoteOutline, matBookmarkOutline, matChatBubbleOutline, matDeleteOutline, matEditOutline, matFavoriteOutline, matMoreVertOutline, matShareOutline, matBookmarkFillOutline, matFavoriteFillOutline })],
   templateUrl: './post-card.html',
   styleUrl: './post-card.scss',
   host: { '(document:click)': 'closeMenu($event)' },
@@ -26,6 +27,14 @@ export class PostCard {
   post = input.required<Post>();
   /** Off where the page has its own action bar (the home feed). */
   actions = input(true);
+  /** The home feed's look: a cover with the author's picture on it, then the title. */
+  preview = input(false);
+  /** The preview names the author by username, as the design does. */
+  handle = computed(() => {
+    const by = this.view().team ?? this.view().author;
+    return by.username ? '@' + by.username : by.name;
+  });
+  cover = computed(() => this.view().banner?.url ?? this.view().images[0]?.url);
   /** The post is gone from this reader's view: deleted, reported or its author blocked. */
   removed = output<Post>();
   /** My like or save changed. */

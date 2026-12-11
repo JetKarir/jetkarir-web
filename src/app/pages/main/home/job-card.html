@@ -1,0 +1,61 @@
+@let job_ = job();
+<div class="banner">
+  @if (job_.bannerUrl) {
+    <img class="banner__img" [src]="job_.bannerUrl" alt="" draggable="false" />
+  }
+  <span class="logo">
+    @if (job_.company?.logoUrl) {
+      <img [src]="job_.company!.logoUrl" alt="" draggable="false" />
+    } @else {
+      <span [style.background]="tint(job_.companyName ?? '').background" [style.color]="tint(job_.companyName ?? '').color">{{ initials(job_.companyName ?? '').slice(0, 1) }}</span>
+    }
+  </span>
+  <div class="corner">
+    @if (job_.matchScore) {
+      <span class="match">{{ job_.matchScore }}% Match</span>
+    }
+    <div class="menu">
+      <button type="button" class="more" (click)="menu.set(menu() === 'closed' ? 'open' : 'closed')" [attr.aria-expanded]="menu() !== 'closed'" [attr.aria-label]="'Job menu' | t">
+        <ng-icon name="matMoreVertOutline" size="19px" />
+      </button>
+      @if (menu() !== 'closed') {
+        <div class="list" role="menu">
+          @if (menu() === 'report') {
+            <button type="button" role="menuitem" (click)="menu.set('closed'); reported.emit('Spam')">{{ 'Spam' | t }}</button>
+            <button type="button" role="menuitem" (click)="menu.set('closed'); reported.emit('Scam')">{{ 'Scam or fraud' | t }}</button>
+            <button type="button" role="menuitem" (click)="menu.set('closed'); reported.emit('Offensive')">{{ 'Offensive content' | t }}</button>
+          } @else {
+            <button type="button" role="menuitem" (click)="menu.set('closed'); blocked.emit()"><ng-icon name="matBlockOutline" size="18px" /> {{ 'Block' | t }}</button>
+            <button type="button" role="menuitem" class="is-danger" (click)="menu.set('report')"><ng-icon name="matFlagOutline" size="18px" /> {{ 'Report' | t }}</button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</div>
+
+<div class="body">
+  <h2 class="title">{{ job_.title }}</h2>
+  <p class="company">
+    {{ job_.companyName }}
+    @if (job_.company?.verified) {
+      <ng-icon name="matVerifiedOutline" [size]="detail() ? '15px' : '14px'" [attr.aria-label]="'Verified' | t" />
+    }
+  </p>
+  <div class="chips">
+    @for (chip of chips(); track chip[0]) {
+      <span><ng-icon [name]="chip[0]" [size]="detail() ? '14px' : '12px'" />{{ chip[1] }}</span>
+    }
+  </div>
+  <div class="summary" [innerHTML]="summary()"></div>
+  @for (part of sections(); track part.title) {
+    <section>
+      <h3>{{ part.title | t }}</h3>
+      <ul>
+        @for (line of part.lines; track $index) {
+          <li>{{ line }}</li>
+        }
+      </ul>
+    </section>
+  }
+</div>

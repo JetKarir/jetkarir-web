@@ -1,5 +1,30 @@
 @let p = view();
-<article class="post">
+<article class="post" [class.post--preview]="preview()">
+  @if (preview()) {
+    <div class="post__cover">
+      @if (cover()) {
+        <img [src]="cover()" alt="" draggable="false" />
+      }
+      <div class="post__cover-menu"><ng-container [ngTemplateOutlet]="menuBox" /></div>
+      <a class="post__cover-face" [routerLink]="link()" [attr.aria-label]="name()">
+        @if (avatar()) {
+          <img [src]="avatar()" alt="" draggable="false" />
+        } @else {
+          {{ initials(name()) }}
+        }
+      </a>
+    </div>
+    <h2 class="post__title">{{ p.title }}</h2>
+    <p class="post__by">
+      <a [routerLink]="link()">{{ handle() }}</a>
+      @if (p.team ? p.team.verified : p.author.verified) {
+        <ng-icon name="matVerifiedOutline" size="15px" [attr.aria-label]="'Verified' | t" />
+      }
+      @if (p.promoted) {
+        · <strong>{{ 'Promoted' | t }}</strong>
+      }
+    </p>
+  } @else {
   <header class="post__head">
     <a class="post__avatar" [routerLink]="link()" [style.background]="tint(name()).background" [style.color]="tint(name()).color" tabindex="-1" aria-hidden="true">
       @if (avatar()) {
@@ -29,35 +54,11 @@
       </span>
     </div>
 
-    <div class="post__menu-wrap">
-      <button type="button" class="post__icon-btn" (click)="menu.set(menu() === 'closed' ? 'open' : 'closed')" [attr.aria-expanded]="menu() !== 'closed'" [attr.aria-label]="'Post menu' | t" [title]="'Post menu' | t">
-        <ng-icon name="matMoreVertOutline" size="20px" />
-      </button>
-      @if (menu() !== 'closed') {
-        <div class="post__menu" role="menu">
-          @if (menu() === 'delete') {
-            <p>{{ 'Delete this post? This cannot be undone.' | t }}</p>
-            <button type="button" role="menuitem" class="post__danger" (click)="remove()">{{ 'Delete' | t }}</button>
-            <button type="button" role="menuitem" (click)="menu.set('closed')">{{ 'Cancel' | t }}</button>
-          } @else if (menu() === 'report') {
-            <p>{{ 'Why are you reporting this post?' | t }}</p>
-            <button type="button" role="menuitem" (click)="report('Spam')">{{ 'Spam' | t }}</button>
-            <button type="button" role="menuitem" (click)="report('Scam')">{{ 'Scam or fraud' | t }}</button>
-            <button type="button" role="menuitem" (click)="report('Offensive')">{{ 'Offensive content' | t }}</button>
-          } @else if (p.mine) {
-            <button type="button" role="menuitem" (click)="manage()"><ng-icon name="matBarChartOutline" size="16px" /> {{ 'Manage' | t }}</button>
-            <button type="button" role="menuitem" (click)="edit()"><ng-icon name="matEditOutline" size="16px" /> {{ 'Edit' | t }}</button>
-            <button type="button" role="menuitem" class="post__danger" (click)="menu.set('delete')"><ng-icon name="matDeleteOutline" size="16px" /> {{ 'Delete' | t }}</button>
-          } @else {
-            <button type="button" role="menuitem" (click)="menu.set('report')">{{ 'Report post' | t }}</button>
-            <button type="button" role="menuitem" class="post__danger" (click)="block()">{{ 'Block {name}' | t: { name: p.author.name } }}</button>
-          }
-        </div>
-      }
-    </div>
+    <ng-container [ngTemplateOutlet]="menuBox" />
   </header>
+  }
 
-  @if (p.banner) {
+  @if (p.banner && !preview()) {
     <div class="post__images">
       <img [src]="p.banner.url" [alt]="p.title" loading="lazy" draggable="false" />
     </div>
@@ -70,7 +71,9 @@
     </div>
   }
 
-  <h2 class="post__title">{{ p.title }}</h2>
+  @if (!preview()) {
+    <h2 class="post__title">{{ p.title }}</h2>
+  }
   <div class="post__body" [innerHTML]="body()"></div>
 
   @for (file of p.attachments; track file.key) {
@@ -117,3 +120,36 @@
     </footer>
   }
 </article>
+
+<ng-template #menuBox>
+  @let p = view();
+    <div class="post__menu-wrap">
+      <button type="button" class="post__icon-btn" (click)="menu.set(menu() === 'closed' ? 'open' : 'closed')" [attr.aria-expanded]="menu() !== 'closed'" [attr.aria-label]="'Post menu' | t" [title]="'Post menu' | t">
+        <ng-icon name="matMoreVertOutline" size="20px" />
+      </button>
+      @if (menu() !== 'closed') {
+        <div class="post__menu" role="menu">
+          @if (menu() === 'delete') {
+            <p>{{ 'Delete this post? This cannot be undone.' | t }}</p>
+            <button type="button" role="menuitem" class="post__danger" (click)="remove()">{{ 'Delete' | t }}</button>
+            <button type="button" role="menuitem" (click)="menu.set('closed')">{{ 'Cancel' | t }}</button>
+          } @else if (menu() === 'report') {
+            <p>{{ 'Why are you reporting this post?' | t }}</p>
+            <button type="button" role="menuitem" (click)="report('Spam')">{{ 'Spam' | t }}</button>
+            <button type="button" role="menuitem" (click)="report('Scam')">{{ 'Scam or fraud' | t }}</button>
+            <button type="button" role="menuitem" (click)="report('Offensive')">{{ 'Offensive content' | t }}</button>
+          } @else if (p.mine) {
+            <button type="button" role="menuitem" (click)="manage()"><ng-icon name="matBarChartOutline" size="16px" /> {{ 'Manage' | t }}</button>
+            <button type="button" role="menuitem" (click)="edit()"><ng-icon name="matEditOutline" size="16px" /> {{ 'Edit' | t }}</button>
+            <button type="button" role="menuitem" class="post__danger" (click)="menu.set('delete')"><ng-icon name="matDeleteOutline" size="16px" /> {{ 'Delete' | t }}</button>
+          } @else if (preview()) {
+            <button type="button" role="menuitem" (click)="block()"><ng-icon name="matBlockOutline" size="18px" /> {{ 'Block' | t }}</button>
+            <button type="button" role="menuitem" class="post__danger" (click)="menu.set('report')"><ng-icon name="matFlagOutline" size="18px" /> {{ 'Report' | t }}</button>
+          } @else {
+            <button type="button" role="menuitem" (click)="menu.set('report')">{{ 'Report post' | t }}</button>
+            <button type="button" role="menuitem" class="post__danger" (click)="block()">{{ 'Block {name}' | t: { name: p.author.name } }}</button>
+          }
+        </div>
+      }
+    </div>
+</ng-template>

@@ -5,7 +5,7 @@
         <ng-icon name="matSearchOutline" size="17px" />
         <input type="search" [value]="query()" (input)="query.set($any($event.target).value)" [placeholder]="'Search jobs, people, companies...' | t" [attr.aria-label]="'Search jobs, people, companies...' | t" />
       </label>
-      <button type="button" class="ex__filter" [class.is-on]="filtered()" (click)="openFilter()" [attr.aria-label]="'Search filter' | t" [title]="'Search filter' | t">
+      <button type="button" class="ex__filter" [class.is-on]="filtered()" (click)="filterOpen.set(true)" [attr.aria-label]="'Search filter' | t" [title]="'Search filter' | t">
         <ng-icon name="matTuneOutline" size="18px" />
       </button>
     </div>
@@ -120,13 +120,5 @@
 </div>
 
 @if (filterOpen()) {
-  <app-modal title="Filter opportunities" width="448px" [plain]="true" (closed)="filterOpen.set(false)">
-    <div class="ex__fields">
-      <label for="explore-place">{{ 'Location' | t }}</label>
-      <app-select inputId="explore-place" [searchable]="true" [external]="true" [clearable]="true" (searched)="searchRegions($event)" [options]="regionOptions()" [selectedText]="placeText()" [value]="draftPlace?.code ?? ''" (changed)="pickPlace($event)" [placeholder]="'All locations' | t" />
-      <label for="explore-mode">{{ 'Workplace Type' | t }}</label>
-      <app-select inputId="explore-mode" [options]="modes()" [value]="draftMode" (changed)="draftMode = $event" [placeholder]="'All types' | t" />
-      <button type="button" class="ex__apply" (click)="applyFilter()">{{ 'Apply filter' | t }}</button>
-    </div>
-  </app-modal>
+  <app-opportunity-filter [place]="place()" [mode]="mode()" (applied)="applyFilter($event)" (closed)="filterOpen.set(false)" />
 }

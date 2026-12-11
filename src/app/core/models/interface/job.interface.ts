@@ -10,6 +10,7 @@ export interface JobCompany {
   name: string;
   logoUrl?: string;
   verificationStatus?: string;
+  verified?: boolean;
 }
 
 export interface JobListItem {
@@ -34,12 +35,32 @@ export interface JobListItem {
   status: string;
   tags?: string[];
   responsibilities?: string;
+  description?: string;
+  requirements?: string;
+  benefits?: string;
   audience?: 'PUBLIC' | 'CLOSE_FRIENDS';
   promoted?: boolean;
   hiringEnds?: string;
   bannerUrl?: string;
   isSaved?: boolean;
   hasApplied?: boolean;
+  ageMin?: number;
+  ageMax?: number;
+  minimumExperienceYears?: number;
+  maximumExperienceYears?: number;
+  commentsOff?: boolean;
+  comments?: number;
+  /** People who shared it. */
+  shares?: number;
+}
+
+/** A comment under a job or a post. */
+export interface JobComment {
+  id: string;
+  body: string;
+  createdAt: string;
+  author: { userId: string; username: string; name: string; avatarUrl?: string };
+  canDelete: boolean;
 }
 
 export interface JobAd {

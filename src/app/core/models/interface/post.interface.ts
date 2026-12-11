@@ -5,7 +5,7 @@ export interface PostImage {
 
 export type Audience = 'PUBLIC' | 'CLOSE_FRIENDS';
 export type PostStatus = 'DRAFT' | 'PUBLISHED';
-export type ReactionKind = 'LIKE' | 'SAVE' | 'SKIP';
+export type ReactionKind = 'LIKE' | 'SAVE' | 'SKIP' | 'SHARE';
 
 export interface PostAttachment {
   key: string;
@@ -33,9 +33,9 @@ export interface Post {
   expiresAt?: string;
   publishedAt?: string;
   createdAt: string;
-  author: { userId: string; username: string; name: string; avatarUrl?: string };
+  author: { userId: string; username: string; name: string; avatarUrl?: string; verified?: boolean };
   /** Set when posted in a team's name. */
-  team?: { username: string; name: string; avatarUrl?: string };
+  team?: { username: string; name: string; avatarUrl?: string; verified?: boolean };
   mine: boolean;
   likes: number;
   comments: number;
@@ -43,6 +43,8 @@ export interface Post {
   saved: boolean;
   /** Shown because of a running ad. */
   promoted: boolean;
+  /** People who shared it. */
+  shares?: number;
 }
 
 export interface PostInput {

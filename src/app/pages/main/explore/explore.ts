@@ -1,6 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { matApartmentOutline, matLocationOnOutline, matScheduleOutline, matSearchOutline, matTuneOutline } from '@ng-icons/material-symbols/outline';
@@ -16,8 +15,7 @@ import { PostService } from '../../../core/services/main/post/post.service';
 import { TeamService } from '../../../core/services/main/team/team.service';
 import { initials, tint } from '../../../shared/reusables/main-contacts/main-contacts';
 import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
-import { Modal } from '../../../shared/reusables/modal/modal';
-import { Select } from '../../../shared/reusables/select/select';
+import { OpportunityChoice, OpportunityFilter, choiceParams } from '../../../shared/reusables/opportunity-filter/opportunity-filter';
 
 export type ExploreTab = 'forYou' | 'following' | 'jobs' | 'people' | 'companies';
 type Card = { key: string; job?: JobListItem; post?: Post };
@@ -42,7 +40,7 @@ export function mix(jobs: JobListItem[], posts: Post[]): Card[] {
 /** Explore (/explore): jobs, posts, people and companies in one place. */
 @Component({
   selector: 'app-explore',
-  imports: [FormsModule, RouterLink, NgIcon, TPipe, SkeletonModule, MainWidget, Modal, Select],
+  imports: [RouterLink, NgIcon, TPipe, SkeletonModule, MainWidget, OpportunityFilter],
   providers: [provideIcons({ matApartmentOutline, matLocationOnOutline, matScheduleOutline, matSearchOutline, matTuneOutline })],
   templateUrl: './explore.html',
   styleUrls: ['../../../shared/styles/edit-page.scss', './explore.scss'],
@@ -71,15 +69,9 @@ export class ExplorePage {
 
   // ---- the job filter ----
   filterOpen = signal(false);
-  regions = signal<Region[]>([]);
-  modes = signal<{ value: string; label: string }[]>([]);
   place = signal<Region | null>(null);
   mode = signal('');
-  draftPlace: Region | null = null;
-  draftMode = '';
   filtered = computed(() => !!this.place() || !!this.mode());
-  regionOptions = computed(() => this.regions().map((r) => ({ value: r.code, label: r.province ? `${r.name}, ${r.province}` : r.name })));
-  private regionQuery = new Subject<string>();
   private reload = new Subject<void>();
 
   constructor() {
@@ -109,14 +101,6 @@ export class ExplorePage {
         this.found.set(found);
         this.loading.set(false);
       });
-
-    this.regionQuery
-      .pipe(
-        debounceTime(200),
-        switchMap((q) => this.jobs.regions(q).pipe(catchError(() => of(null)))),
-        takeUntilDestroyed(),
-      )
-      .subscribe((res) => this.regions.set(res?.data ?? []));
   }
 
   retry() {
@@ -128,17 +112,13 @@ export class ExplorePage {
     if (tab === 'companies') return this.teams.search(q).pipe(map((teams) => ({ ...NOTHING, teams })));
 
     const following = tab === 'following';
-    const place = this.place();
     const params: JobSearchParams = {
       q,
       following,
       // For You is ranked for the reader; the other tabs are newest first
       sort: tab === 'forYou' ? 'relevance' : undefined,
       limit: 30,
-      // a province has no province above it
-      city: place?.province ? place.name : undefined,
-      province: place && !place.province ? place.name : undefined,
-      workModeIds: this.mode() ? [Number(this.mode())] : undefined,
+      ...choiceParams({ place: this.place(), mode: this.mode() }),
     };
     const jobs = this.jobs.searchJobs(params).pipe(map((r) => r.data ?? []));
     if (tab === 'jobs') return jobs.pipe(map((list) => ({ ...NOTHING, cards: mix(list, []) })));
@@ -147,33 +127,9 @@ export class ExplorePage {
     );
   }
 
-  openFilter() {
-    this.draftPlace = this.place();
-    this.draftMode = this.mode();
-    if (!this.modes().length) {
-      this.jobs.getMasterData('work-modes').subscribe((r) =>
-        this.modes.set([{ value: '', label: 'All types' }, ...(r.data ?? []).map((m) => ({ value: String(m.id), label: m.name }))]),
-      );
-    }
-    this.filterOpen.set(true);
-  }
-
-  searchRegions(query: string) {
-    this.regionQuery.next(query.trim());
-  }
-
-  pickPlace(code: string) {
-    this.draftPlace = this.regions().find((r) => r.code === code) ?? null;
-  }
-
-  placeText() {
-    const p = this.draftPlace;
-    return p ? (p.province ? `${p.name}, ${p.province}` : p.name) : '';
-  }
-
-  applyFilter() {
-    this.place.set(this.draftPlace);
-    this.mode.set(this.draftMode);
+  applyFilter(choice: OpportunityChoice) {
+    this.place.set(choice.place);
+    this.mode.set(choice.mode);
     this.filterOpen.set(false);
   }
 

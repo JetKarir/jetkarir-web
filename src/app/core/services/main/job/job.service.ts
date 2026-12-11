@@ -5,7 +5,7 @@ import { environment } from '../../../../../env/environment';
 import { ApiResponse } from '../../../models/interface/api-response.interface';
 import {
   JobListItem,
-  JobDetail,
+  JobComment, JobDetail,
   JobStats,
   Region,
   JobSearchParams,
@@ -93,6 +93,36 @@ export class JobService {
 
   jobStats(jobId: string) {
     return this.http.get<ApiResponse<JobStats>>(`${BASE}/jobs/${jobId}/stats`);
+  }
+
+  /** Keeps a job out of my home feed. */
+  skipJob(jobId: string) {
+    return this.http.post<ApiResponse<unknown>>(`${BASE}/jobs/${jobId}/skip`, {});
+  }
+
+  reportJob(jobId: string, reason: string) {
+    return this.http.post<ApiResponse<unknown>>(`${BASE}/jobs/${jobId}/report`, { reason });
+  }
+
+  shareJob(jobId: string) {
+    return this.http.post<ApiResponse<unknown>>(`${BASE}/jobs/${jobId}/share`, {});
+  }
+
+  /** Hides everything from the team behind a job. */
+  blockTeam(jobId: string) {
+    return this.http.post<ApiResponse<unknown>>(`${BASE}/jobs/${jobId}/block`, {});
+  }
+
+  comments(jobId: string) {
+    return this.http.get<ApiResponse<JobComment[]>>(`${BASE}/jobs/${jobId}/comments`);
+  }
+
+  comment(jobId: string, body: string) {
+    return this.http.post<ApiResponse<JobComment[]>>(`${BASE}/jobs/${jobId}/comments`, { body });
+  }
+
+  deleteComment(jobId: string, commentId: string) {
+    return this.http.delete<ApiResponse<unknown>>(`${BASE}/jobs/${jobId}/comments/${commentId}`);
   }
 
   saveJob(jobId: string) {

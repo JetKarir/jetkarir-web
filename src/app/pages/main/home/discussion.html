@@ -1,0 +1,95 @@
+<header>
+  @if (limited()) {
+    <span class="face face--ad"><ng-icon name="matCampaignOutline" size="22px" /></span>
+  } @else {
+    <span class="face" [style.background]="tint(by().name).background" [style.color]="tint(by().name).color">
+      @if (by().avatar) {
+        <img [src]="by().avatar" alt="" />
+      } @else {
+        {{ initials(by().name) }}
+      }
+    </span>
+  }
+  <div class="who">
+    <h3>{{ by().name }}</h3>
+    <p>
+      {{ by().username ? '@' + by().username : '' }}
+      @if (limited()) {
+        · Sponsored
+      }
+    </p>
+  </div>
+  @if (limited()) {
+    <span class="limited">{{ 'Limited comments' | t }}</span>
+  } @else {
+    <button type="button" class="close" (click)="closed.emit()" [attr.aria-label]="'Close comments' | t" [title]="'Close comments' | t">
+      <ng-icon name="matKeyboardDoubleArrowLeftOutline" size="22px" />
+    </button>
+  }
+</header>
+
+<div class="list" aria-live="polite">
+  @if (loading()) {
+    <p class="note">{{ 'Loading…' | t }}</p>
+  } @else if (failed()) {
+    <p class="note">
+      {{ 'Could not load comments.' | t }}
+      <button type="button" class="link" (click)="load()">{{ 'Try again' | t }}</button>
+    </p>
+  } @else {
+    @for (c of comments(); track c.id) {
+      <article>
+        <div class="author">
+          <span class="face face--small" [style.background]="tint(c.author.name).background" [style.color]="tint(c.author.name).color">
+            @if (c.author.avatarUrl) {
+              <img [src]="c.author.avatarUrl" alt="" />
+            } @else {
+              {{ initials(c.author.name) }}
+            }
+          </span>
+          <div>
+            <p class="author__name">{{ c.author.name }}</p>
+            <p class="author__when">
+              {{ when(c.createdAt) }}
+              @if (c.canDelete) {
+                · <button type="button" class="link" (click)="remove(c)">{{ 'Delete' | t }}</button>
+              }
+            </p>
+          </div>
+        </div>
+        <p class="body">{{ c.body }}</p>
+      </article>
+    } @empty {
+      <div class="empty">
+        <ng-icon name="matChatBubbleOutline" size="24px" />
+        <p>{{ 'No comments yet.' | t }}</p>
+        @if (!limited() && !off()) {
+          <small>{{ 'Be the first to comment.' | t }}</small>
+        }
+      </div>
+    }
+  }
+</div>
+
+<footer>
+  @if (!limited()) {
+    <div class="counts">
+      @if (likes() !== undefined) {
+        <span [title]="'Like' | t"><ng-icon class="blue" name="matCheckCircleOutline" size="22px" />{{ likes() }}</span>
+      }
+      <span [title]="'Comments' | t"><ng-icon name="matChatBubbleOutline" size="21px" />{{ comments().length }}</span>
+      <span [title]="'Share' | t"><ng-icon name="matForwardOutline" size="22px" />{{ shares() }}</span>
+    </div>
+  }
+  @if (limited()) {
+    <p class="rule">{{ 'The advertiser limits comments. You cannot send new ones.' | t }}</p>
+  } @else if (off()) {
+    <p class="rule">{{ 'Comments are turned off for this post.' | t }}</p>
+  }
+  <form (ngSubmit)="send()" [class.is-off]="limited() || off()">
+    <textarea name="comment" rows="1" maxlength="1000" [(ngModel)]="draft" (keydown.enter)="enter($event)" [disabled]="limited() || off()" [placeholder]="(limited() ? 'Comments are off for ads' : 'Write a comment…') | t" [attr.aria-label]="'Write a comment…' | t"></textarea>
+    <button type="submit" [disabled]="limited() || off() || sending() || !draft.trim()" [attr.aria-label]="'Send' | t">
+      <ng-icon name="matSendOutline" size="18px" />
+    </button>
+  </form>
+</footer>
