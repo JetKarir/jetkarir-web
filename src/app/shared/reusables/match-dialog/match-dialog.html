@@ -16,7 +16,9 @@
       @let d = data()!;
       @let total = d.matched.length + d.missing.length;
       <p class="match__detail">
-        @if (total) {
+        @if (d.source === 'ai' && d.detail) {
+          {{ d.detail }}
+        } @else if (total) {
           {{ '{name} lists {hit} of the {total} skills this job asks for. The score is 40, plus up to 60 for the skills that match.' | t: { name: target().name, hit: d.matched.length, total: total } }}
         } @else {
           {{ 'This job lists no skills, so anyone with skills on their profile scores 60%.' | t }}

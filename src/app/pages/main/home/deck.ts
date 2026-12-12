@@ -10,13 +10,11 @@ import { ToastModule } from 'primeng/toast';
 import { Observable, Subject, catchError, debounce, forkJoin, map, of, switchMap, timer } from 'rxjs';
 import { tr } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
-import { FilterCriterion, JobListItem, Region } from '../../../core/models/interface/job.interface';
+import { JobListItem, Region } from '../../../core/models/interface/job.interface';
 import { Post } from '../../../core/models/interface/post.interface';
 import { JobService } from '../../../core/services/main/job/job.service';
 import { PostService } from '../../../core/services/main/post/post.service';
 import { AccountService } from '../../../core/services/main/settings/account.service';
-import { PremiumService } from '../../../core/services/main/premium/premium.service';
-import { FilterMark } from '../../../shared/reusables/ai-filter/ai-filter';
 import { OpportunityChoice, OpportunityFilter, choiceParams } from '../../../shared/reusables/opportunity-filter/opportunity-filter';
 import { sharePost } from '../../../shared/reusables/post-card/share';
 import { ActionBar } from './action-bar';
@@ -27,15 +25,6 @@ import { Swipe } from './swipe';
 
 /** An ad comes up after this many cards have been dealt with. */
 const CARDS_PER_AD = 5;
-
-/** How one criterion of an AI search reads under a job. */
-function mark(c: FilterCriterion, met: boolean): FilterMark {
-  const n = c.min ?? c.max ?? 0;
-  if (c.kind === 'word') return { met, key: c.word ?? '', params: {} };
-  if (c.kind === 'age') return { met, key: 'Accepts age {n}', params: { n } };
-  if (c.kind === 'experience') return { met, key: 'Open to {n} years of experience', params: { n } };
-  return { met, key: 'Salary from {n} million', params: { n } };
-}
 
 const PAGE = 20;
 
@@ -56,7 +45,6 @@ export class Deck implements OnInit {
   private account = inject(AccountService);
   private router = inject(Router);
   private toast = inject(MessageService);
-  private premium = inject(PremiumService);
   private destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
 
@@ -100,10 +88,6 @@ export class Deck implements OnInit {
   filtered = computed(() => !!this.place() || !!this.mode());
   private reload = new Subject<void>();
 
-  // ---- AI search, for the paid plans ----
-  private plan = signal('');
-  private marks = signal<ReadonlyMap<string, FilterMark[]>>(new Map());
-  currentMarks = computed(() => this.marks().get(this.current()?.key ?? '') ?? null);
   private typed = new Subject<void>();
   /** The last load filled its page, so there may be more behind it. */
   private more = false;
@@ -112,12 +96,6 @@ export class Deck implements OnInit {
   talking = signal(false);
 
   ngOnInit() {
-    if (this.kind() === 'jobs') {
-      this.premium
-        .overview()
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe({ next: (o) => this.plan.set(o.current?.planCode ?? 'FREE'), error: () => {} });
-    }
     this.reload.pipe(switchMap(() => this.load()), takeUntilDestroyed(this.destroyRef)).subscribe((items) => {
       this.items.set(items);
       this.saved.set(new Set(items.filter((i) => i.job?.isSaved || i.post?.saved).map((i) => i.key)));
@@ -140,7 +118,6 @@ export class Deck implements OnInit {
 
   private load(): Observable<FeedItem[]> {
     this.loading.set(true);
-    this.marks.set(new Map());
     const jobsDeck = this.kind() === 'jobs';
     return forkJoin({
       jobs: this.loadJobs(),
@@ -161,18 +138,7 @@ export class Deck implements OnInit {
   private loadJobs(): Observable<JobListItem[]> {
     const q = this.kind() === 'jobs' ? this.query().trim() : '';
     const params = { q: q || undefined, page: 1, limit: PAGE, hideActed: true, sort: 'relevance' as const, ...choiceParams({ place: this.place(), mode: this.mode() }) };
-    const plain = this.jobs.searchJobs(params).pipe(map((res) => res.data ?? []), catchError(() => of([] as JobListItem[])));
-    if (!q || !this.plan() || this.plan() === 'FREE') return plain;
-    return this.jobs.aiSearch(q).pipe(
-      switchMap((res) => {
-        const { criteria, jobs } = res.data;
-        // a sentence with nothing to look for is searched as ordinary words
-        if (!criteria.length) return plain;
-        this.marks.set(new Map(jobs.map((r) => [`job-${r.job.id}`, criteria.map((c, i) => mark(c, r.met[i]))])));
-        return of(jobs.map((r) => r.job).filter((j) => !j.hasApplied));
-      }),
-      catchError(() => plain),
-    );
+    return this.jobs.searchJobs(params).pipe(map((res) => res.data ?? []), catchError(() => of([] as JobListItem[])));
   }
 
   applyFilter(choice: OpportunityChoice) {

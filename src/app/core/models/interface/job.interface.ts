@@ -246,6 +246,15 @@ export interface MatchExplanation {
   matched: string[];
   partial: SkillHit[];
   missing: string[];
+  /** The AI's explanation in the asked language; absent when the rules answered. */
+  detail?: string;
+  source?: 'ai' | 'rules';
+}
+
+/** GET /jobs/{id}/insight: sentences the AI wrote; empty when the rules should answer. */
+export interface JobInsight {
+  insights: string[];
+  source: 'ai' | 'rules';
 }
 
 export interface FilterCriterion {
@@ -259,10 +268,4 @@ export interface FilterCriterion {
 export interface CandidateFilter {
   criteria: FilterCriterion[];
   people: { userId: string; met: boolean[]; age?: number; years?: number }[];
-}
-
-/** GET /job-search/ai: the jobs meeting some of what a sentence asks, best first. */
-export interface AiSearch {
-  criteria: FilterCriterion[];
-  jobs: { job: JobListItem; met: boolean[] }[];
 }

@@ -8,7 +8,7 @@ const plan = (code: string, price: number) => ({ code, name: code, price, period
 const overview = {
   available: true,
   plans: [plan('FREE', 0), plan('PRO', 120000), plan('SUITE', 1200000)],
-  comparison: [{ label: 'AI Search', free: false, pro: true, suite: true }],
+  comparison: [{ label: 'AI Auto-Apply', free: false, pro: true, suite: true }],
   pending: [],
 };
 

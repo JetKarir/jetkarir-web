@@ -54,7 +54,7 @@
               </div>
             </article>
 
-            <app-insight [lines]="insights()" [locked]="!s.suite" />
+            <app-insight [lines]="insights()" [texts]="aiInsights()" [locked]="!s.suite" />
           </div>
         } @else {
           <div class="pm__body">

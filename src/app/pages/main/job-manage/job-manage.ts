@@ -1,7 +1,7 @@
 import { Skeleton } from '../../../shared/reusables/skeleton/skeleton';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -10,6 +10,7 @@ import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
 import { Observable, forkJoin, switchMap, tap } from 'rxjs';
 import { tr } from '../../../core/i18n/i18n.service';
+import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { ApiResponse } from '../../../core/models/interface/api-response.interface';
 import { Applicant, CandidateFilter, JobDetail, JobStats } from '../../../core/models/interface/job.interface';
@@ -53,6 +54,7 @@ export class JobManagePage {
   private route = inject(ActivatedRoute);
   private toast = inject(MessageService);
   private document = inject(DOCUMENT);
+  private i18n = inject(I18nService);
   private destroyRef = inject(DestroyRef);
 
   job = signal<JobDetail | null>(null);
@@ -95,6 +97,9 @@ export class JobManagePage {
     { key: 'rejected', label: tr('Rejected') },
   ]);
 
+  /** What the AI wrote about the job, in the language in use; empty means the rules speak. */
+  aiInsights = signal<string[]>([]);
+
   insights = computed(() => (this.stats() ? jobInsights(this.stats()!, this.applicants()) : []));
 
   /** Bars of the last 7 days, as a share of the busiest one. */
@@ -115,9 +120,23 @@ export class JobManagePage {
   private id = '';
 
   constructor() {
+    // the AI writes in the language in use, so a switch asks again
+    effect(() => {
+      this.i18n.lang();
+      untracked(() => this.stats() && this.loadInsight());
+    });
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       this.id = params.get('id') ?? '';
       this.load();
+    });
+  }
+
+  /** Asks the AI for the insight in the active language; on any failure the rule-made lines stay. */
+  loadInsight() {
+    if (!this.stats()?.suite) return this.aiInsights.set([]);
+    this.jobs.insight(this.id, this.i18n.lang()).subscribe({
+      next: (r) => this.aiInsights.set(r.data.source === 'ai' ? r.data.insights : []),
+      error: () => this.aiInsights.set([]),
     });
   }
 
@@ -136,6 +155,7 @@ export class JobManagePage {
         this.applicants.set(r.applicants.data ?? []);
         this.openFromAddress();
         this.loading.set(false);
+        this.loadInsight();
       },
       error: () => {
         this.loading.set(false);

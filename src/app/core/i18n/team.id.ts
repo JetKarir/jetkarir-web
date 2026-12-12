@@ -161,7 +161,6 @@ export const TEAM_ID: Record<string, string> = {
   '{n} of {total} scored applicants match at {min}% or higher.': '{n} dari {total} pelamar yang punya skor mencapai {min}% atau lebih.',
   '{plan} feature.': 'Fitur {plan}.',
   'See plans': 'Lihat paket',
-  'AI Search': 'AI Search',
   'Example: remote Golang jobs, 3 years of experience, from 10 million': 'Contoh: lowongan Golang remote, 3 tahun pengalaman, gaji 10 juta',
   'Ordered by how much of your sentence each job meets.': 'Diurutkan dari yang paling sesuai dengan kalimatmu.',
   'Accepts age {n}': 'Menerima usia {n}',

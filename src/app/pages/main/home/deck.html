@@ -43,14 +43,6 @@
   }
 </div>
 
-@if (currentMarks(); as list) {
-  <p class="home__marks">
-    @for (m of list; track $index) {
-      <em [class.is-met]="m.met">{{ m.met ? '✓' : '✗' }} {{ m.key | t: m.params }}</em>
-    }
-  </p>
-}
-
 <app-action-bar [small]="!!current()?.job && !isAd(current()!)" [saved]="isSaved()" [disabled]="!current() || acting()" [acceptLabel]="label(current())" (skip)="skip()" (save)="toggleSave()" (share)="share()" (comment)="comment()" (accept)="accept()" />
 
 @if (filterOpen()) {

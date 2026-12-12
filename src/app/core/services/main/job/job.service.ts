@@ -6,7 +6,7 @@ import { ApiResponse } from '../../../models/interface/api-response.interface';
 import {
   JobListItem,
   JobComment, JobDetail,
-  AiSearch, CandidateFilter, MatchExplanation, JobStats, TeamDashboard,
+  CandidateFilter, MatchExplanation, JobInsight, JobStats, TeamDashboard,
   Region,
   JobSearchParams,
   JobCreateRequest,
@@ -102,8 +102,13 @@ export class JobService {
     return this.http.get<ApiResponse<TeamDashboard>>(`${BASE}/teams/${username}/dashboard`);
   }
 
-  explainMatch(jobId: string, applicationId: string) {
-    return this.http.get<ApiResponse<MatchExplanation>>(`${BASE}/jobs/${jobId}/applications/${applicationId}/match`);
+  /** lang is the language the AI writes in: the one the reader is using now. */
+  insight(jobId: string, lang: string) {
+    return this.http.get<ApiResponse<JobInsight>>(`${BASE}/jobs/${jobId}/insight`, { params: { lang } });
+  }
+
+  explainMatch(jobId: string, applicationId: string, lang: string) {
+    return this.http.get<ApiResponse<MatchExplanation>>(`${BASE}/jobs/${jobId}/applications/${applicationId}/match`, { params: { lang } });
   }
 
   filterTeamPeople(username: string, scope: 'applicants' | 'members', q: string) {
@@ -112,11 +117,6 @@ export class JobService {
 
   filterApplicants(jobId: string, q: string) {
     return this.http.get<ApiResponse<CandidateFilter>>(`${BASE}/jobs/${jobId}/candidate-filter`, { params: { q } });
-  }
-
-  /** Premium Pro: jobs found by a sentence. */
-  aiSearch(q: string) {
-    return this.http.get<ApiResponse<AiSearch>>(`${BASE}/job-search/ai`, { params: { q } });
   }
 
   jobStats(jobId: string) {

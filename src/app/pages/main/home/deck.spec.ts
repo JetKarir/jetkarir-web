@@ -4,7 +4,6 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { JobService } from '../../../core/services/main/job/job.service';
 import { PostService } from '../../../core/services/main/post/post.service';
-import { PremiumService } from '../../../core/services/main/premium/premium.service';
 import { AccountService } from '../../../core/services/main/settings/account.service';
 import { PostCard } from '../../../shared/reusables/post-card/post-card';
 import { Deck } from './deck';
@@ -19,10 +18,9 @@ describe('Deck', () => {
   });
   const post = { id: 'p1', title: 'Hello', body: 'world', author: { name: 'Ana', username: 'ana' }, saved: false, hashtags: [], attachments: [], images: [] };
 
-  function open(jobList: object[] = [job('j1'), job('j2')], apply = () => of({}), kind: 'posts' | 'jobs' = 'jobs', plan = 'FREE') {
+  function open(jobList: object[] = [job('j1'), job('j2')], apply = () => of({}), kind: 'posts' | 'jobs' = 'jobs') {
     const jobs = {
       searchJobs: jasmine.createSpy().and.returnValue(of({ data: jobList })),
-      aiSearch: jasmine.createSpy().and.returnValue(of({ data: { criteria: [{ kind: 'word', word: 'go' }], jobs: [{ job: job('ai'), met: [true] }] } })),
       skipJob: jasmine.createSpy().and.returnValue(of({})),
       saveJob: jasmine.createSpy().and.returnValue(of({})),
       unsaveJob: jasmine.createSpy().and.returnValue(of({})),
@@ -33,7 +31,7 @@ describe('Deck', () => {
     };
     const posts = { feed: () => of([post]), react: jasmine.createSpy().and.returnValue(of({})), comments: () => of([]) };
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: JobService, useValue: jobs }, { provide: PostService, useValue: posts }, { provide: AccountService, useValue: {} }, { provide: PremiumService, useValue: { overview: () => of({ current: { planCode: plan } }) } }],
+      providers: [provideRouter([]), { provide: JobService, useValue: jobs }, { provide: PostService, useValue: posts }, { provide: AccountService, useValue: {} }],
     });
     TestBed.overrideComponent(FeedCard, { remove: { imports: [PostCard] }, add: { schemas: [NO_ERRORS_SCHEMA] } });
     const fixture = TestBed.createComponent(Deck);
@@ -159,23 +157,4 @@ describe('Deck', () => {
     expect(page.current()!.key).toBe('job-ad');
   });
 
-  it('asks AI Search for a paid plan, and the server for a free one', async () => {
-    const typed = async (plan: string) => {
-      TestBed.resetTestingModule();
-      const opened = open([job('j1')], () => of({}), 'jobs', plan);
-      opened.page.search('go');
-      await new Promise((done) => setTimeout(done, 450));
-      opened.fixture.detectChanges();
-      return opened;
-    };
-
-    const free = await typed('FREE');
-    expect(free.jobs.aiSearch).not.toHaveBeenCalled();
-    expect(free.jobs.searchJobs.calls.mostRecent().args[0].q).toBe('go');
-
-    const paid = await typed('PRO');
-    expect(paid.jobs.aiSearch).toHaveBeenCalledWith('go');
-    expect(paid.page.current()!.key).toBe('job-ai');
-    expect(paid.el.querySelector('.home__marks')!.textContent).toContain('go');
-  });
 });

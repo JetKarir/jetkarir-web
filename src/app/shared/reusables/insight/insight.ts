@@ -17,10 +17,15 @@ import { Insight } from '../../utils/insights';
       @if (locked()) {
         <p>{{ '{plan} feature.' | t: { plan: 'Enterprise Pro' } }} <a routerLink="/premium">{{ 'See plans' | t }}</a></p>
       } @else {
-        @for (line of lines(); track line.key) {
+        @for (text of texts(); track $index) {
+          <p>{{ text }}</p>
+        }
+        @for (line of texts().length ? [] : lines(); track line.key) {
           <p>{{ line.key | t: line.params }}</p>
         } @empty {
-          <p>{{ 'Not enough data yet. Insights appear once people respond.' | t }}</p>
+          @if (!texts().length) {
+            <p>{{ 'Not enough data yet. Insights appear once people respond.' | t }}</p>
+          }
         }
       }
     </article>
@@ -29,5 +34,7 @@ import { Insight } from '../../utils/insights';
 })
 export class InsightCard {
   lines = input.required<Insight[]>();
+  /** Sentences the AI wrote; they replace the rule-made lines when there are any. */
+  texts = input<string[]>([]);
   locked = input(false);
 }
