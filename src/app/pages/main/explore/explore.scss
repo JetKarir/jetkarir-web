@@ -259,6 +259,48 @@
     }
   }
 
+  &__more {
+    display: flex;
+    justify-content: center;
+    padding: 1rem 0 0.5rem;
+  }
+
+  &__more-btn {
+    min-width: 9rem;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid #021541;
+    border-radius: 999px;
+    background: #fff;
+    color: #021541;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+
+    &:hover:not(:disabled) {
+      background: #eff4ff;
+    }
+
+    &:focus-visible {
+      outline: 2px solid #345bba;
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      cursor: progress;
+      opacity: 0.6;
+    }
+  }
+
+  &__end {
+    margin: 0;
+    padding: 1.25rem 0 0.75rem;
+    text-align: center;
+    color: #8a90a6;
+    font-size: 0.6875rem;
+  }
+
   // the panel fills the column, as in the design
   &__panel {
     min-height: calc(var(--jk-app-h, 100vh) - 6.5rem);

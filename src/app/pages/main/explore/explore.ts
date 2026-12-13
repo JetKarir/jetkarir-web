@@ -17,6 +17,7 @@ import { initials, tint } from '../../../shared/reusables/main-contacts/main-con
 import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
 import { OpportunityChoice, OpportunityFilter, choiceParams } from '../../../shared/reusables/opportunity-filter/opportunity-filter';
 import { OpenDetail } from '../../../shared/reusables/detail-dialog/open-detail';
+import { InView } from '../../../shared/directives/in-view';
 import { ExploreProfile } from './explore-profile';
 
 export type ExploreTab = 'forYou' | 'following' | 'jobs' | 'people' | 'companies';
@@ -25,9 +26,14 @@ interface Found {
   cards: Card[];
   people: Suggestion[];
   teams: TeamSummary[];
+  /** More jobs wait on the next page. */
+  more: boolean;
 }
 
-const NOTHING: Found = { cards: [], people: [], teams: [] };
+const NOTHING: Found = { cards: [], people: [], teams: [], more: false };
+
+/** A page of jobs: a multiple of 2 and 3, so the grid ends on a full row. */
+const PAGE = 24;
 
 /** Jobs and posts take turns, so the mixed tabs show both. */
 export function mix(jobs: JobListItem[], posts: Post[]): Card[] {
@@ -42,7 +48,7 @@ export function mix(jobs: JobListItem[], posts: Post[]): Card[] {
 /** Explore (/explore): jobs, posts, people and companies in one place. */
 @Component({
   selector: 'app-explore',
-  imports: [Skeleton, ExploreProfile, OpenDetail, RouterLink, NgIcon, TPipe, MainWidget, OpportunityFilter],
+  imports: [Skeleton, ExploreProfile, InView, OpenDetail, RouterLink, NgIcon, TPipe, MainWidget, OpportunityFilter],
   providers: [provideIcons({ matApartmentOutline, matLocationOnOutline, matScheduleOutline, matSearchOutline, matTuneOutline })],
   templateUrl: './explore.html',
   styleUrls: ['../../../shared/styles/edit-page.scss', './explore.scss'],
@@ -83,6 +89,13 @@ export class ExplorePage {
   loading = signal(true);
   failed = signal(false);
   found = signal<Found>(NOTHING);
+  loadingMore = signal(false);
+  moreFailed = signal(false);
+
+  /** Counts every fresh load, so an answer that arrives after the tab or text changed is dropped. */
+  private generation = 0;
+  private page = 1;
+  private loaded = { tab: 'jobs' as ExploreTab, q: '' };
 
   // ---- the job filter ----
   filterOpen = signal(false);
@@ -104,8 +117,13 @@ export class ExplorePage {
         // several inputs settle in the same tick on the first run
         debounceTime(0),
         switchMap(([tab, q]) => {
+          this.generation++;
+          this.page = 1;
+          this.loaded = { tab, q: q.trim() };
           this.loading.set(true);
           this.failed.set(false);
+          this.loadingMore.set(false);
+          this.moreFailed.set(false);
           return this.load(tab, q.trim()).pipe(
             catchError(() => {
               this.failed.set(true);
@@ -129,20 +147,54 @@ export class ExplorePage {
     if (tab === 'people') return this.profiles.people(q).pipe(map((people) => ({ ...NOTHING, people })));
     if (tab === 'companies') return this.teams.search(q).pipe(map((teams) => ({ ...NOTHING, teams })));
 
-    const following = tab === 'following';
-    const params: JobSearchParams = {
+    const jobs = this.jobs.searchJobs(this.jobParams(tab, q, 1)).pipe(
+      map((r) => ({ list: r.data ?? [], more: this.hasNext(r.meta) })),
+    );
+    if (tab === 'jobs') return jobs.pipe(map(({ list, more }) => ({ ...NOTHING, cards: mix(list, []), more })));
+    // posts come once, with the first page; later pages only add jobs
+    return forkJoin({ jobs, posts: this.posts.explore(q, tab === 'following') }).pipe(
+      map(({ jobs, posts }) => ({ ...NOTHING, cards: mix(jobs.list, posts), more: jobs.more })),
+    );
+  }
+
+  private jobParams(tab: ExploreTab, q: string, page: number): JobSearchParams {
+    return {
       q,
-      following,
+      following: tab === 'following',
       // For You is ranked for the reader; the other tabs are newest first
       sort: tab === 'forYou' ? 'relevance' : undefined,
-      limit: 30,
+      page,
+      limit: PAGE,
       ...choiceParams({ place: this.place(), mode: this.mode() }),
     };
-    const jobs = this.jobs.searchJobs(params).pipe(map((r) => r.data ?? []));
-    if (tab === 'jobs') return jobs.pipe(map((list) => ({ ...NOTHING, cards: mix(list, []) })));
-    return forkJoin({ jobs, posts: this.posts.explore(q, following) }).pipe(
-      map(({ jobs, posts }) => ({ ...NOTHING, cards: mix(jobs, posts) })),
-    );
+  }
+
+  private hasNext(meta?: { page: number; totalPages: number }) {
+    return !!meta && meta.page < meta.totalPages;
+  }
+
+  /** The next page of jobs, added under the ones on screen. */
+  loadMore() {
+    if (this.loading() || this.loadingMore() || !this.found().more) return;
+    const generation = this.generation;
+    const page = this.page + 1;
+    this.loadingMore.set(true);
+    this.moreFailed.set(false);
+    this.jobs.searchJobs(this.jobParams(this.loaded.tab, this.loaded.q, page)).subscribe({
+      next: (r) => {
+        if (generation !== this.generation) return;
+        this.page = page;
+        const seen = new Set(this.found().cards.map((c) => c.key));
+        const fresh = mix(r.data ?? [], []).filter((c) => !seen.has(c.key));
+        this.found.update((f) => ({ ...f, cards: [...f.cards, ...fresh], more: this.hasNext(r.meta) }));
+        this.loadingMore.set(false);
+      },
+      error: () => {
+        if (generation !== this.generation) return;
+        this.moreFailed.set(true);
+        this.loadingMore.set(false);
+      },
+    });
   }
 
   applyFilter(choice: OpportunityChoice) {

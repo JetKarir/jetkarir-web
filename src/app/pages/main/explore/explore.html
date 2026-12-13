@@ -109,9 +109,25 @@
                 </a>
               }
             }
+            @if (loadingMore()) {
+              <app-skeleton type="grid" [count]="3" />
+            }
           </div>
           @if (!found().cards.length) {
             <p class="ex__state">{{ (tab() === 'following' && !query() ? 'Nothing yet from the people you follow.' : 'No match.') | t }}</p>
+          } @else if (found().more) {
+            <!-- scrolling near the end loads the next page; the button does the same for keyboards and screen readers -->
+            <div class="ex__more" appInView [rearm]="found().cards.length" (inView)="loadMore()">
+              @if (moreFailed()) {
+                <p class="ex__state">{{ 'Could not load more.' | t }} <button type="button" (click)="loadMore()">{{ 'Try again' | t }}</button></p>
+              } @else {
+                <button type="button" class="ex__more-btn" [class.is-loading]="loadingMore()" [disabled]="loadingMore()" (click)="loadMore()">
+                  {{ (loadingMore() ? 'Loading…' : 'Show more') | t }}
+                </button>
+              }
+            </div>
+          } @else if (found().cards.length > 12) {
+            <p class="ex__end">{{ 'You have seen everything for now.' | t }}</p>
           }
         }
       </div>

@@ -9,6 +9,8 @@ export const JOB_ID: Record<string, string> = {
   'Best match': 'Paling cocok',
   'Highest salary': 'Gaji tertinggi',
   'Show more': 'Tampilkan lebih banyak',
+  'Could not load more.': 'Gagal memuat lagi.',
+  'You have seen everything for now.': 'Kamu sudah melihat semuanya untuk saat ini.',
   'No jobs match your search.': 'Tidak ada lowongan yang cocok.',
   'Could not load jobs, try again later.': 'Lowongan gagal dimuat, coba lagi nanti.',
   'Could not update saved jobs': 'Gagal memperbarui lowongan tersimpan',
