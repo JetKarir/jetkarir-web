@@ -53,5 +53,13 @@ jobs:
           podman push "$IMAGE_NAME:$IMAGE_TAG"
           podman push "$IMAGE_NAME:sha-${{ github.sha }}"
 
-      # The environment-aware infra workflow is run manually for now. This avoids
-      # accidentally dispatching a dev build into production before promotion logic exists.
+      - name: Dispatch development deployment
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
+        run: |
+          curl --fail-with-body -L -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${{ secrets.DEPLOY_TOKEN }}" \
+            https://api.github.com/repos/jetkarir/jetkarir-infra/dispatches \
+            -d '{"event_type":"deploy-development","client_payload":{"service":"jetkarir-web","image_tag":"dev","sha":"${{ github.sha }}"}}'
+
+      # Production is deliberately manual and approval-gated through the prod infra workflow.
