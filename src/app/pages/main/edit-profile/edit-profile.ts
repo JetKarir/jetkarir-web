@@ -17,6 +17,16 @@ import { AuthService } from '../../../core/services/auth/login/login-service';
 import { Country, MyProfile, SectionPreference } from '../../../core/models/interface/profile.interface';
 import { CvUploadDialog } from '../profile/dialogs/cv-upload-dialog/cv-upload-dialog';
 import { AboutDialog } from '../profile/dialogs/about-dialog/about-dialog';
+import { SectionListDialog } from '../profile/dialogs/section-list-dialog/section-list-dialog';
+import { SkillsDialog } from '../profile/dialogs/skills-dialog/skills-dialog';
+import {
+  CERTIFICATION_CONFIG,
+  EDUCATION_CONFIG,
+  EXPERIENCE_CONFIG,
+  LANGUAGE_CONFIG,
+  PROJECT_CONFIG,
+  SectionConfig,
+} from '../profile/section-configs';
 import { SectionsOrder } from '../profile/dialogs/sections-order/sections-order';
 import { AddSectionDialog } from '../profile/dialogs/add-section-dialog/add-section-dialog';
 import { Select } from '../../../shared/reusables/select/select';
@@ -28,9 +38,18 @@ import { Back } from '../../../shared/directives/back';
 const USERNAME = /^[a-z0-9._]{3,30}$/;
 const MAX_IMAGE = 2 * 1024 * 1024;
 
+/** The sections that are a list of entries, each edited in its own dialog. */
+const LIST_CONFIGS: Record<string, SectionConfig> = {
+  experiences: EXPERIENCE_CONFIG,
+  educations: EDUCATION_CONFIG,
+  certifications: CERTIFICATION_CONFIG,
+  projects: PROJECT_CONFIG,
+  languages: LANGUAGE_CONFIG,
+};
+
 @Component({
   selector: 'app-edit-profile',
-  imports: [Back, Skeleton, TPipe, ReactiveFormsModule, ToastModule, NgIcon, SectionsOrder, AddSectionDialog, MainWidget, Select, ContactsEditor, CvUploadDialog, AboutDialog],
+  imports: [Back, Skeleton, TPipe, ReactiveFormsModule, ToastModule, NgIcon, SectionsOrder, AddSectionDialog, MainWidget, Select, ContactsEditor, CvUploadDialog, AboutDialog, SectionListDialog, SkillsDialog],
   providers: [
     MessageService,
     provideIcons({ matUploadFileOutline, matArrowBackOutline, matUploadOutline, matDeleteOutline }),
@@ -147,9 +166,24 @@ export class EditProfilePage {
     this.profileService.getMine().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((p) => this.profile.set(p));
   }
 
-  /** The pencil of a section: open its dialog on the profile page. */
+  /** The section whose list or skills dialog is open; the page stays where it is. */
+  dialog = signal<string | null>(null);
+  listConfig = computed(() => LIST_CONFIGS[this.dialog() ?? '']);
+  listItems = computed<object[]>(() => {
+    const p = this.profile() as unknown as Record<string, object[]> | null;
+    return p?.[this.dialog() ?? ''] ?? [];
+  });
+
+  /** A section dialog saved: keep the form as it is and only refresh the profile behind it. */
+  sectionSaved() {
+    this.dialog.set(null);
+    this.profileService.getMine().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((p) => this.profile.set(p));
+  }
+
+  /** The pencil of a section: open its dialog here, without leaving the page. */
   editSection(key: string) {
     if (key === 'about') return this.aboutOpen.set(true);
+    if (key === 'skills' || key in LIST_CONFIGS) return this.dialog.set(key);
     this.router.navigate(['/@' + this.profile()?.username], { queryParams: { edit: key } });
   }
 

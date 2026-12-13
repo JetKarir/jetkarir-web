@@ -135,6 +135,18 @@
   <app-about-dialog [summary]="profile()!.summary" [aiProfile]="profile()!" (saved)="aboutSaved()" (closed)="aboutOpen.set(false)" />
 }
 
+@switch (dialog()) {
+  @case (null) {}
+  @case ('skills') {
+    <app-skills-dialog [skills]="profile()!.skills" [aiProfile]="profile()!" (saved)="sectionSaved()" (closed)="dialog.set(null)" />
+  }
+  @default {
+    @if (listConfig(); as config) {
+      <app-section-list-dialog [config]="config" [items]="listItems()" (saved)="sectionSaved()" (closed)="dialog.set(null)" />
+    }
+  }
+}
+
 @if (cvUploadOpen()) {
   <app-cv-upload-dialog (applied)="cvApplied()" (closed)="cvUploadOpen.set(false)" />
 }
