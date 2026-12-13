@@ -23,6 +23,11 @@ describe('insights', () => {
     expect(jobInsights({ ...stats, views: 8 }, [])[0].params).toEqual({ p: 25, n: 2, total: 8 });
   });
 
+  it('takes the strong matches from the server count, not from the applicants loaded', () => {
+    const stats = { views: 0, applied: 40, shortlisted: 0, scored: 30, strong: 12, days, suite: true };
+    expect(jobInsights(stats, [{ matchScore: 99 }]).map((i) => i.params)).toEqual([{ n: 0, total: 40 }, { n: 12, total: 30, min: 80 }]);
+  });
+
   it('has nothing to say about an unseen post', () => {
     expect(postInsights({ impressions: 0, likes: 0, comments: 0, days: [], people: [], suite: true })).toEqual([]);
   });

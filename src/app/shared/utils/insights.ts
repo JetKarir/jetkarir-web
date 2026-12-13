@@ -28,7 +28,7 @@ export function teamInsights(days: JobStats['days'], applicants: (Scored & { job
 }
 
 /** One job: how many who opened it applied, how far they got, and strong matches. */
-export function jobInsights(stats: JobStats, applicants: Scored[]): Insight[] {
+export function jobInsights(stats: JobStats, applicants: Scored[] = []): Insight[] {
   const out: Insight[] = [];
   // views are only counted since they were recorded, so an old job can have fewer than applications
   if (stats.views > 0 && stats.applied <= stats.views) {
@@ -36,6 +36,11 @@ export function jobInsights(stats: JobStats, applicants: Scored[]): Insight[] {
   }
   if (stats.applied > 0) {
     out.push({ key: '{n} of {total} applications have moved past the first stage.', params: { n: stats.shortlisted, total: stats.applied } });
+  }
+  // the server counts them all; a list handed in is only used when it does not
+  if (stats.scored != null && stats.strong != null) {
+    if (stats.scored) out.push({ key: '{n} of {total} scored applicants match at {min}% or higher.', params: { n: stats.strong, total: stats.scored, min: STRONG } });
+    return out;
   }
   return [...out, ...strong(applicants)];
 }

@@ -172,6 +172,11 @@ export class JobService {
       .pipe(catchError((err) => throwError(() => err)));
   }
 
+  /** How many applications I have under each status. */
+  applicationCounts() {
+    return this.http.get<ApiResponse<Record<string, number>>>(`${BASE}/me/applications/counts`);
+  }
+
   /** A page of my applications, newest first; the answer's meta says how many there are in all. */
   myApplications(page = 1, limit = 100) {
     return this.http

@@ -109,8 +109,7 @@ export class JobManagePage {
   /** What the AI wrote about the job, in the language in use; empty means the rules speak. */
   aiInsights = signal<string[]>([]);
 
-  // the scored-applicants line is left out: only a page of them is loaded here
-  insights = computed(() => (this.stats() ? jobInsights(this.stats()!, []) : []));
+  insights = computed(() => (this.stats() ? jobInsights(this.stats()!) : []));
 
   hasMore = computed(() => this.tab() !== 'dashboard' && this.applicants().length < (this.counts()[this.tab()] ?? 0));
 

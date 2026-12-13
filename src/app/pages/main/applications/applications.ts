@@ -138,6 +138,8 @@ export class ApplicationsPage {
   applications = signal<Application[]>([]);
   /** How many applications there are in all; more than are loaded once the list is long. */
   total = signal(0);
+  /** Applications per status from the server, so a tab shows its true number however long the list. */
+  statusCounts = signal<Record<string, number> | null>(null);
   loadingMore = signal(false);
   hasMore = computed(() => this.applications().length < this.total());
   loading = signal(true);
@@ -157,8 +159,17 @@ export class ApplicationsPage {
         this.loading.set(false);
       },
     });
+    this.loadCounts();
     this.countOpen();
     this.loadHiring();
+  }
+
+  /** A failure leaves the counts to what is loaded. */
+  private loadCounts() {
+    this.jobService.applicationCounts().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (res) => this.statusCounts.set(res.data ?? null),
+      error: () => this.statusCounts.set(null),
+    });
   }
 
   private loadHiring() {
@@ -230,6 +241,7 @@ export class ApplicationsPage {
         this.applications.update((list) => list.map((a) => (a.id === app.id ? { ...a, status: 'WITHDRAWN' as ApplicationStatus } : a)));
         this.busy.set(false);
         this.withdrawing.set(null);
+        this.loadCounts();
         this.toast.add({ severity: 'success', summary: tr('Application withdrawn'), detail: app.jobTitle });
       },
       error: (err: HttpErrorResponse) => {
@@ -247,6 +259,7 @@ export class ApplicationsPage {
         const list = res.data ?? [];
         this.applications.set(list);
         this.total.set(res.meta?.total ?? list.length);
+        this.loadCounts();
         const open = this.shown();
         if (open) this.shown.set(list.find((a) => a.id === open.id) ?? null);
       },
@@ -326,6 +339,8 @@ export class ApplicationsPage {
   count(tab: View) {
     if (tab === 'find') return this.open();
     if (tab === 'hiring') return this.hiring().length;
+    const server = this.statusCounts();
+    if (server) return Object.entries(server).filter(([status]) => this.tabOf(status as ApplicationStatus) === tab).reduce((sum, [, n]) => sum + n, 0);
     return this.applications().filter((a) => this.tabOf(a.status) === tab).length;
   }
 

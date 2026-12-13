@@ -84,6 +84,9 @@ export interface JobStats {
   views: number;
   applied: number;
   shortlisted: number;
+  /** Applications with a match score, and those at 80% or higher. */
+  scored?: number;
+  strong?: number;
   days: { date: string; views: number; applications: number }[];
   /** Whether the Enterprise Pro features are open here. */
   suite: boolean;
