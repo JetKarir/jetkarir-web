@@ -699,3 +699,22 @@ a.trk__row {
     background: #8993a7;
   }
 }
+
+.trk__more {
+  display: block;
+  margin: 1rem auto 0.5rem;
+  min-width: 9rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid #021541;
+  border-radius: 999px;
+  background: #fff;
+  color: #021541;
+  font: inherit;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: #eff4ff; }
+  &:focus-visible { outline: 2px solid #345bba; outline-offset: 2px; }
+  &:disabled { cursor: progress; opacity: 0.6; }
+}

@@ -63,6 +63,13 @@
             </div>
           }
         </div>
+        @if (hasMore() && !query().trim()) {
+          <div class="ex__more">
+            <button type="button" class="ex__more-btn" [class.is-loading]="loadingMore()" [disabled]="loadingMore()" (click)="loadMore()">
+              {{ (loadingMore() ? 'Loading…' : 'Show more') | t }}
+            </button>
+          </div>
+        }
         @if (!shown().length && !failed()) {
           <div class="empty">
             <span class="empty__icon"><ng-icon name="matBookmarkOutline" size="23px" /></span>

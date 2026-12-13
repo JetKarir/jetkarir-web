@@ -201,6 +201,12 @@ export interface JobCreateRequest {
 
 export type ApplicantStatus = 'APPLIED' | 'PROCESSING' | 'SCREENING' | 'ASSESSMENT' | 'INTERVIEW' | 'OFFERED' | 'HIRED' | 'REJECTED';
 
+export interface ApplicantPage {
+  bucket: string;
+  items: Applicant[];
+  counts: Record<string, number>;
+}
+
 export interface Applicant {
   id: string;
   userId: string;

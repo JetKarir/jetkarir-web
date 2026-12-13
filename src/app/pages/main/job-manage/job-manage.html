@@ -171,6 +171,19 @@
                 <div class="jm-empty"><ng-icon name="matPersonSearchOutline" size="28px" />{{ 'No candidate is at this stage yet.' | t }}</div>
               }
             }
+            @if (tab() !== 'dashboard') {
+              @if (loadingMore() && !applicants().length) {
+                <app-skeleton type="rows" [count]="3" />
+              } @else if (moreFailed()) {
+                <p class="jm-more__state">{{ 'Could not load more.' | t }} <button type="button" (click)="applicants().length ? loadMore() : select(tab())">{{ 'Try again' | t }}</button></p>
+              } @else if (hasMore()) {
+                <div class="jm-more" appInView [rearm]="applicants().length" (inView)="loadMore()">
+                  <button type="button" class="jm-more__btn" [class.is-loading]="loadingMore()" [disabled]="loadingMore()" (click)="loadMore()">
+                    {{ (loadingMore() ? 'Loading…' : 'Show more') | t }}
+                  </button>
+                </div>
+              }
+            }
           </div>
         }
       }

@@ -11,6 +11,7 @@ import {
   JobSearchParams,
   JobCreateRequest,
   Applicant,
+  ApplicantPage,
   ApplicantStatus,
   MasterItem,
   SavedJob,
@@ -165,15 +166,16 @@ export class JobService {
       .pipe(catchError((err) => throwError(() => err)));
   }
 
-  savedJobs() {
+  savedJobs(page = 1, limit = 100) {
     return this.http
-      .get<ApiResponse<SavedJob[]>>(`${BASE}/me/saved-jobs`)
+      .get<ApiResponse<SavedJob[]>>(`${BASE}/me/saved-jobs`, { params: { page, limit } })
       .pipe(catchError((err) => throwError(() => err)));
   }
 
-  myApplications() {
+  /** A page of my applications, newest first; the answer's meta says how many there are in all. */
+  myApplications(page = 1, limit = 100) {
     return this.http
-      .get<ApiResponse<Application[]>>(`${BASE}/me/applications`)
+      .get<ApiResponse<Application[]>>(`${BASE}/me/applications`, { params: { page, limit } })
       .pipe(catchError((err) => throwError(() => err)));
   }
 
@@ -205,6 +207,13 @@ export class JobService {
     return this.http
       .delete<ApiResponse<unknown>>(`${BASE}/jobs/${jobId}`)
       .pipe(catchError((err) => throwError(() => err)));
+  }
+
+  /** One page of the applicants under a tab, and how many there are under every tab. */
+  jobApplicantPage(jobId: string, bucket: string, page: number, limit: number, find = '') {
+    const params: Record<string, string | number> = { bucket, page, limit };
+    if (find) params['find'] = find;
+    return this.http.get<ApiResponse<ApplicantPage>>(`${BASE}/jobs/${jobId}/applicant-page`, { params });
   }
 
   jobApplicants(jobId: string) {

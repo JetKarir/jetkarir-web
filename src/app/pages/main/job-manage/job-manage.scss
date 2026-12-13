@@ -289,3 +289,36 @@ label.jm-btn {
   background: #fff3c4;
   color: #6b5200;
 }
+
+.jm-more {
+  display: flex;
+  justify-content: center;
+  padding: 1rem 0 0.5rem;
+
+  &__btn {
+    min-width: 9rem;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid #021541;
+    border-radius: 999px;
+    background: #fff;
+    color: #021541;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover:not(:disabled) { background: #eff4ff; }
+    &:focus-visible { outline: 2px solid #345bba; outline-offset: 2px; }
+    &:disabled { cursor: progress; opacity: 0.6; }
+  }
+
+  &__state {
+    margin: 0;
+    padding: 1rem 0 0.5rem;
+    text-align: center;
+    color: #8a90a6;
+    font-size: 0.75rem;
+
+    button { border: 0; background: none; color: #345bba; font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
+  }
+}

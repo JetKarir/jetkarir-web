@@ -136,6 +136,10 @@ export class ApplicationsPage {
   tabLabel = computed(() => this.tabs.find((t) => t.key === this.tab())!.label);
 
   applications = signal<Application[]>([]);
+  /** How many applications there are in all; more than are loaded once the list is long. */
+  total = signal(0);
+  loadingMore = signal(false);
+  hasMore = computed(() => this.applications().length < this.total());
   loading = signal(true);
   failed = signal(false);
   withdrawing = signal<Application | null>(null);
@@ -145,6 +149,7 @@ export class ApplicationsPage {
     this.jobService.myApplications().pipe(takeUntilDestroyed()).subscribe({
       next: (res) => {
         this.applications.set(res.data ?? []);
+        this.total.set(res.meta?.total ?? (res.data ?? []).length);
         this.loading.set(false);
       },
       error: () => {
@@ -241,8 +246,27 @@ export class ApplicationsPage {
       next: (res) => {
         const list = res.data ?? [];
         this.applications.set(list);
+        this.total.set(res.meta?.total ?? list.length);
         const open = this.shown();
         if (open) this.shown.set(list.find((a) => a.id === open.id) ?? null);
+      },
+    });
+  }
+
+  /** The next page of applications, added after those already shown. */
+  loadMore() {
+    if (this.loadingMore() || !this.hasMore()) return;
+    this.loadingMore.set(true);
+    this.jobService.myApplications(Math.floor(this.applications().length / 100) + 1).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (res) => {
+        const known = new Set(this.applications().map((a) => a.id));
+        this.applications.update((list) => [...list, ...(res.data ?? []).filter((a) => !known.has(a.id))]);
+        this.total.set(res.meta?.total ?? this.total());
+        this.loadingMore.set(false);
+      },
+      error: () => {
+        this.loadingMore.set(false);
+        this.fail();
       },
     });
   }

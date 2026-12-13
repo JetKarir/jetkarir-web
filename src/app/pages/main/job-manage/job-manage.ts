@@ -13,7 +13,7 @@ import { tr } from '../../../core/i18n/i18n.service';
 import { I18nService } from '../../../core/i18n/i18n.service';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { ApiResponse } from '../../../core/models/interface/api-response.interface';
-import { Applicant, CandidateFilter, JobDetail, JobStats } from '../../../core/models/interface/job.interface';
+import { Applicant, ApplicantPage, CandidateFilter, JobDetail, JobStats } from '../../../core/models/interface/job.interface';
 import { ChatService } from '../../../core/services/main/chat/chat.service';
 import { JobService } from '../../../core/services/main/job/job.service';
 import { AiFilter, ranked } from '../../../shared/reusables/ai-filter/ai-filter';
@@ -26,10 +26,12 @@ import { Modal } from '../../../shared/reusables/modal/modal';
 import { jobInsights } from '../../../shared/utils/insights';
 import { saveBlob } from '../../../shared/utils/save-blob';
 import { Back } from '../../../shared/directives/back';
+import { InView } from '../../../shared/directives/in-view';
 
 /** What a job without a recruitment flow of its own runs; the same as the API's. */
 const DEFAULT_FLOW = ['Interview', 'Skill Test'];
 const STEP = 'step:';
+const PAGE = 25;
 
 /** The tab an applicant is listed under. */
 export function bucket(a: Applicant): string {
@@ -42,7 +44,7 @@ export function bucket(a: Applicant): string {
 /** One of my job postings: how it is doing and every applicant, step by step (/jobs/:id/manage). */
 @Component({
   selector: 'app-job-manage',
-  imports: [Back, Skeleton, NgTemplateOutlet, RouterLink, NgIcon, TPipe, ToastModule, MainWidget, MatchDialog, AiFilter, InsightCard, Modal],
+  imports: [Back, InView, Skeleton, NgTemplateOutlet, RouterLink, NgIcon, TPipe, ToastModule, MainWidget, MatchDialog, AiFilter, InsightCard, Modal],
   providers: [MessageService, provideIcons({ matArrowBackOutline, matRedeemOutline, matDescriptionOutline, matDownloadOutline, matHowToRegOutline, matPersonCancelOutline, matPersonSearchOutline, matUploadOutline })],
   templateUrl: './job-manage.html',
   styleUrls: ['../../../shared/styles/edit-page.scss', '../post-manage/post-manage.scss', './job-manage.scss'],
@@ -59,7 +61,14 @@ export class JobManagePage {
 
   job = signal<JobDetail | null>(null);
   stats = signal<JobStats | null>(null);
+  /** The applicants loaded under the open tab, a page at a time. */
   applicants = signal<Applicant[]>([]);
+  /** How many applicants each tab holds, from the server, whatever has been loaded. */
+  counts = signal<Record<string, number>>({});
+  loadingMore = signal(false);
+  moreFailed = signal(false);
+  private loadedTab = '';
+  private generation = 0;
   loading = signal(true);
   failed = signal(false);
   tab = signal('dashboard');
@@ -83,7 +92,7 @@ export class JobManagePage {
   flow = computed(() => {
     const own = [...new Set((this.job()?.recruitmentFlow ?? []).map((s) => s.trim()).filter(Boolean))];
     const steps = own.length ? own : DEFAULT_FLOW;
-    const left = this.applicants().map((a) => bucket(a)).filter((b) => b.startsWith(STEP)).map((b) => b.slice(STEP.length));
+    const left = Object.keys(this.counts()).filter((b) => b.startsWith(STEP)).map((b) => b.slice(STEP.length));
     return [...new Set([...steps, ...left])];
   });
 
@@ -100,7 +109,10 @@ export class JobManagePage {
   /** What the AI wrote about the job, in the language in use; empty means the rules speak. */
   aiInsights = signal<string[]>([]);
 
-  insights = computed(() => (this.stats() ? jobInsights(this.stats()!, this.applicants()) : []));
+  // the scored-applicants line is left out: only a page of them is loaded here
+  insights = computed(() => (this.stats() ? jobInsights(this.stats()!, []) : []));
+
+  hasMore = computed(() => this.tab() !== 'dashboard' && this.applicants().length < (this.counts()[this.tab()] ?? 0));
 
   /** Bars of the last 7 days, as a share of the busiest one. */
   chart = computed(() => {
@@ -147,13 +159,18 @@ export class JobManagePage {
     forkJoin({
       job: this.jobs.getJobDetail(this.id),
       stats: this.jobs.jobStats(this.id),
-      applicants: this.jobs.jobApplicants(this.id),
+      // the first page also brings every tab's count; the tab asked for in the address, else the first one
+      applicants: this.jobs.jobApplicantPage(this.id, this.wantedTab(), 1, PAGE, this.route.snapshot?.queryParamMap?.get('applicant') ?? ''),
     }).subscribe({
       next: (r) => {
         this.job.set(r.job.data);
         this.stats.set(r.stats.data);
-        this.applicants.set(r.applicants.data ?? []);
-        this.openFromAddress();
+        this.generation++;
+        this.counts.set(r.applicants.data.counts ?? {});
+        this.applicants.set(r.applicants.data.items ?? []);
+        this.loadedTab = r.applicants.data.bucket;
+        this.moreFailed.set(false);
+        this.openFromAddress(r.applicants.data.bucket);
         this.loading.set(false);
         this.loadInsight();
       },
@@ -164,21 +181,71 @@ export class JobManagePage {
     });
   }
 
+  private wantedTab() {
+    return this.route.snapshot?.queryParamMap?.get('tab') ?? 'applied';
+  }
+
   /** ?applicant= opens the tab that person is under, ?tab= a tab by its name. */
-  private openFromAddress() {
+  private openFromAddress(found: string) {
     const query = this.route.snapshot?.queryParamMap;
-    const person = this.applicants().find((a) => a.id === query?.get('applicant'));
-    const wanted = person ? bucket(person) : query?.get('tab');
+    const wanted = query?.get('applicant') ? found : query?.get('tab');
     if (wanted) this.tab.set(wanted);
   }
 
   select(tab: string) {
     this.tab.set(tab);
     this.filtered.set(null);
+    if (tab !== 'dashboard' && tab !== this.loadedTab) this.openTab(tab);
+  }
+
+  /** Starts a tab from its first page; an answer for a tab left meanwhile is dropped. */
+  private openTab(tab: string) {
+    const generation = ++this.generation;
+    this.applicants.set([]);
+    this.loadedTab = tab;
+    this.moreFailed.set(false);
+    this.loadingMore.set(true);
+    this.jobs.jobApplicantPage(this.id, tab, 1, PAGE).subscribe({
+      next: (r) => {
+        if (generation !== this.generation) return;
+        this.counts.set(r.data.counts ?? {});
+        this.applicants.set(r.data.items ?? []);
+        this.loadingMore.set(false);
+      },
+      error: () => {
+        if (generation !== this.generation) return;
+        this.loadingMore.set(false);
+        this.moreFailed.set(true);
+      },
+    });
+  }
+
+  /** The next page of the open tab. */
+  loadMore() {
+    const tab = this.tab();
+    if (this.loadingMore() || tab === 'dashboard' || !this.hasMore()) return;
+    const generation = this.generation;
+    const have = this.applicants().length;
+    this.loadingMore.set(true);
+    this.moreFailed.set(false);
+    this.jobs.jobApplicantPage(this.id, tab, Math.floor(have / PAGE) + 1, PAGE).subscribe({
+      next: (r) => {
+        if (generation !== this.generation) return;
+        const known = new Set(this.applicants().map((a) => a.id));
+        this.counts.set(r.data.counts ?? this.counts());
+        this.applicants.update((list) => [...list, ...(r.data.items ?? []).filter((a) => !known.has(a.id))]);
+        this.loadingMore.set(false);
+      },
+      error: () => {
+        if (generation !== this.generation) return;
+        this.loadingMore.set(false);
+        this.moreFailed.set(true);
+      },
+    });
   }
 
   count(tab: string) {
-    return this.applicants().filter((a) => bucket(a) === tab).length;
+    return this.counts()[tab] ?? 0;
   }
 
   /** The step after the one they are at; empty when the offer comes next. */
@@ -255,7 +322,12 @@ export class JobManagePage {
     return this.busy() ? undefined : file;
   }
 
+  /** Puts the applicant as the server now has them: in the open tab's list, and in the tab counts. */
   private replace(applicant: Applicant) {
+    const old = this.applicants().find((a) => a.id === applicant.id);
+    if (old && bucket(old) !== bucket(applicant)) {
+      this.counts.update((c) => ({ ...c, [bucket(old)]: Math.max(0, (c[bucket(old)] ?? 0) - 1), [bucket(applicant)]: (c[bucket(applicant)] ?? 0) + 1 }));
+    }
     this.applicants.update((list) => list.map((a) => (a.id === applicant.id ? applicant : a)));
   }
 
@@ -274,7 +346,7 @@ export class JobManagePage {
         then?.();
         this.fail(err);
         // someone else may have moved them
-        this.jobs.jobApplicants(this.id).subscribe((res) => this.applicants.set(res.data ?? []));
+        this.openTab(this.tab() === 'dashboard' ? 'applied' : this.tab());
       },
     });
   }

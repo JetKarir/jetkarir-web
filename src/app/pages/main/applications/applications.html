@@ -83,6 +83,11 @@
                 <p>{{ (tab() === 'applied' ? 'Turn on Auto Apply to start applying.' : 'No applications with this status yet.') | t }}</p>
               </div>
             }
+            @if (hasMore()) {
+              <button type="button" class="trk__more" [disabled]="loadingMore()" (click)="loadMore()">
+                {{ (loadingMore() ? 'Loading…' : 'Show more') | t }}
+              </button>
+            }
           </div>
         }
       </div>

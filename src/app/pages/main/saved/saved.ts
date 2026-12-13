@@ -72,6 +72,11 @@ export class SavedPage {
   query = signal('');
   loading = signal(true);
   failed = signal(false);
+  /** Saved jobs in all; more than are loaded once the list is long. */
+  jobsTotal = signal(0);
+  loadingMore = signal(false);
+  private jobsLoaded = 0;
+  hasMore = computed(() => this.jobsLoaded < this.jobsTotal());
   busyKey = signal<string | null>(null);
 
   shown = computed(() => {
@@ -87,12 +92,39 @@ export class SavedPage {
     this.loading.set(true);
     this.failed.set(false);
     // one list failing still shows the other
-    const jobs = this.jobService.savedJobs().pipe(map((r) => (r.data ?? []).map(fromJob)), catchError(() => of(null)));
+    const jobs = this.jobService.savedJobs().pipe(
+      map((r) => {
+        this.jobsLoaded = (r.data ?? []).length;
+        this.jobsTotal.set(r.meta?.total ?? this.jobsLoaded);
+        return (r.data ?? []).map(fromJob);
+      }),
+      catchError(() => of(null)),
+    );
     const posts = this.postService.saved().pipe(map((list) => list.map(fromPost)), catchError(() => of(null)));
     forkJoin([jobs, posts]).pipe(takeUntilDestroyed(this.destroyRef)).subscribe(([j, p]) => {
       this.cards.set([...(j ?? []), ...(p ?? [])]);
       this.failed.set(j === null || p === null);
       this.loading.set(false);
+    });
+  }
+
+  /** The next page of saved jobs, added after the cards shown. */
+  loadMore() {
+    if (this.loadingMore() || !this.hasMore()) return;
+    this.loadingMore.set(true);
+    this.jobService.savedJobs(Math.floor(this.jobsLoaded / 100) + 1).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (r) => {
+        const known = new Set(this.cards().map((c) => c.key));
+        const added = (r.data ?? []).map(fromJob).filter((c) => !known.has(c.key));
+        this.jobsLoaded += (r.data ?? []).length;
+        this.jobsTotal.set(r.meta?.total ?? this.jobsTotal());
+        this.cards.update((list) => [...list, ...added]);
+        this.loadingMore.set(false);
+      },
+      error: () => {
+        this.loadingMore.set(false);
+        this.toast.add({ severity: 'error', summary: tr('Something went wrong'), detail: tr('Try again later.') });
+      },
     });
   }
 
@@ -103,6 +135,10 @@ export class SavedPage {
     call.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.cards.update((list) => list.filter((c) => c.key !== card.key));
+        if (card.jobId) {
+          this.jobsLoaded = Math.max(0, this.jobsLoaded - 1);
+          this.jobsTotal.update((n) => Math.max(0, n - 1));
+        }
         this.busyKey.set(null);
       },
       error: () => {
