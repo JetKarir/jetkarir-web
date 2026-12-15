@@ -51,15 +51,19 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           podman push "$IMAGE_NAME:$IMAGE_TAG"
-          podman push "$IMAGE_NAME:sha-${{ github.sha }}"
+          podman push --digestfile digest.txt "$IMAGE_NAME:sha-${{ github.sha }}"
 
-      - name: Dispatch development deployment
+      - name: Update development desired state
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/dev'
+        env:
+          INFRA_GITOPS_TOKEN: ${{ secrets.INFRA_GITOPS_TOKEN }}
         run: |
-          curl --fail-with-body -L -X POST \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer ${{ secrets.DEPLOY_TOKEN }}" \
-            https://api.github.com/repos/jetkarir/jetkarir-infra/dispatches \
-            -d '{"event_type":"deploy-development","client_payload":{"service":"jetkarir-web","image_tag":"dev","sha":"${{ github.sha }}"}}'
+          digest="$(cat digest.txt)"
+          content="$(printf 'JETKARIR_WEB_IMAGE=%s@%s\n' "$IMAGE_NAME" "$digest" | base64 -w0)"
+          path="environments/development/images/web.env"
+          current="$(curl --fail-with-body -sS -H "Authorization: Bearer $INFRA_GITOPS_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/jetkarir/jetkarir-infra/contents/$path?ref=dev")"
+          sha="$(printf '%s' "$current" | jq -r .sha)"
+          payload="$(jq -n --arg message "gitops(dev): promote Web ${{ github.sha }}" --arg content "$content" --arg sha "$sha" --arg branch dev '{message:$message,content:$content,sha:$sha,branch:$branch}')"
+          curl --fail-with-body -L -X PUT -H "Accept: application/vnd.github+json" -H "Authorization: Bearer $INFRA_GITOPS_TOKEN" "https://api.github.com/repos/jetkarir/jetkarir-infra/contents/$path" -d "$payload"
 
       # Production is deliberately manual and approval-gated through the prod infra workflow.
