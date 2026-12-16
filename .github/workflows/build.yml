@@ -43,9 +43,14 @@ jobs:
           echo "${{ secrets.GITHUB_TOKEN }}" | podman login "$REGISTRY" \
             --username "${{ github.actor }}" --password-stdin
       - name: Build image
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          OAUTH_GOOGLE_CLIENT_ID: ${{ secrets.OAUTH_GOOGLE_CLIENT_ID }}
         run: |
           immutable_tag="$IMAGE_TAG-sha-${{ github.sha }}"
           podman build --file .dockerfile \
+            --build-arg API_URL="$API_URL" \
+            --build-arg OAUTH_GOOGLE_CLIENT_ID="$OAUTH_GOOGLE_CLIENT_ID" \
             --tag "$IMAGE_NAME:$IMAGE_TAG" \
             --tag "$IMAGE_NAME:$immutable_tag" .
       - name: Push environment and immutable tags

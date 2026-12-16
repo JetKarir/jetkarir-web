@@ -7,6 +7,13 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
+
+# Angular compiles public runtime configuration into the browser bundle.
+# Pass these values from the GitHub development/production environment.
+ARG API_URL
+ARG OAUTH_GOOGLE_CLIENT_ID
+ENV API_URL=${API_URL}
+ENV OAUTH_GOOGLE_CLIENT_ID=${OAUTH_GOOGLE_CLIENT_ID}
 RUN npm run build:ci
 
 # ---- Stage 2: Production ----
