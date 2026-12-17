@@ -4,45 +4,99 @@
   [subtitle]="'Support PDF, DOCX up to 5MB.'"
   (closed)="closed.emit()"
 >
-  @if (!result()) {
+  @if (!result() && busy()) {
+    <div class="cv__reading" role="status">
+      <span class="cv__spinner" aria-hidden="true"></span>
+      <strong>{{ 'AI is reading your CV…' | t }}</strong>
+      <span class="pf-hint">{{ file()?.name }}</span>
+      <span class="pf-hint">{{ 'This usually takes a few seconds.' | t }}</span>
+    </div>
+  } @else if (!result()) {
     <div class="pf-banner">
       <ng-icon name="matStarsOutline" size="18px" />
       <span>{{ 'AI CV Parser ready to auto-fill your profile' | t }}</span>
     </div>
 
-    <label class="cv__drop" (dragover)="$event.preventDefault()" (drop)="drop($event)">
-      <ng-icon name="matCloudUploadOutline" size="26px" />
-      <strong>{{ 'Drag & drop your file here, or browse' | t }}</strong>
-      <span class="pf-hint">{{ 'Supports PDF, DOCX up to 5MB' | t }}</span>
-      <span class="cv__browse">{{ 'Browse File' | t }}</span>
-      <input type="file" accept=".pdf,.docx" hidden [disabled]="busy()" (change)="pick($any($event.target).files); $any($event.target).value = ''" />
-    </label>
-
     @if (file(); as chosenFile) {
-      <div class="cv__file">
-        <ng-icon name="matDescriptionOutline" size="20px" />
-        <span>{{ chosenFile.name }}</span>
-        <button type="button" [attr.aria-label]="'Hapus' | t" [disabled]="busy()" (click)="file.set(null)">
-          <ng-icon name="matCloseOutline" size="16px" />
+      <div class="cv__picked">
+        <span class="cv__tile cv__tile--lg"><ng-icon name="matDescriptionOutline" size="22px" /></span>
+        <div class="cv__picked-info">
+          <strong>{{ chosenFile.name }}</strong>
+          <span class="pf-hint">{{ sizeLabel(chosenFile) }}</span>
+        </div>
+        <label class="cv__link">
+          {{ 'Change file' | t }}
+          <input type="file" accept=".pdf,.docx" hidden [disabled]="busy()" (change)="pick($any($event.target).files); $any($event.target).value = ''" />
+        </label>
+        <button type="button" class="cv__remove" [attr.aria-label]="'Hapus' | t" [disabled]="busy()" (click)="file.set(null)">
+          <ng-icon name="matCloseOutline" size="18px" />
         </button>
       </div>
+    } @else {
+      <label class="cv__drop" (dragover)="$event.preventDefault()" (drop)="drop($event)">
+        <ng-icon name="matCloudUploadOutline" size="26px" />
+        <strong>{{ 'Drag & drop your file here, or browse' | t }}</strong>
+        <span class="pf-hint">{{ 'Supports PDF, DOCX up to 5MB' | t }}</span>
+        <span class="cv__browse">{{ 'Browse File' | t }}</span>
+        <input type="file" accept=".pdf,.docx" hidden [disabled]="busy()" (change)="pick($any($event.target).files); $any($event.target).value = ''" />
+      </label>
     }
   } @else if (!groups().length) {
     <p class="pf-hint">{{ 'Nothing new in this CV. Your profile already has it all.' | t }}</p>
   } @else {
-    <p class="pf-hint">{{ 'Check what will be added. What is already on your profile stays as it is.' | t }}</p>
+    <div class="cv__summary">
+      <span class="cv__summary-icon"><ng-icon name="matStarsOutline" size="20px" /></span>
+      <div>
+        <strong>{{ 'AI read your CV' | t }}</strong>
+        <span class="pf-hint">{{ '{n} section(s) ready to add' | t: { n: addable().length } }} · {{ file()?.name }}</span>
+      </div>
+      <button type="button" class="cv__link" [disabled]="busy()" (click)="toggleAll()">
+        {{ (allChosen() ? 'Clear all' : 'Select all') | t }}
+      </button>
+    </div>
+    <p class="pf-hint cv__lead">{{ 'Check what will be added. What is already on your profile stays as it is.' | t }}</p>
+
     @for (group of groups(); track group.part) {
-      <label class="cv__group">
-        <input type="checkbox" [checked]="chosen().has(group.part)" [disabled]="busy() || !group.lines.length" (change)="toggle(group.part)" />
-        <div>
+      <label class="cv__card" [class.is-on]="chosen().has(group.part)" [class.is-off]="!group.lines.length">
+        <header class="cv__card-head">
+          <span class="cv__tile"><ng-icon [name]="icons[group.part]" size="18px" /></span>
           <strong>{{ labels[group.part] | t }}</strong>
-          @for (line of group.lines; track $index) {
-            <p>{{ line }}</p>
+          @if (group.lines.length) {
+            <span class="cv__count">{{ group.lines.length }}</span>
           }
-          @if (group.incomplete) {
-            <p class="pf-hint">{{ '{n} item(s) left out: required details are missing.' | t: { n: group.incomplete } }}</p>
-          }
-        </div>
+          <input type="checkbox" [checked]="chosen().has(group.part)" [disabled]="busy() || !group.lines.length" (change)="toggle(group.part)" />
+        </header>
+
+        @if (group.part === 'skills') {
+          <div class="cv__chips">
+            @for (row of group.rows; track $index) {
+              <span>{{ row.title }}</span>
+            }
+          </div>
+        } @else {
+          <ul class="cv__rows">
+            @for (row of group.rows; track $index) {
+              <li [class.cv__row--field]="group.part === 'basic'">
+                @if (group.part === 'basic') {
+                  <span class="cv__field">{{ row.sub }}</span>
+                  <span class="cv__value">{{ row.title }}</span>
+                } @else {
+                  <strong>{{ row.title }}</strong>
+                  @if (row.sub) {
+                    <span>{{ row.sub }}</span>
+                  }
+                  @if (row.meta) {
+                    <small>{{ row.meta }}</small>
+                  }
+                }
+              </li>
+            }
+          </ul>
+        }
+
+        @if (group.incomplete) {
+          <p class="pf-hint cv__skipped">{{ '{n} item(s) left out: required details are missing.' | t: { n: group.incomplete } }}</p>
+        }
       </label>
     }
   }

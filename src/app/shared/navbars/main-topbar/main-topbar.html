@@ -4,7 +4,7 @@
       <img src="images/logo_text_jetkarir.png" alt="JetKarir" height="24" />
     </a>
     <div class="top-bar__actions">
-      <button type="button" class="top-bar__post" (click)="createPost()" [title]="'Create' | t" [attr.aria-label]="'Create' | t">
+      <button type="button" class="top-bar__post" data-tour="post" (click)="createPost()" [title]="'Create' | t" [attr.aria-label]="'Create' | t">
         <ng-icon name="matAddCircleOutline" />
       </button>
       <a [routerLink]="'/@' + username()" class="top-bar__avatar" [title]="'View Profile' | t" [attr.aria-label]="'View Profile' | t">

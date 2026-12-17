@@ -17,7 +17,9 @@ describe('planCv', () => {
     const plan = planCv(current, parsed);
     expect(plan.lists.experiences?.map((e) => e.position)).toEqual(['Developer', 'Lead']);
     expect(plan.lists.experiences?.[1].endDate).toBeNull();
-    expect(plan.groups).toEqual([{ part: 'experiences', lines: ['Lead · PT ABC'], incomplete: 1 }]);
+    expect(plan.groups).toEqual([
+      jasmine.objectContaining({ part: 'experiences', lines: ['Lead · PT ABC'], incomplete: 1 }),
+    ]);
   });
 
   it('keeps existing contacts and leaves unticked parts alone', () => {
@@ -26,5 +28,14 @@ describe('planCv', () => {
     const plan = planCv(current, parsed, new Set(['contacts']));
     expect(plan.patch.contacts?.length).toBe(2);
     expect(plan.lists.skills).toBeUndefined();
+  });
+
+  it('describes each new item with title, second line and period for the review screen', () => {
+    const plan = planCv(profile({}), profile({ experiences: [job], skills: [{ skillId: 1, name: 'Go' }] }));
+    const rows = Object.fromEntries(plan.groups.map((g) => [g.part, g.rows]));
+    expect(rows['skills']).toEqual([{ title: 'Go' }]);
+    expect(rows['experiences'][0].title).toBe('Developer');
+    expect(rows['experiences'][0].sub).toBe('PT ABC');
+    expect(rows['experiences'][0].meta).toContain('2022');
   });
 });

@@ -1,0 +1,32 @@
+@if (open()) {
+  <div class="tour" role="dialog" aria-modal="true" [attr.aria-label]="'Panduan JetKarir' | t">
+    <div class="tour__block" (click)="$event.stopPropagation()"></div>
+    @if (spot(); as s) {
+      <div class="tour__spot" [style.top.px]="s.top" [style.left.px]="s.left" [style.width.px]="s.width" [style.height.px]="s.height"></div>
+    } @else {
+      <div class="tour__dim"></div>
+    }
+
+    <div class="tour__card" [class.tour__card--center]="!spot()" [style]="cardStyle()">
+      <div class="tour__dots" aria-hidden="true">
+        @for (s of steps; track $index) {
+          <span class="tour__dot" [class.tour__dot--on]="$index <= index()"></span>
+        }
+      </div>
+      <h2 class="tour__title">{{ step().title | t }}</h2>
+      <p class="tour__text">{{ step().text | t }}</p>
+      <div class="tour__actions">
+        @if (!last()) {
+          <button type="button" class="tour__skip" (click)="finish()">{{ 'Lewati' | t }}</button>
+        }
+        <span class="tour__spacer"></span>
+        @if (index() > 0) {
+          <button type="button" class="tour__btn tour__btn--ghost" (click)="back()">{{ 'Kembali' | t }}</button>
+        }
+        <button type="button" class="tour__btn" (click)="next()">
+          {{ (last() ? 'Mulai' : index() === 0 ? 'Mulai tur' : 'Lanjut') | t }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

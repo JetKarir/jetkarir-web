@@ -3,7 +3,21 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, concat, last, switchMap } from 'rxjs';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { matCheckOutline, matCloseOutline, matCloudUploadOutline, matDescriptionOutline, matStarsOutline } from '@ng-icons/material-symbols/outline';
+import {
+  matBuildOutline,
+  matCallOutline,
+  matCheckOutline,
+  matCloseOutline,
+  matCloudUploadOutline,
+  matDescriptionOutline,
+  matFolderOpenOutline,
+  matPersonOutline,
+  matSchoolOutline,
+  matStarsOutline,
+  matTranslateOutline,
+  matWorkOutline,
+  matWorkspacePremiumOutline,
+} from '@ng-icons/material-symbols/outline';
 import { tr } from '../../../../../core/i18n/i18n.service';
 import { TPipe } from '../../../../../core/i18n/t.pipe';
 import { MyProfile } from '../../../../../core/models/interface/profile.interface';
@@ -24,11 +38,38 @@ const LABELS: Record<CvPart, string> = {
   languages: 'Languages',
 };
 
+const ICONS: Record<CvPart, string> = {
+  basic: 'matPersonOutline',
+  contacts: 'matCallOutline',
+  skills: 'matBuildOutline',
+  experiences: 'matWorkOutline',
+  educations: 'matSchoolOutline',
+  certifications: 'matWorkspacePremiumOutline',
+  projects: 'matFolderOpenOutline',
+  languages: 'matTranslateOutline',
+};
+
 /** Upload a CV, review what the AI read from it, then add it to the profile. */
 @Component({
   selector: 'app-cv-upload-dialog',
   imports: [Modal, NgIcon, TPipe],
-  providers: [provideIcons({ matCheckOutline, matCloseOutline, matCloudUploadOutline, matDescriptionOutline, matStarsOutline })],
+  providers: [
+    provideIcons({
+      matBuildOutline,
+      matCallOutline,
+      matCheckOutline,
+      matCloseOutline,
+      matCloudUploadOutline,
+      matDescriptionOutline,
+      matFolderOpenOutline,
+      matPersonOutline,
+      matSchoolOutline,
+      matStarsOutline,
+      matTranslateOutline,
+      matWorkOutline,
+      matWorkspacePremiumOutline,
+    }),
+  ],
   templateUrl: './cv-upload-dialog.html',
   styleUrl: './cv-upload-dialog.scss',
 })
@@ -41,6 +82,7 @@ export class CvUploadDialog {
   closed = output<void>();
 
   readonly labels = LABELS;
+  readonly icons = ICONS;
   file = signal<File | null>(null);
   busy = signal(false);
   error = signal('');
@@ -53,6 +95,9 @@ export class CvUploadDialog {
     return r ? planCv(r.current, r.parsed).groups : [];
   });
   chosen = computed(() => new Set(this.groups().filter((g) => g.lines.length && !this.skipped().has(g.part)).map((g) => g.part)));
+  /** Sections that have something new to add. */
+  addable = computed(() => this.groups().filter((g) => g.lines.length));
+  allChosen = computed(() => this.addable().length > 0 && this.chosen().size === this.addable().length);
 
   pick(files: FileList | null | undefined) {
     const file = files?.[0];
@@ -61,6 +106,11 @@ export class CvUploadDialog {
     if (!/\.(pdf|docx)$/i.test(file.name)) return this.error.set(tr('Use a PDF or DOCX file.'));
     if (file.size > MAX_SIZE) return this.error.set(tr('The CV must be 5 MB or smaller.'));
     this.file.set(file);
+  }
+
+  /** '2.7 KB' / '1.2 MB' */
+  sizeLabel(file: File): string {
+    return file.size < 1024 * 1024 ? `${Math.max(1, Math.round(file.size / 1024))} KB` : `${(file.size / 1024 / 1024).toFixed(1)} MB`;
   }
 
   drop(event: DragEvent) {
@@ -94,6 +144,11 @@ export class CvUploadDialog {
       if (!next.delete(part)) next.add(part);
       return next;
     });
+  }
+
+  /** Ticks every section, or clears them all when every one is already ticked. */
+  toggleAll() {
+    this.skipped.set(this.allChosen() ? new Set(this.addable().map((g) => g.part)) : new Set());
   }
 
   apply() {

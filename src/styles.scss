@@ -453,6 +453,26 @@ ng-icon[name='matCheckOutline'] svg {
   transform: translate(0.05%, 0.1%);
 }
 
+/* Thin, quiet scrollbars everywhere (page, lists, cards, dialogs). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(2, 21, 65, 0.22) transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: rgba(2, 21, 65, 0.22);
+  border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(2, 21, 65, 0.4);
+}
+
 /* A spinner is feedback, not decoration: it keeps turning when reduced motion is on
    (the rules above would otherwise freeze it into a static ring). Slower, same meaning. */
 html button.is-loading::after,

@@ -9,6 +9,7 @@
     @for (item of navItems; track item.label) {
       <a
         [routerLink]="item.route"
+        [attr.data-tour]="item.route"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: item.route === '/' }"
         class="main-navbar__link"
@@ -26,7 +27,7 @@
   </nav>
 
   <div class="main-navbar__footer">
-    <button type="button" class="main-navbar__post-btn" (click)="createPost()">
+    <button type="button" class="main-navbar__post-btn" data-tour="post" (click)="createPost()">
       <ng-icon name="matAddCircleOutline" size="20px" />
       {{ 'Post' | t }}
     </button>
@@ -58,6 +59,10 @@
           <button class="navbar-menu__item" (click)="goToProfile(op)">
             <ng-icon name="matPersonOutline" size="18px" />
             <span>{{ 'View Profile' | t }}</span>
+          </button>
+          <button class="navbar-menu__item" (click)="startTour(op)">
+            <ng-icon name="matHelpOutline" size="18px" />
+            <span>{{ 'Lihat panduan' | t }}</span>
           </button>
           <div class="navbar-menu__divider"></div>
           <div class="navbar-menu__lang">

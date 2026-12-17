@@ -1,4 +1,5 @@
 import { NAV_ITEMS } from '../nav-items';
+import { tourOpen } from '../../reusables/product-tour/product-tour';
 import { createMenuOpen } from '../../reusables/create-menu/create-menu';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { LanguageSwitcher } from '../../reusables/language-switcher/language-switcher';
@@ -7,7 +8,7 @@ import { ChatService } from '../../../core/services/main/chat/chat.service';
 import { NotificationService } from '../../../core/services/main/notification/notification.service';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { matHomeOutline, matWorkOutline, matNotificationsOutline, matBookmarkOutline, matChatOutline, matSettingsOutline, matAddCircleOutline, matMoreHorizOutline, matExploreOutline, matCorporateFareOutline, matStarOutline, matLogoutOutline, matPublicOutline, matPersonOutline } from '@ng-icons/material-symbols/outline';
+import { matHomeOutline, matWorkOutline, matNotificationsOutline, matBookmarkOutline, matChatOutline, matSettingsOutline, matAddCircleOutline, matMoreHorizOutline, matExploreOutline, matCorporateFareOutline, matStarOutline, matLogoutOutline, matPublicOutline, matPersonOutline, matHelpOutline } from '@ng-icons/material-symbols/outline';
 import { ProfileService } from '../../../core/services/main/profile/profile.service';
 import { AuthService } from '../../../core/services/auth/login/login-service';
 import { AvatarModule } from 'primeng/avatar';
@@ -18,7 +19,7 @@ import { SkeletonModule } from 'primeng/skeleton';
   selector: 'app-main-navbar',
   imports: [TPipe, LanguageSwitcher, RouterLink, RouterLinkActive, NgIcon, AvatarModule, PopoverModule, SkeletonModule],
   providers: [
-    provideIcons({ matHomeOutline, matWorkOutline, matNotificationsOutline, matBookmarkOutline, matChatOutline, matSettingsOutline, matAddCircleOutline, matMoreHorizOutline, matExploreOutline, matCorporateFareOutline, matStarOutline, matLogoutOutline, matPublicOutline, matPersonOutline }),
+    provideIcons({ matHomeOutline, matWorkOutline, matNotificationsOutline, matBookmarkOutline, matChatOutline, matSettingsOutline, matAddCircleOutline, matMoreHorizOutline, matExploreOutline, matCorporateFareOutline, matStarOutline, matLogoutOutline, matPublicOutline, matPersonOutline, matHelpOutline }),
   ],
   templateUrl: './main-navbar.html',
   styleUrl: './main-navbar.scss',
@@ -46,6 +47,11 @@ export class MainNavbar implements OnInit, OnDestroy {
 
   constructor() {
     if (this.authService.currentUser()) this.profileService.getMine().subscribe({ error: () => undefined });
+  }
+
+  startTour(popover: { hide: () => void }) {
+    popover.hide();
+    tourOpen.set(true);
   }
 
   goToProfile(popover: { hide: () => void }) {

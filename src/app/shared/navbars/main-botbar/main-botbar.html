@@ -2,6 +2,7 @@
   @for (item of navItems; track item.route) {
     <a
       [routerLink]="item.route"
+      [attr.data-tour]="item.route"
       routerLinkActive="active"
       [routerLinkActiveOptions]="{ exact: item.route === '/' }"
       class="bottom-nav__item"

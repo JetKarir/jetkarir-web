@@ -9,12 +9,13 @@ import { DetailDialog } from '../../reusables/detail-dialog/detail-dialog';
 import { MainNavbar } from '../../navbars/main-navbar/main-navbar';
 import { MainTopbar } from '../../navbars/main-topbar/main-topbar';
 import { MainBotbar } from '../../navbars/main-botbar/main-botbar';
+import { ProductTour } from '../../reusables/product-tour/product-tour';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 
 @Component({
   selector: 'app-main-layout',
-  imports: [TPipe, RouterOutlet, ToastModule, MainNavbar, MainTopbar, MainBotbar, CreateMenu, DetailDialog],
+  imports: [TPipe, RouterOutlet, ToastModule, MainNavbar, MainTopbar, MainBotbar, CreateMenu, DetailDialog, ProductTour],
   providers: [MessageService],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.scss',

@@ -1,0 +1,32 @@
+.tour { position: fixed; inset: 0; z-index: 1300; }
+.tour__block { position: absolute; inset: 0; }
+.tour__dim { position: absolute; inset: 0; background: rgba(2, 21, 65, 0.6); }
+.tour__spot {
+  position: absolute; border-radius: 12px; pointer-events: none;
+  box-shadow: 0 0 0 9999px rgba(2, 21, 65, 0.6), 0 0 0 2px #fff;
+  transition: top 0.25s ease, left 0.25s ease, width 0.25s ease, height 0.25s ease;
+}
+.tour__card {
+  position: absolute; padding: 1.1rem 1.1rem 1rem; border-radius: 14px; background: #fff; color: #021541;
+  box-shadow: 0 12px 40px rgba(2, 21, 65, 0.3); animation: tour-in 0.2s ease;
+}
+.tour__card--center { top: 50%; left: 50%; width: min(380px, calc(100vw - 24px)); transform: translate(-50%, -50%); animation: none; }
+.tour__dots { display: flex; gap: 4px; margin-bottom: 0.75rem; }
+.tour__dot { flex: 1; height: 3px; border-radius: 2px; background: #e3e7f0; transition: background 0.2s; }
+.tour__dot--on { background: #345bba; }
+.tour__title { margin: 0 0 0.35rem; font-size: 1rem; font-weight: 700; }
+.tour__text { margin: 0 0 1rem; font-size: 0.875rem; line-height: 1.35rem; color: #596171; }
+.tour__actions { display: flex; align-items: center; gap: 0.5rem; }
+.tour__spacer { flex: 1; }
+.tour__skip { border: 0; background: none; padding: 0.4rem 0.2rem; font-size: 0.875rem; color: #596171; cursor: pointer; }
+.tour__skip:hover { color: #021541; text-decoration: underline; }
+.tour__btn {
+  border: 1px solid #021541; border-radius: 999px; background: #021541; color: #fff; padding: 0.45rem 1rem;
+  font-size: 0.875rem; font-weight: 600; cursor: pointer;
+}
+.tour__btn:hover { background: #0b2a6b; }
+.tour__btn--ghost { background: #fff; color: #021541; border-color: #d8dde8; }
+.tour__btn--ghost:hover { background: #f4f6fb; }
+.tour__btn:focus-visible, .tour__skip:focus-visible { outline: 2px solid #345bba; outline-offset: 2px; }
+@keyframes tour-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tour__spot, .tour__card, .tour__dot { transition: none; animation: none; } }
