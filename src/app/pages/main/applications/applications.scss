@@ -62,7 +62,7 @@ button {
   padding: 0.125rem 0.5rem;
   border: 1px solid;
   border-radius: 999px;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -91,7 +91,7 @@ button {
   time {
     flex-shrink: 0;
     color: #8993a7;
-    font-size: 0.625rem;
+    font-size: 0.75rem;
   }
 }
 
@@ -103,7 +103,7 @@ button {
   height: 2.25rem;
   overflow: hidden;
   border-radius: 50%;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 
   img {
@@ -123,13 +123,13 @@ button {
   strong {
     max-width: 100%;
     overflow: hidden;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   small {
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     color: #596171;
   }
 
@@ -145,7 +145,7 @@ button {
   padding: 0.125rem 0.5rem;
   border: 1px solid;
   border-radius: 999px;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 600;
 
   i {
@@ -170,7 +170,7 @@ button {
 .trk__state {
   padding: 2rem 1rem;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: $muted;
 }
 
@@ -191,14 +191,14 @@ button {
 
   p {
     margin: 0.75rem 0 0;
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     color: $muted;
   }
 }
 
 .trk__note {
   margin: 0 0 1rem;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.25rem;
   color: $muted;
 }
@@ -258,7 +258,7 @@ button {
     display: block;
     margin-top: 0.15rem;
     color: $muted;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
 
   &[data-state='later'] strong {
@@ -326,7 +326,7 @@ button {
   border: 1.5px solid transparent;
   border-radius: 999px;
   font-family: 'Hanken Grotesk', sans-serif;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, opacity 0.15s ease;
@@ -367,7 +367,7 @@ button {
   border-radius: 999px;
   background: none;
   font-family: 'Hanken Grotesk', sans-serif;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -401,7 +401,7 @@ button {
   border: 1px solid $line;
   border-radius: 12px;
   background: #f8f9ff;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.25rem;
   white-space: pre-line;
 }
@@ -427,7 +427,7 @@ button {
   border: 1px dashed #b8c1d1;
   border-radius: 12px;
   color: #596171;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-align: center;
   cursor: pointer;
@@ -458,7 +458,7 @@ button {
 .trk__done {
   margin: 0.75rem 0 0;
   color: #17653a;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -526,7 +526,7 @@ button {
 
   p {
     margin: 0.125rem 0 1rem;
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     color: $muted;
   }
 }
@@ -539,7 +539,7 @@ button {
   padding: 0.75rem;
   border-radius: 12px;
   color: #45464f;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-decoration: none;
 
@@ -553,7 +553,7 @@ button {
     border-radius: 999px;
     background: #e5eeff;
     color: #345bba;
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     font-weight: 700;
   }
 
@@ -627,7 +627,7 @@ button {
   border: 1px solid #f0c5c5;
   border-radius: 0.75rem;
   background: #fff6f6;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.6;
 
   p {
@@ -646,7 +646,7 @@ button {
   display: block;
   margin-top: 0.6rem;
   color: #8993a7;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
 }
 
 /* the same column and widget widths as the other pages */
@@ -669,7 +669,7 @@ a.trk__row {
 .trk__count {
   flex-shrink: 0;
   margin-left: auto;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: #345bba;
 }
@@ -710,7 +710,7 @@ a.trk__row {
   background: #fff;
   color: #021541;
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
 

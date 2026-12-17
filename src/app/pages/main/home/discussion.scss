@@ -24,7 +24,7 @@ header {
   height: 2.75rem;
   overflow: hidden;
   border-radius: 50%;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 
   img {
@@ -41,7 +41,7 @@ header {
   &--small {
     width: 2.5rem;
     height: 2.5rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
 }
 
@@ -52,7 +52,7 @@ header {
     margin: 0;
     overflow: hidden;
     color: #021541;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -61,7 +61,7 @@ header {
   p {
     margin: 0;
     color: #697086;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
 }
 
@@ -71,7 +71,7 @@ header {
   border-radius: 999px;
   background: #eff4ff;
   color: #596171;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -117,20 +117,20 @@ article {
 
 .author__name {
   color: #021541;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
 }
 
 .author__when {
   color: #697086;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .body {
   margin: 0.75rem 0 0;
   padding-left: 3.25rem;
   color: #45464f;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   line-height: 1.5rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -139,7 +139,7 @@ article {
 .note {
   padding: 1.25rem 0;
   color: #697086;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   text-align: center;
 }
 
@@ -165,14 +165,14 @@ article {
   p {
     margin: 0.75rem 0 0;
     color: #26324a;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
   }
 
   small {
     margin-top: 0.25rem;
     color: #697086;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
   }
 }
 
@@ -204,7 +204,7 @@ footer {
   margin: 0;
   padding: 1rem 1.25rem 0;
   color: #697086;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
 }
 
 form {
@@ -236,7 +236,7 @@ form {
     outline: none;
     background: transparent;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     resize: none;
     field-sizing: content;
   }

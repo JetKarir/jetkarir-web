@@ -74,7 +74,7 @@ const ALL = GROUPS.flatMap((g) =>
   `,
   styles: `
     :host { display: flex; flex-direction: column; gap: 0.5rem; flex-shrink: 0; padding: 0.5rem 0.75rem; border-top: 1px solid rgba(197, 198, 208, 0.4); }
-    input { padding: 0.375rem 0.625rem; border: none; border-radius: 8px; background: #e5eeff; font-size: 0.75rem; outline: none; }
+    input { padding: 0.375rem 0.625rem; border: none; border-radius: 8px; background: #e5eeff; font-size: 0.8125rem; outline: none; }
     @media (max-width: 1023px) { input { font-size: 1rem; } }
     button { border: none; background: transparent; border-radius: 8px; cursor: pointer; line-height: 1; }
     button:hover { background: #eff4ff; }
@@ -83,7 +83,7 @@ const ALL = GROUPS.flatMap((g) =>
     .tabs button.active { background: #e5eeff; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr)); max-height: 13rem; overflow-y: auto; }
     .grid button { height: 2.25rem; font-size: 1.25rem; }
-    .grid p { grid-column: 1 / -1; padding: 0.75rem; text-align: center; font-size: 0.75rem; color: #697086; }
+    .grid p { grid-column: 1 / -1; padding: 0.75rem; text-align: center; font-size: 0.8125rem; color: #697086; }
   `,
 })
 export class EmojiPicker {

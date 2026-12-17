@@ -45,7 +45,7 @@ import { ListToolbar, StatusFilter } from '../list-toolbar/list-toolbar';
     :host { display: flex; flex-direction: column; gap: 0.75rem; min-width: 0; }
     p-toast { position: absolute; }
     .pl__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.75rem; }
-    .pl__state { margin: 0; padding: 2rem 1rem; text-align: center; font-size: 0.8125rem; color: #697086; }
+    .pl__state { margin: 0; padding: 2rem 1rem; text-align: center; font-size: 0.875rem; color: #697086; }
     .pl__state button { border: 0; background: none; color: #345bba; font: inherit; font-weight: 700; cursor: pointer; }
   `,
 })

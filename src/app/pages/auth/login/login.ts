@@ -39,6 +39,8 @@ export class LoginPage implements AfterViewInit {
   private gsi = inject(OtherLoginService);
 
   loading = signal(false);
+  googleLoading = signal(false);
+  googleBlocked = signal(false);
   errorMessage = signal<string | null>(null);
   alterErrorMessage = signal<string | null>(null);
   showPassword = signal(false);
@@ -63,6 +65,7 @@ export class LoginPage implements AfterViewInit {
   }
 
   private handleGoogleCredential(idToken: string) {
+    this.googleLoading.set(false);
     this.loading.set(true);
     this.alterErrorMessage.set(null);
     this.loginService.loginWithGoogle({ idToken }).subscribe({
@@ -137,6 +140,18 @@ export class LoginPage implements AfterViewInit {
       this.alterErrorMessage.set(tr('Google Sign-In belum dikonfigurasi. Isi GOOGLE_CLIENT_ID di environment.'));
       return;
     }
-    this.gsi.prompt();
+    this.googleLoading.set(true);
+    this.googleBlocked.set(false);
+    // Safety net: never leave the spinner on if Google stays silent.
+    const timer = setTimeout(() => this.googleLoading.set(false), 8000);
+    this.gsi.prompt(() => {
+      clearTimeout(timer);
+      this.googleLoading.set(false);
+      this.googleBlocked.set(true);
+      setTimeout(() => this.gsi.renderButton('google-btn'));
+    }, () => {
+      clearTimeout(timer);
+      this.googleLoading.set(false);
+    });
   }
 }

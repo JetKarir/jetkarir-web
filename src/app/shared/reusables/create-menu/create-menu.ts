@@ -39,7 +39,7 @@ export const createMenuOpen = signal(false);
     }
   `,
   styles: `
-    .cm__intro { margin: 0 0 1.25rem; font-size: 0.75rem; line-height: 1.25rem; color: #596171; }
+    .cm__intro { margin: 0 0 1.25rem; font-size: 0.8125rem; line-height: 1.25rem; color: #596171; }
     .cm__choice {
       display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 6rem; padding: 1rem;
       border: 1px solid #d8dde8; border-radius: 12px; background: #fff; color: #021541; text-align: left; cursor: pointer;
@@ -52,9 +52,9 @@ export const createMenuOpen = signal(false);
     .cm__tile svg { width: 1.25rem; height: 1.25rem; }
     .cm__text { display: flex; flex: 1; flex-direction: column; gap: 0.25rem; min-width: 0; }
     .cm__head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-    .cm__head strong { font-size: 0.75rem; line-height: 1.25rem; color: #0b1c30; }
-    .cm__badge { padding: 0.25rem 0.625rem; border-radius: 999px; background: #fff1c7; font-size: 0.75rem; line-height: 1rem; color: #7a5100; }
-    .cm__desc { font-size: 0.75rem; line-height: 1.25rem; color: #596171; }
+    .cm__head strong { font-size: 0.8125rem; line-height: 1.25rem; color: #0b1c30; }
+    .cm__badge { padding: 0.25rem 0.625rem; border-radius: 999px; background: #fff1c7; font-size: 0.8125rem; line-height: 1rem; color: #7a5100; }
+    .cm__desc { font-size: 0.8125rem; line-height: 1.25rem; color: #596171; }
     .cm__arrow { display: grid; flex-shrink: 0; place-items: center; width: 2.25rem; height: 2.25rem; transition: transform 0.15s; }
     .cm__arrow svg { width: 1rem; height: 1rem; }
     .cm__choice:hover .cm__arrow { transform: translateX(2px); }

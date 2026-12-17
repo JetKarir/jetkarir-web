@@ -10,7 +10,7 @@
     }
 
     em {
-      font-size: 0.625rem;
+      font-size: 0.75rem;
       font-style: normal;
       font-weight: 400;
       color: #8993a7;
@@ -24,7 +24,7 @@
   &__more {
     summary {
       padding: 0.25rem 0;
-      font-size: 0.75rem;
+      font-size: 0.8125rem;
       font-weight: 600;
       color: #345bba;
       cursor: pointer;
@@ -89,7 +89,7 @@
     border-radius: 12px;
     background: #fdc003;
     color: #5f4700;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
   }
@@ -109,7 +109,7 @@
       padding: 0.5rem 0.75rem;
       border-radius: 8px;
       background: #f8f9ff;
-      font-size: 0.75rem;
+      font-size: 0.8125rem;
       color: #45464f;
 
       ng-icon {
@@ -159,7 +159,7 @@
     background: #e5eeff;
     color: #021541;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     cursor: pointer;
   }
 }
@@ -171,7 +171,7 @@
   background: none;
   color: #345bba;
   font: inherit;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
 }

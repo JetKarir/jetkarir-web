@@ -37,7 +37,7 @@ const label = (r: Region) => (r.province ? `${r.name}, ${r.province}` : r.name);
       gap: 0.5rem;
 
       label {
-        font-size: 0.8125rem;
+        font-size: 0.875rem;
         font-weight: 600;
       }
     }
@@ -51,7 +51,7 @@ const label = (r: Region) => (r.province ? `${r.name}, ${r.province}` : r.name);
       background: #fdc003;
       color: #261a00;
       font: inherit;
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
       font-weight: 600;
       cursor: pointer;
     }

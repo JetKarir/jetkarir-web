@@ -142,7 +142,7 @@
   color: #ffffff;
   font-family: 'Hanken Grotesk', sans-serif;
   font-weight: 700;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   border: none;
   cursor: pointer;
   transition: opacity 0.18s ease;
@@ -167,7 +167,7 @@
 
 .profile__title {
   font-family: 'Hanken Grotesk', sans-serif;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--jk-color-on-surface-variant, #45464f);
   margin-top: 0.25rem;
@@ -189,7 +189,7 @@
 }
 
 .profile__meta-icon {
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   flex-shrink: 0;
 }
 
@@ -226,13 +226,13 @@
 }
 
 .profile__stat-value {
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--jk-color-primary);
 }
 
 .profile__stat-label {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--jk-color-on-surface-variant, #45464f);
@@ -253,7 +253,7 @@
   border-bottom: 4px solid transparent;
   background: none;
   font-family: 'Hanken Grotesk', sans-serif;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--jk-color-on-surface-variant, #45464f);
   cursor: pointer;
@@ -287,7 +287,7 @@
 }
 
 .profile__empty-icon {
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   color: #c5c6d0;
 }
 
@@ -317,7 +317,7 @@
 }
 
 .profile__about-text {
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   line-height: 1.75;
   color: var(--jk-color-on-surface, #0b1c30);
   max-width: 56ch;
@@ -347,7 +347,7 @@
   background: #e5eeff;
   border: 1px solid rgba(197, 198, 208, 0.5);
   color: var(--jk-color-primary);
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
   .profile__timeline-item:hover & {
@@ -370,13 +370,13 @@
 
 .profile__exp-title {
   font-family: 'Hanken Grotesk', sans-serif;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--jk-color-primary);
 }
 
 .profile__exp-company {
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: var(--jk-color-on-surface-variant, #45464f);
   margin-top: 0.1rem;
@@ -390,7 +390,7 @@
 
 .profile__exp-badge {
   flex-shrink: 0;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -407,7 +407,7 @@
 }
 
 .profile__exp-desc {
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   line-height: 1.6;
   color: var(--jk-color-on-surface, #0b1c30);
   margin-top: 0.75rem;
@@ -434,7 +434,7 @@
   background: #dce9ff;
   color: var(--jk-color-primary);
   font-weight: 700;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   cursor: default;
   transition: background 0.18s ease;
 
@@ -488,7 +488,7 @@
 
 .profile__placeholder {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   color: var(--jk-color-on-surface-variant, #45464f);
 }
 
@@ -524,7 +524,7 @@
 }
 
 .profile__contacts-label {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--jk-color-on-surface-variant, #45464f);
 }
 
@@ -533,7 +533,7 @@
   padding: 0.125rem 0.5rem;
   border-radius: 6px;
   background: #eff4ff;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   color: #45464f;
 }
 
@@ -548,7 +548,7 @@
   border: 1px dashed #b8c1d1;
   border-radius: 12px;
   color: #345bba;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
   text-align: center;
   text-decoration: none;
@@ -597,7 +597,7 @@
     background: transparent;
     color: #26324a;
     font: inherit;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     text-align: left;
     text-decoration: none;
     cursor: pointer;

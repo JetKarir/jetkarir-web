@@ -89,6 +89,7 @@ export class AuthService {
 export class OtherLoginService {
   private platformId = inject(PLATFORM_ID);
   private initialized = false;
+  private ready: Promise<void> = Promise.resolve();
   private credentialHandler: ((idToken: string) => void) | null = null;
 
   init(handler: (idToken: string) => void): Promise<void> {
@@ -96,7 +97,7 @@ export class OtherLoginService {
     if (!isPlatformBrowser(this.platformId) || !environment.OAUTH_GOOGLE_CLIENT_ID) {
       return Promise.resolve();
     }
-    return this.loadScript().then(() => {
+    this.ready = this.loadScript().then(() => {
       if (this.initialized) return;
       this.initialized = true;
       (window as any).google.accounts.id.initialize({
@@ -104,10 +105,43 @@ export class OtherLoginService {
         callback: (res: { credential: string }) => this.credentialHandler?.(res.credential),
       });
     });
+    return this.ready;
   }
 
-  prompt() {
-    (window as any).google?.accounts.id.prompt();
+  // Waits for the script and init, so a click before the script is ready is not lost.
+  // onBlocked runs when Google does not show the chooser (closed earlier, cooldown, blocked).
+  prompt(onBlocked?: () => void, onShown?: () => void) {
+    this.ready.then(() => {
+      const id = (window as any).google?.accounts?.id;
+      if (!id) {
+        onBlocked?.();
+        return;
+      }
+      id.prompt((n: any) => {
+        if (n.isDisplayed?.()) onShown?.();
+        if (n.isNotDisplayed?.() || n.isSkippedMoment?.() || n.isDismissedMoment?.()) {
+          // A dismissed moment after a successful pick is not a block.
+          if (n.isDismissedMoment?.() && n.getDismissedReason?.() === 'credential_returned') return;
+          onBlocked?.();
+        }
+      });
+    });
+  }
+
+  /** The official Google button: always opens the account chooser in a popup. */
+  renderButton(elementId: string) {
+    this.ready.then(() => {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.innerHTML = '';
+      (window as any).google?.accounts?.id.renderButton(el, {
+        theme: 'outline',
+        size: 'large',
+        text: 'continue_with',
+        shape: 'pill',
+        width: Math.min(el.clientWidth || 320, 400),
+      });
+    });
   }
 
   private loadScript(): Promise<void> {
@@ -116,10 +150,15 @@ export class OtherLoginService {
         resolve();
         return;
       }
-      const script = document.createElement('script');
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.onload = () => resolve();
-      document.head.appendChild(script);
+      // index.html already starts the download; reuse that tag instead of fetching twice.
+      let script = document.querySelector<HTMLScriptElement>('script[src="https://accounts.google.com/gsi/client"]');
+      if (!script) {
+        script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', () => resolve());
     });
   }
 }

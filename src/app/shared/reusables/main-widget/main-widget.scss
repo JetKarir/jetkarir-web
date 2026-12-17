@@ -49,13 +49,13 @@
   }
 
   &__label {
-    font-size: 0.82rem;
+    font-size: 0.875rem;
     font-weight: 700;
     color: var(--jk-color-primary);
   }
 
   &__title {
-    font-size: 0.88rem;
+    font-size: 0.875rem;
     font-weight: 700;
     color: var(--jk-color-primary);
     line-height: 1.35;
@@ -63,7 +63,7 @@
   }
 
   &__desc {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: #757680;
     line-height: 1.55;
     margin-bottom: 0.75rem;
@@ -79,7 +79,7 @@
     border-radius: 12px;
     background: var(--jk-color-primary);
     border: none;
-    font-size: 0.82rem;
+    font-size: 0.875rem;
     font-weight: 700;
     color: #ffffff;
     cursor: pointer;
@@ -117,7 +117,7 @@
   }
 
   &__link {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     color: var(--jk-color-primary);
     background: none;
@@ -138,7 +138,7 @@
   }
 
   &__empty {
-    font-size: 0.84rem;
+    font-size: 0.875rem;
     color: #757680;
     text-align: center;
     padding: 0.5rem 0;
@@ -160,13 +160,13 @@
   }
 
   &__name {
-    font-size: 0.82rem;
+    font-size: 0.875rem;
     font-weight: 700;
     color: var(--jk-color-primary);
   }
 
   &__count {
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     color: #757680;
   }
 }
@@ -203,13 +203,13 @@
   }
 
   &__text {
-    font-size: 0.82rem;
+    font-size: 0.875rem;
     color: #0b1c30;
     line-height: 1.4;
   }
 
   &__desc {
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     color: #757680;
     margin-top: 0.2rem;
   }
@@ -243,7 +243,7 @@
 
   &__name {
     display: block;
-    font-size: 0.82rem;
+    font-size: 0.875rem;
     font-weight: 700;
     color: var(--jk-color-primary);
     white-space: nowrap;
@@ -253,7 +253,7 @@
 
   &__sector {
     display: block;
-    font-size: 0.72rem;
+    font-size: 0.8125rem;
     color: #757680;
   }
 
@@ -261,7 +261,7 @@
     padding: 0.3rem 0.75rem;
     border-radius: 999px;
     border: 1px solid rgba(2, 21, 65, 0.4);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     color: var(--jk-color-primary);
     background: none;
@@ -279,7 +279,7 @@
 
 .widget__empty {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: #697086;
 }
 

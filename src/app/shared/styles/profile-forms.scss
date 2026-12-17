@@ -22,20 +22,20 @@ $pf-border: #cfd6e2;
 }
 
 .pf-label {
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: $pf-navy;
 }
 
 .pf-hint {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: $pf-muted;
 }
 
 .pf-error {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: var(--jk-color-red);
 }
 
@@ -80,7 +80,7 @@ $pf-border: #cfd6e2;
   align-items: center;
   gap: 0.5rem;
   margin-bottom: 0.9rem;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: var(--jk-color-black);
   cursor: pointer;
 }
@@ -94,7 +94,7 @@ $pf-border: #cfd6e2;
   border: 1.5px solid transparent;
   border-radius: 999px;
   font-family: 'Hanken Grotesk', sans-serif;
-  font-size: 0.88rem;
+  font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
   transition: background 0.15s ease, opacity 0.15s ease;
@@ -132,7 +132,7 @@ $pf-border: #cfd6e2;
 
   &--sm {
     padding: 0.35rem 0.8rem;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
   }
 }
 
@@ -199,7 +199,7 @@ $pf-border: #cfd6e2;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      font-size: 0.78rem;
+      font-size: 0.875rem;
       color: $pf-muted;
     }
   }
@@ -249,7 +249,7 @@ $pf-border: #cfd6e2;
   border: none;
   background: none;
   font-family: inherit;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: $pf-navy;
   cursor: pointer;
@@ -276,7 +276,7 @@ $pf-border: #cfd6e2;
   border-radius: 12px;
   background: transparent;
   font-family: inherit;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: $pf-navy;
   cursor: pointer;
@@ -300,7 +300,7 @@ $pf-border: #cfd6e2;
   padding: 0.7rem 0.9rem;
   border-radius: 12px;
   background: #fff6dc;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: $pf-navy;
 

@@ -40,7 +40,7 @@
     padding: 0.5rem 1rem;
     border-radius: 12px;
     font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.25rem;
     font-weight: 500;
     color: #535b6d;
@@ -82,7 +82,7 @@
     border: none;
     border-radius: 14px;
     font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
-    font-size: 0.84rem;
+    font-size: 0.875rem;
     font-weight: 700;
     cursor: pointer;
     box-shadow: 0 2px 8px rgba(253, 192, 3, 0.25);
@@ -142,7 +142,7 @@
   &__avatar {
     width: 36px !important;
     height: 36px !important;
-    font-size: 0.78rem !important;
+    font-size: 0.875rem !important;
     background: linear-gradient(135deg, var(--jk-color-primary), #1a2b56) !important;
     color: #fff !important;
     flex-shrink: 0;
@@ -156,7 +156,7 @@
   &__user-name {
     display: block;
     font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
-    font-size: 0.8rem;
+    font-size: 0.875rem;
     font-weight: 700;
     color: var(--jk-color-primary);
     white-space: nowrap;
@@ -167,7 +167,7 @@
   &__user-handle {
     display: block;
     font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
-    font-size: 0.7rem;
+    font-size: 0.8125rem;
     color: #757680;
     white-space: nowrap;
     overflow: hidden;
@@ -272,7 +272,7 @@
   border-radius: 999px;
   background: #d92d20;
   color: #fff;
-  font-size: 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 700;
   line-height: 1.1rem;
   text-align: center;

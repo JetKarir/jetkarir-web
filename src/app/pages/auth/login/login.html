@@ -110,9 +110,10 @@
     <button
       type="button"
       class="login__social-btn"
-      [disabled]="loading()"
+      [disabled]="loading() || googleLoading()"
       (click)="loginWithGoogle()"
     >
+      @if (googleLoading()) { <span class="g-spinner" aria-hidden="true"></span> } @else {
       <svg class="login__social-icon" viewBox="0 0 24 24" aria-hidden="true">
         <path
           d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -131,8 +132,15 @@
           fill="#EA4335"
         />
       </svg>
-      {{ 'Masuk dengan Google' | t }}
+      }
+      {{ (googleLoading() ? 'Membuka Google…' : 'Masuk dengan Google') | t }}
     </button>
+    @if (googleBlocked()) {
+      <div class="g-fallback">
+        <span class="g-fallback__hint">{{ 'Pop-up Google ditahan browser. Pakai tombol di bawah ini.' | t }}</span>
+        <div id="google-btn"></div>
+      </div>
+    }
   </form>
   }
 

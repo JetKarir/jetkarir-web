@@ -65,7 +65,7 @@ export function jobState(job: Pick<JobListItem, 'status' | 'hiringEnds'>): ItemS
   styles: `
     :host { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
     .hg { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.5rem; }
-    .hg__empty { margin: 0; padding: 1.5rem 0; text-align: center; font-size: 0.75rem; color: #697086; }
+    .hg__empty { margin: 0; padding: 1.5rem 0; text-align: center; font-size: 0.8125rem; color: #697086; }
     .card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid #d8dde8; border-radius: 8px; background: #fff; text-decoration: none; }
     .card:hover { box-shadow: 0 4px 12px rgba(2, 21, 65, 0.12); }
     .card__cover { position: relative; height: 3rem; background: #021541; }
@@ -73,10 +73,10 @@ export function jobState(job: Pick<JobListItem, 'status' | 'hiringEnds'>): ItemS
     .card__icon { position: absolute; bottom: -1rem; left: 0.75rem; display: grid; place-items: center; width: 2rem; height: 2rem; overflow: hidden; border: 2px solid #fff; border-radius: 50%; background: #fff; color: #021541; }
     .card__icon img { width: 100%; height: 100%; object-fit: cover; }
     .card__body { display: flex; flex: 1; flex-direction: column; gap: 0.125rem; min-width: 0; padding: 1.25rem 0.75rem 0.75rem; }
-    .card__title { display: -webkit-box; overflow: hidden; min-height: 2rem; font-size: 0.6875rem; line-height: 1rem; color: #021541; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-    .card__who { overflow: hidden; font-size: 0.625rem; font-weight: 600; color: #596171; text-overflow: ellipsis; white-space: nowrap; }
-    .card__line { display: flex; align-items: center; gap: 0.25rem; font-size: 0.5625rem; color: #596171; }
-    .card__state { align-self: flex-start; margin-top: 0.5rem; padding: 0.125rem 0.5rem; border-radius: 999px; font-size: 0.5625rem; font-weight: 600; background: #f2f4f8; color: #596171; }
+    .card__title { display: -webkit-box; overflow: hidden; min-height: 2rem; font-size: 0.75rem; line-height: 1rem; color: #021541; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+    .card__who { overflow: hidden; font-size: 0.75rem; font-weight: 600; color: #596171; text-overflow: ellipsis; white-space: nowrap; }
+    .card__line { display: flex; align-items: center; gap: 0.25rem; font-size: 0.75rem; color: #596171; }
+    .card__state { align-self: flex-start; margin-top: 0.5rem; padding: 0.125rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: #f2f4f8; color: #596171; }
     .card__state[data-state='Active'] { background: #fff7dc; color: #6c5000; }
     .card__state[data-state='Draft'] { background: #eff4ff; color: #345bba; }
   `,

@@ -91,7 +91,7 @@
 .chat__avatar-placeholder {
   display: grid;
   place-items: center;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -121,7 +121,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   color: #697086;
 
   a {
@@ -193,7 +193,7 @@
     height: 2.2rem;
     border-radius: 50%;
     object-fit: cover;
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     font-weight: 700;
   }
 }
@@ -253,7 +253,7 @@
   border-radius: 999px;
   background: #f1f4fa;
   color: #697086;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 600;
 }
 
@@ -290,7 +290,7 @@
 
 .chat__msg-sender {
   margin: 0 0.25rem;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #697086;
 }
@@ -301,7 +301,7 @@
   border-top-left-radius: 4px;
   background: #dce9ff;
   color: #26324a;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   line-height: 1.2rem;
   min-width: 0;
   overflow-wrap: anywhere;
@@ -327,7 +327,7 @@
 
 .chat__msg-time {
   margin: 0 0.25rem;
-  font-size: 0.5625rem;
+  font-size: 0.75rem;
   color: #788197;
 }
 
@@ -375,7 +375,7 @@
   padding: 0 0.5rem;
   border: none;
   background: transparent;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: #0b1c30;
   outline: none;
 
@@ -409,7 +409,7 @@
   border-radius: 999px;
   background: #fff;
   color: #021541;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -418,7 +418,7 @@
   margin: auto;
   padding: 0.75rem;
   text-align: center;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   color: #697086;
 
   &--closed {
@@ -472,7 +472,7 @@
   }
 
   p {
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     color: #697086;
   }
 }
@@ -539,7 +539,7 @@
   background: rgba(2, 21, 65, 0.07);
   color: inherit;
   font: inherit;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   text-align: left;
 
   strong {
@@ -611,7 +611,7 @@ button.chat__quote {
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
 
   strong {
     overflow: hidden;
@@ -733,7 +733,7 @@ app-chat-attachment + span {
 
   p {
     margin: 0 0 0.625rem;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.1rem;
     color: #45464f;
   }
@@ -752,7 +752,7 @@ app-chat-attachment + span {
   border-radius: 999px;
   background: #021541;
   color: #fff;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   cursor: pointer;
 
@@ -803,7 +803,7 @@ app-chat-attachment + span {
     border-radius: 8px;
     background: transparent;
     font: inherit;
-    font-size: 0.85rem;
+    font-size: 0.875rem;
     color: #021541;
     text-align: left;
     cursor: pointer;

@@ -348,14 +348,20 @@ button.is-loading {
   position: relative;
   cursor: progress;
 
+  // The usual faded look for disabled buttons would also dim the spinner.
+  &:disabled {
+    opacity: 1 !important;
+  }
+
   &::after {
     content: '';
     display: inline-block;
-    width: 0.9em;
-    height: 0.9em;
-    margin-left: 0.5rem;
-    vertical-align: -0.1em;
-    border: 2px solid currentColor;
+    flex: none;
+    width: 1.1em;
+    height: 1.1em;
+    margin-left: 0.6rem;
+    vertical-align: -0.2em;
+    border: 2.5px solid currentColor;
     border-right-color: transparent;
     border-radius: 50%;
     animation: btn-spin 0.7s linear infinite;
@@ -445,4 +451,13 @@ ng-icon[name='matWorkOutline'] svg {
 
 ng-icon[name='matCheckOutline'] svg {
   transform: translate(0.05%, 0.1%);
+}
+
+/* A spinner is feedback, not decoration: it keeps turning when reduced motion is on
+   (the rules above would otherwise freeze it into a static ring). Slower, same meaning. */
+html button.is-loading::after,
+html .g-spinner {
+  animation: btn-spin 0.9s linear infinite !important;
+  animation-duration: 0.9s !important;
+  animation-iteration-count: infinite !important;
 }

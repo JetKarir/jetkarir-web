@@ -40,7 +40,7 @@ const FILTERS: StatusFilter[] = ['All', 'Active', 'Draft', 'Closed'];
     .lt__row { margin-top: 1rem; }
     .lt__create { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #fdc003; color: #6c5000; }
     .lt__search { display: flex; flex: 1; align-items: center; gap: 0.5rem; height: 2.5rem; padding: 0 0.75rem; border: 1px solid #dce1eb; border-radius: 12px; background: #f8f9ff; color: #596171; }
-    .lt__search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 0.75rem; color: #021541; }
+    .lt__search input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 0.8125rem; color: #021541; }
     .lt__search:focus-within { border-color: #9cadd1; }
     .lt__filter { display: grid; flex-shrink: 0; place-items: center; width: 2.5rem; height: 2.5rem; border: 0; border-radius: 12px; background: #e5eeff; color: #021541; cursor: pointer; }
     .lt__filter.is-on { background: #021541; color: #fff; }

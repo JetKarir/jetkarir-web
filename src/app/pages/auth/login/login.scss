@@ -248,3 +248,12 @@ $border: #cfd6e2;
   font-size: 0.78rem;
   color: var(--jk-color-red);
 }
+
+.g-spinner {
+  width: 18px; height: 18px; flex: none;
+  border: 2px solid rgba(0,0,0,.15); border-top-color: #4285F4;
+  border-radius: 50%; animation: g-spin .7s linear infinite;
+}
+@keyframes g-spin { to { transform: rotate(360deg); } }
+.g-fallback { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 10px; }
+.g-fallback__hint { font-size: 12px; color: #6b7280; text-align: center; }

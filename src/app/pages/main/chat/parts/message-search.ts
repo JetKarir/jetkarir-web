@@ -43,16 +43,16 @@ import { ChatMessage } from '../../../../core/models/interface/chat.interface';
   styles: `
     :host { display: block; flex-shrink: 0; border-bottom: 1px solid rgba(197, 198, 208, 0.4); }
     .bar { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem 0.75rem; padding: 0 0.625rem; height: 2.25rem; border-radius: 8px; background: #e5eeff; color: #596171; }
-    input { flex: 1; min-width: 0; border: none; background: transparent; font-size: 0.75rem; outline: none; }
+    input { flex: 1; min-width: 0; border: none; background: transparent; font-size: 0.8125rem; outline: none; }
     @media (max-width: 1023px) { input { font-size: 1rem; } }
     input::-webkit-search-cancel-button { display: none; }
     button { border: none; background: transparent; cursor: pointer; font: inherit; color: inherit; }
     .results { max-height: 12rem; overflow-y: auto; padding: 0 0.75rem 0.5rem; display: flex; flex-direction: column; gap: 0.25rem; }
-    .results button { display: grid; grid-template-columns: 1fr auto; gap: 0 0.5rem; padding: 0.375rem 0.5rem; border-radius: 8px; text-align: left; font-size: 0.6875rem; }
+    .results button { display: grid; grid-template-columns: 1fr auto; gap: 0 0.5rem; padding: 0.375rem 0.5rem; border-radius: 8px; text-align: left; font-size: 0.75rem; }
     .results button:hover { background: #eff4ff; }
     .results span { grid-column: 1 / -1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #697086; }
-    .results time { color: #788197; font-size: 0.5625rem; }
-    .results p { padding: 0.5rem; text-align: center; font-size: 0.75rem; color: #697086; }
+    .results time { color: #788197; font-size: 0.75rem; }
+    .results p { padding: 0.5rem; text-align: center; font-size: 0.8125rem; color: #697086; }
   `,
 })
 export class MessageSearch {

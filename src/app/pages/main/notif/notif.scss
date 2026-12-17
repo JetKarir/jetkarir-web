@@ -100,7 +100,7 @@
   border-radius: 12px;
   background: var(--jk-color-primary);
   color: #ffffff;
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -113,7 +113,7 @@
   border: 1px solid rgba(197, 198, 208, 0.5);
   background: #ffffff;
   color: var(--jk-color-primary);
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   font-weight: 700;
   transition: background 0.18s ease;
 
@@ -182,7 +182,7 @@
     border-radius: 50%;
     background: #dce9ff;
     color: #021541;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 700;
     flex-shrink: 0;
 
@@ -200,7 +200,7 @@
   &__message {
     margin: 0;
     color: #0b1c30;
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     line-height: 1.125rem;
     overflow-wrap: anywhere;
   }
@@ -209,7 +209,7 @@
     display: block;
     margin-top: 0.125rem;
     color: #596171;
-    font-size: 0.625rem;
+    font-size: 0.75rem;
     font-weight: 600;
   }
 
@@ -280,7 +280,7 @@
 
 @media (max-width: 480px) {
   .notifs__mark-all {
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     padding-inline: 0.625rem;
   }
 }
