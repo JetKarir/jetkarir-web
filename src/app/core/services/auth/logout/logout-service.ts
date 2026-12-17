@@ -20,6 +20,10 @@ export class LogoutService {
         this.http.post(`${environment.API_URL}api/auth/logout`, { refreshToken }).subscribe({ error: () => {} });
       }
       this.cookieService.clearAuthCookies();
+      // A full page load: leaving "/" for "/" is a same-URL navigation the router skips (so the
+      // signed-in page stayed on screen), and it also drops everything the last user had in memory.
+      window.location.assign(to);
+      return;
     }
     this.router.navigate([to]);
   }
