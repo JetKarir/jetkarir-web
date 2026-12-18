@@ -571,6 +571,12 @@ export class HiringEditorPage {
     return this.save('PUBLISHED');
   }
 
+  /** After publishing, go to the profile the job was posted from (the team's, or your own). */
+  private afterPublishUrl() {
+    const team = this.team();
+    return team ? `/teams/${team.username}` : `/@${this.userHandle()}`;
+  }
+
   async save(status: SaveStatus) {
     if (this.saving() || this.uploading()) return;
     const why = this.problem(status === 'PUBLISHED');
@@ -578,7 +584,7 @@ export class HiringEditorPage {
     this.saving.set(status);
     try {
       const job = await this.store(status);
-      if (status === 'PUBLISHED') this.router.navigate(['/jobs', job.id]);
+      if (status === 'PUBLISHED') this.router.navigateByUrl(this.afterPublishUrl());
       else this.toast.add({ severity: 'success', summary: tr('Hiring draft saved') });
     } catch (err) {
       this.warn((err as HttpErrorResponse).error?.message ?? 'Try again later.');
