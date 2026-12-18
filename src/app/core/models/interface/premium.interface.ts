@@ -2,6 +2,8 @@ export interface PremiumPlan {
   code: string;
   name: string;
   price: number;
+  /** Price in US cents, for display only. Billing is in rupiah. */
+  priceUsdCents: number;
   periodNote: string;
   featured: boolean;
   features: string[];

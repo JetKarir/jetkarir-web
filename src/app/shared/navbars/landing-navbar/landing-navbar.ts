@@ -2,11 +2,12 @@ import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TPipe } from '../../../core/i18n/t.pipe';
 import { NgIcon, provideIcons } from '@ng-icons/core';
+import { LanguageSwitcher } from '../../reusables/language-switcher/language-switcher';
 import { matMenuOutline, matCloseOutline } from '@ng-icons/material-symbols/outline';
 
 @Component({
   selector: 'app-landing-navbar',
-  imports: [RouterLink, NgIcon, TPipe],
+  imports: [RouterLink, NgIcon, TPipe, LanguageSwitcher],
   providers: [provideIcons({ matMenuOutline, matCloseOutline })],
   templateUrl: './landing-navbar.html',
   styleUrl: './landing-navbar.scss',

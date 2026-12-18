@@ -14,7 +14,7 @@
       <div class="pr__banner">
         <div>
           <span class="pr__icon pr__icon--pay"><ng-icon name="matStarOutline" size="21px" /></span>
-          <span class="pr__chip">{{ money(plan.price) }} {{ plan.periodNote | t }}</span>
+          <span class="pr__chip">{{ display(plan) }}{{ plan.periodNote | t }}</span>
         </div>
         <h2>{{ plan.name }}</h2>
         <p>{{ plan.summary | t }}</p>
@@ -28,6 +28,10 @@
           <div class="pr__total"><dt>{{ 'Total pembayaran' | t }}</dt><dd>{{ money(plan.price) }}</dd></div>
         </dl>
       </div>
+
+      @if (currency() === 'USD') {
+        <p class="pr__note">{{ 'Ditagih dalam rupiah: {price}. Harga USD hanya perkiraan.' | t: { price: money(plan.price) } }}</p>
+      }
 
       <fieldset class="pr__methods">
         <legend>{{ 'Metode pembayaran' | t }}</legend>
@@ -68,6 +72,15 @@
           <p class="pr__current">{{ 'Pembayaran online belum tersedia.' | t }}</p>
         }
 
+        <div class="pr__currency" role="group" [attr.aria-label]="'Mata uang' | t">
+          @for (c of currencies; track c) {
+            <button type="button" [class.is-on]="currency() === c" [attr.aria-pressed]="currency() === c" (click)="currency.set(c)">{{ c }}</button>
+          }
+        </div>
+        @if (currency() === 'USD') {
+          <p class="pr__note">{{ 'Harga USD hanya perkiraan. Pembayaran ditagih dalam rupiah.' | t }}</p>
+        }
+
         <div class="pr__cards">
           @for (plan of d.plans; track plan.code) {
             @let order = pendingOrder(plan);
@@ -78,7 +91,7 @@
               }
               <span class="pr__icon" [attr.data-plan]="plan.code"><ng-icon [name]="icons[plan.code] || 'matStarOutline'" size="16px" /></span>
               <h2>{{ plan.name }}</h2>
-              <p class="pr__price">{{ money(plan.price) }} <span>{{ plan.periodNote | t }}</span></p>
+              <p class="pr__price">{{ display(plan) }}<span>{{ plan.periodNote | t }}</span></p>
               <p class="pr__summary">{{ plan.summary | t }}</p>
               @if (mine) {
                 <span class="pr__active"><ng-icon name="matCheckCircleOutline" size="13px" />{{ 'Paket Aktif' | t }}</span>

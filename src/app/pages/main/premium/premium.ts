@@ -32,6 +32,9 @@ export class PremiumPage {
 
   data = signal<PremiumOverview | null>(null);
   failed = signal(false);
+  /** Currency prices are shown in; starts as USD for the English app. Billing stays in rupiah. */
+  currency = signal<'IDR' | 'USD'>(this.document.documentElement.lang === 'en' ? 'USD' : 'IDR');
+  readonly currencies = ['IDR', 'USD'] as const;
   /** Code of the plan or id of the order being worked on. */
   busy = signal<string | null>(null);
 
@@ -121,6 +124,14 @@ export class PremiumPage {
       },
       error: (err: HttpErrorResponse) => this.fail(err),
     });
+  }
+
+  /** Plan price for browsing, in the currency of the switcher. Payment is always in rupiah. */
+  display(plan: PremiumPlan) {
+    if (this.currency() === 'USD' && plan.priceUsdCents > 0) {
+      return '$' + (plan.priceUsdCents / 100).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+    return this.money(plan.price);
   }
 
   money(amount: number) {

@@ -9,6 +9,7 @@
       }
     </nav>
     <div class="lp-nav__actions">
+      <app-language-switcher class="lp-nav__btn--desktop-only" />
       <a routerLink="/login" class="lp-nav__text-link lp-nav__btn--desktop-only">{{ 'Masuk' | t }}</a>
       <a routerLink="/register" class="lp-nav__btn lp-nav__btn--primary">{{ 'Mulai Gratis' | t }}</a>
       <button class="lp-nav__hamburger" (click)="openSidebar()" [attr.aria-label]="'Buka menu' | t">
@@ -32,6 +33,7 @@
       }
       <a routerLink="/login" class="lp-sidebar__link" (click)="closeSidebar()">{{ 'Masuk' | t }}</a>
     </nav>
+    <app-language-switcher class="lp-sidebar__lang" />
     <a routerLink="/register" class="lp-nav__btn lp-nav__btn--primary lp-sidebar__register" (click)="closeSidebar()">{{ 'Mulai Gratis' | t }}</a>
   </aside>
 }
