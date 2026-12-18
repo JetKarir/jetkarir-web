@@ -403,7 +403,6 @@ export const ID: Record<string, string> = {
   'Enter the 6-digit code.': 'Masukkan kode 6 digit.',
   'A new code was sent.': 'Kode baru sudah dikirim.',
   'This is an Enterprise Pro feature.': 'Ini fitur Enterprise Pro.',
-  'Your plan allows 2 active job postings. Close one or upgrade to Enterprise Pro.': 'Paketmu hanya bisa 2 lowongan aktif. Tutup salah satu atau upgrade ke Enterprise Pro.',
   'More filters': 'Filter lainnya',
   'Bookmark not found': 'Bookmark tidak ditemukan',
   'No saved cards yet': 'Belum ada card tersimpan',

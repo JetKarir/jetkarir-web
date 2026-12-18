@@ -1,3 +1,5 @@
+<p-toast position="top-center" />
+
 <div class="profile-page">
   <!-- Center Column -->
   <section class="profile-page__feed">
@@ -139,6 +141,11 @@
                   <section class="profile__section" [class.profile__section--bordered]="!$first">
                     <div class="profile__section-header">
                       <h3 class="profile__section-title">{{ labels[section.key] | t }}</h3>
+                      @if (canEdit(section.key)) {
+                        <button type="button" class="profile__section-edit" (click)="dialog.set(section.key)" [attr.aria-label]="'Edit' | t" [attr.title]="'Edit' | t">
+                          <ng-icon name="matEditOutline" size="17px" />
+                        </button>
+                      }
                     </div>
 
                     @switch (section.key) {

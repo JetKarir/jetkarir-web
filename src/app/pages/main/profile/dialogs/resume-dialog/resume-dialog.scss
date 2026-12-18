@@ -41,7 +41,7 @@
     margin: 0 0 0.5rem;
     padding-bottom: 0.25rem;
     border-bottom: 1px solid #172033;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -50,7 +50,7 @@
 
   h4 {
     margin: 0;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 700;
   }
 }
@@ -64,7 +64,7 @@
 
 .cv__contact {
   margin: 0.5rem 0 0;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   color: #475467;
 }
 
@@ -79,19 +79,19 @@
 
   strong {
     flex-shrink: 0;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
   }
 }
 
 .cv__sub {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
 .cv__text {
   margin: 0.25rem 0 0;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1.55;
   white-space: pre-line;
   color: #344054;
@@ -100,7 +100,7 @@
 .cv__empty {
   margin: 3rem 0;
   text-align: center;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: #697086;
 }
 
@@ -113,7 +113,7 @@
   p {
     display: none;
     margin: 0;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     color: #697086;
 
     @media (min-width: 640px) {
@@ -138,7 +138,7 @@
   border-radius: 12px;
   background: #021541;
   color: #fff;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
 

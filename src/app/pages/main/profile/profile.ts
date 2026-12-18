@@ -5,11 +5,14 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { matBookOutline, matApartmentOutline, matPublicOutline, matLocationOnOutline, matPersonOutline, matDownloadOutline, matMoreVertOutline } from '@ng-icons/material-symbols/outline';
+import { matBookOutline, matApartmentOutline, matPublicOutline, matLocationOnOutline, matPersonOutline, matDownloadOutline, matMoreVertOutline, matEditOutline } from '@ng-icons/material-symbols/outline';
 import { MainWidget } from '../../../shared/reusables/main-widget/main-widget';
 import { HiringList } from '../../../shared/reusables/hiring-list/hiring-list';
 import { PostList } from '../../../shared/reusables/post-list/post-list';
 import { Modal } from '../../../shared/reusables/modal/modal';
+import { MessageService } from 'primeng/api';
+import { ToastModule } from 'primeng/toast';
+import { tr } from '../../../core/i18n/i18n.service';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { JobService } from '../../../core/services/main/job/job.service';
 import { PostService } from '../../../core/services/main/post/post.service';
@@ -59,9 +62,11 @@ const LIST_CONFIGS: Record<string, SectionConfig> = {
     SectionListDialog,
     SkillsDialog,
     ResumeDialog,
+    ToastModule,
   ],
   providers: [
-    provideIcons({ matMoreVertOutline, matBookOutline, matApartmentOutline, matPublicOutline, matLocationOnOutline, matPersonOutline, matDownloadOutline }),
+    MessageService,
+    provideIcons({ matMoreVertOutline, matBookOutline, matApartmentOutline, matPublicOutline, matLocationOnOutline, matPersonOutline, matDownloadOutline, matEditOutline }),
   ],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
@@ -69,6 +74,7 @@ const LIST_CONFIGS: Record<string, SectionConfig> = {
 export class ProfilePage {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private toast = inject(MessageService);
 
   menuOpen = signal(false);
   copied = signal(false);
@@ -145,11 +151,14 @@ export class ProfilePage {
       });
   }
 
-  private load(username: string) {
+  /** silent keeps the page on screen while the profile is read again (after a save). */
+  private load(username: string, silent = false) {
     this.username = username;
-    this.loading.set(true);
-    this.notFound.set(false);
-    this.count(username);
+    if (!silent) {
+      this.loading.set(true);
+      this.notFound.set(false);
+      this.count(username);
+    }
     this.profileService.getPublic(username).subscribe({
       next: (profile) => {
         this.profile.set(profile);
@@ -157,6 +166,11 @@ export class ProfilePage {
         this.openRequestedDialog();
       },
       error: (err: HttpErrorResponse) => {
+        if (silent) {
+          // the save went through; the page keeps what it shows
+          this.toast.add({ severity: 'warn', summary: tr('Tersimpan, tapi tampilan belum diperbarui'), detail: tr('Muat ulang halaman untuk melihat perubahannya.') });
+          return;
+        }
         this.profile.set(null);
         this.notFound.set(err.status === 404);
         this.loading.set(false);
@@ -172,15 +186,22 @@ export class ProfilePage {
     this.router.navigate([], { queryParams: { edit: null }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
+  /** After a section is saved: close the dialog, tell the user, and refresh without blanking the page. */
   reload() {
     this.dialog.set(null);
-    this.load(this.username);
+    this.toast.add({ severity: 'success', summary: tr('Profil tersimpan'), detail: tr('Perubahanmu sudah disimpan.') });
+    this.load(this.username, true);
   }
 
   /** Items of a list section, by key. */
   countOf(key: SectionKey): number {
     const p = this.profile() as unknown as Record<string, unknown[]> | null;
     return p?.[key]?.length ?? 0;
+  }
+
+  /** The owner can edit a section that has a dialog: About, Skills and the list sections. */
+  canEdit(key: SectionKey): boolean {
+    return this.isOwner() && (key === 'about' || key === 'skills' || key in LIST_CONFIGS);
   }
 
   /** A section is shown to visitors only when it has content. */

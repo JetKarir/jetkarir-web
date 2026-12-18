@@ -232,7 +232,7 @@
 }
 
 .profile__stat-label {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   color: var(--jk-color-on-surface-variant, #45464f);
@@ -390,7 +390,7 @@
 
 .profile__exp-badge {
   flex-shrink: 0;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -524,7 +524,7 @@
 }
 
 .profile__contacts-label {
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   color: var(--jk-color-on-surface-variant, #45464f);
 }
 
@@ -533,7 +533,7 @@
   padding: 0.125rem 0.5rem;
   border-radius: 6px;
   background: #eff4ff;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   color: #45464f;
 }
 
@@ -605,5 +605,29 @@
     &:hover {
       background: #f2f5fa;
     }
+  }
+}
+
+/* Edit button of a section, for the owner (the round yellow button of the Figma design) */
+.profile__section-edit {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: #fdc003;
+  color: #6c5000;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: #f5ba00;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--jk-color-primary);
+    outline-offset: 2px;
   }
 }

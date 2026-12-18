@@ -53,8 +53,8 @@
                       {{ field.label | t }}{{ field.required ? ' *' : '' }}
                     </label>
                     @if (field.ai && config().aiTarget) {
-                      <button type="button" class="pf-link" [disabled]="aiBusyKey() === row.key" (click)="generate(row)">
-                        {{ aiBusyKey() === row.key ? ('Membuat saran…' | t) : ('Klik untuk lihat saran' | t) }}
+                      <button type="button" class="pf-btn pf-btn--dark pf-btn--sm" [disabled]="aiBusyKey() === row.key" [class.is-loading]="aiBusyKey() === row.key" (click)="generate(row)">
+                        {{ aiBusyKey() === row.key ? ('Membuat saran…' | t) : ('Buat dengan AI' | t) }}
                       </button>
                     }
                   </div>
