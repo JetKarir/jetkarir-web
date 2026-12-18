@@ -40,7 +40,7 @@ export interface Recording {
     .rec__cancel { background: #fdecec; color: #d92d20; }
     .rec__send { background: #021541; color: #fff; }
     .rec__send:disabled { opacity: 0.45; }
-    .rec__status { flex: 1; display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-size: 0.8125rem; color: #45464f; }
+    .rec__status { flex: 1; display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-size: 0.875rem; color: #45464f; }
     .rec__time { margin-left: auto; font-variant-numeric: tabular-nums; }
     .rec__dot { width: 0.625rem; height: 0.625rem; flex-shrink: 0; border-radius: 50%; background: #d92d20; animation: blink 1s steps(2, start) infinite; }
     @keyframes blink { to { visibility: hidden; } }

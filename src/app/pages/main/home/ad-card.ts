@@ -78,7 +78,7 @@ import { FeedItem, owner } from './feed';
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.9);
       color: #596171;
-      font-size: 0.75rem;
+      font-size: 0.875rem;
       font-weight: 600;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -123,7 +123,7 @@ import { FeedItem, owner } from './feed';
     .by {
       margin: 0.25rem 0 0;
       color: #596171;
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
     }
 
     .tags {
@@ -138,7 +138,7 @@ import { FeedItem, owner } from './feed';
       border-radius: 6px;
       background: #eff4ff;
       color: #26324a;
-      font-size: 0.75rem;
+      font-size: 0.875rem;
       font-weight: 500;
     }
 
@@ -156,7 +156,7 @@ import { FeedItem, owner } from './feed';
     .text {
       margin-top: 0.75rem;
       color: #596171;
-      font-size: 0.75rem;
+      font-size: 0.875rem;
       line-height: 1rem;
     }
 
@@ -176,7 +176,7 @@ import { FeedItem, owner } from './feed';
       background: #e5eeff;
       color: #021541;
       font: inherit;
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
       font-weight: 700;
       cursor: pointer;
     }

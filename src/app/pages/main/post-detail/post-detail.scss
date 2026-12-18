@@ -50,7 +50,7 @@
     place-items: center;
     overflow: hidden;
     border-radius: 50%;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 700;
     text-decoration: none;
 
@@ -66,7 +66,7 @@
     overflow-wrap: anywhere;
 
     a {
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
       font-weight: 700;
       color: #021541;
       text-decoration: none;
@@ -80,7 +80,7 @@
     }
 
     small {
-      font-size: 0.75rem;
+      font-size: 0.875rem;
       color: #697086;
     }
 
@@ -96,7 +96,7 @@
 
   &__note {
     margin: 0;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     color: #697086;
   }
 
@@ -121,7 +121,7 @@
       border-radius: 999px;
       background: #021541;
       color: #fff;
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
       font-weight: 600;
       cursor: pointer;
 

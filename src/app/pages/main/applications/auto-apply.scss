@@ -50,11 +50,11 @@ button {
   min-width: 0;
 
   strong {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
   }
 
   small {
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     line-height: 1rem;
     color: $muted;
   }
@@ -89,7 +89,7 @@ button {
 
 .aa__note {
   margin: 0.75rem 0 0;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   color: $muted;
 
   a {
@@ -110,7 +110,7 @@ button {
   display: grid;
   gap: 0.375rem;
   color: #596171;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
 
   textarea {
@@ -122,7 +122,7 @@ button {
     background: #fff;
     color: $navy;
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 400;
     line-height: 1.25rem;
     resize: vertical;
@@ -138,7 +138,7 @@ button {
 .aa__count {
   margin: 0;
   color: $muted;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
 }
 
 .aa__modes {
@@ -152,7 +152,7 @@ button {
     border-radius: 10px;
     background: #fff;
     color: #596171;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
 
     &[aria-checked='true'] {
@@ -172,7 +172,7 @@ button {
   border-radius: 8px;
   background: #eff4ff;
   color: #345bba;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   line-height: 1rem;
 
   &--done {
@@ -198,7 +198,7 @@ button {
   border-radius: 12px;
   background: $navy;
   color: #fff;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 
@@ -222,14 +222,14 @@ button {
 
   strong {
     overflow: hidden;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   small {
     color: $muted;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
   }
 
   button {
@@ -240,7 +240,7 @@ button {
     border-radius: 999px;
     background: #fff;
     color: $navy;
-    font-size: 0.75rem;
+    font-size: 0.875rem;
     font-weight: 600;
   }
 }

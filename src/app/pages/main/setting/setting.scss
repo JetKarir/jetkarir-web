@@ -248,7 +248,7 @@ $border: rgba(197, 198, 208, 0.45);
   }
 
   &__desc {
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     color: $muted;
     white-space: nowrap;
     overflow: hidden;
@@ -502,7 +502,7 @@ $border: rgba(197, 198, 208, 0.45);
   border-radius: 999px;
   background: var(--jk-color-yellow-pale);
   color: var(--jk-color-yellow-dark);
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
 
   &--ok {
@@ -637,7 +637,7 @@ $border: rgba(197, 198, 208, 0.45);
     border: 1px solid #cfd6e2;
     background: var(--jk-color-gray-light);
     font: inherit;
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
     font-weight: 600;
   }
 }

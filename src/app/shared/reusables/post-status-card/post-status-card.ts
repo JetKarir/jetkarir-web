@@ -42,13 +42,13 @@ export function postState(post: Pick<Post, 'status' | 'expiresAt'>): 'Draft' | '
     .card:hover { box-shadow: 0 4px 12px rgba(2, 21, 65, 0.12); }
     .card__cover { position: relative; height: 3rem; background: #021541; }
     .card__cover > img { display: block; width: 100%; height: 100%; object-fit: cover; opacity: 0.6; }
-    .card__avatar { position: absolute; bottom: -0.75rem; left: 0.75rem; display: grid; place-items: center; width: 2rem; height: 2rem; overflow: hidden; border: 2px solid #fff; border-radius: 50%; background: #e5eeff; color: #021541; font-size: 0.75rem; font-weight: 700; }
+    .card__avatar { position: absolute; bottom: -0.75rem; left: 0.75rem; display: grid; place-items: center; width: 2rem; height: 2rem; overflow: hidden; border: 2px solid #fff; border-radius: 50%; background: #e5eeff; color: #021541; font-size: 0.875rem; font-weight: 700; }
     .card__avatar img { width: 100%; height: 100%; object-fit: cover; }
     .card__body { display: flex; flex-direction: column; gap: 0.25rem; padding: 1.25rem 0.75rem 0.75rem; min-width: 0; }
-    .card__title { display: -webkit-box; overflow: hidden; font-size: 0.8125rem; color: #021541; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-    .card__who { overflow: hidden; font-size: 0.75rem; font-weight: 600; color: #596171; text-overflow: ellipsis; white-space: nowrap; }
-    .card__text { display: -webkit-box; overflow: hidden; font-size: 0.75rem; color: #697086; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-    .card__state { align-self: flex-start; margin-top: 0.5rem; padding: 0.125rem 0.5rem; border-radius: 999px; font-size: 0.75rem; font-weight: 600; background: #f2f4f8; color: #596171; }
+    .card__title { display: -webkit-box; overflow: hidden; font-size: 0.875rem; color: #021541; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+    .card__who { overflow: hidden; font-size: 0.875rem; font-weight: 600; color: #596171; text-overflow: ellipsis; white-space: nowrap; }
+    .card__text { display: -webkit-box; overflow: hidden; font-size: 0.875rem; color: #697086; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+    .card__state { align-self: flex-start; margin-top: 0.5rem; padding: 0.125rem 0.5rem; border-radius: 999px; font-size: 0.875rem; font-weight: 600; background: #f2f4f8; color: #596171; }
     .card__state[data-state='Active'] { background: #fff7dc; color: #6c5000; }
     .card__state[data-state='Draft'] { background: #eff4ff; color: #345bba; }
   `,

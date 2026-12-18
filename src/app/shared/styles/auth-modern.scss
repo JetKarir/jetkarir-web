@@ -40,7 +40,7 @@ $am-border: #cfd6e2;
   padding: 0.7rem 0.9rem;
   margin-bottom: 1.1rem;
   border-radius: 12px;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   line-height: 1.4;
   background: #ffeceb;
   border: 1px solid rgba(186, 26, 26, 0.2);
@@ -71,7 +71,7 @@ $am-border: #cfd6e2;
 }
 
 .am-label {
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   font-weight: 600;
   color: $am-navy;
 }
@@ -132,7 +132,7 @@ $am-border: #cfd6e2;
 }
 
 .am-error {
-  font-size: 0.78rem;
+  font-size: 0.875rem;
   color: var(--jk-color-red);
 }
 
@@ -140,7 +140,7 @@ $am-border: #cfd6e2;
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
-  font-size: 0.82rem;
+  font-size: 0.875rem;
   color: $am-muted;
   line-height: 1.45;
 
@@ -207,7 +207,7 @@ $am-border: #cfd6e2;
   align-items: center;
   gap: 0.75rem;
   color: #98a4b6;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
 
   &::before,
   &::after {
@@ -260,6 +260,6 @@ $am-border: #cfd6e2;
 .am-footer {
   margin: 1.5rem 0 0;
   text-align: center;
-  font-size: 0.85rem;
+  font-size: 0.875rem;
   color: $am-muted;
 }
