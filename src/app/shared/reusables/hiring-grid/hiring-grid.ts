@@ -64,7 +64,7 @@ export function jobState(job: Pick<JobListItem, 'status' | 'hiringEnds'>): ItemS
   `,
   styles: `
     :host { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
-    .hg { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: 0.5rem; }
+    .hg { display: grid; grid-template-columns: var(--jk-card-cols, repeat(auto-fill, minmax(10rem, 1fr))); gap: 0.5rem; }
     .hg__empty { margin: 0; padding: 1.5rem 0; text-align: center; font-size: 0.875rem; color: #697086; }
     .card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid #d8dde8; border-radius: 8px; background: #fff; text-decoration: none; }
     .card:hover { box-shadow: 0 4px 12px rgba(2, 21, 65, 0.12); }

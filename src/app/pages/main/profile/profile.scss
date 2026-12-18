@@ -277,6 +277,13 @@
   gap: 3rem;
 }
 
+/* Posting and Hiring tabs: three cards in a row on desktop (shared grids read --jk-card-cols) */
+.profile__content {
+  @media (min-width: 1024px) {
+    --jk-card-cols: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .profile__content--empty {
   align-items: center;
   justify-content: center;
